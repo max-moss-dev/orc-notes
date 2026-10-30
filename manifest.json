@@ -1,0 +1,16 @@
+{
+  "details" : "Notion-style pages with headings, to-dos and bullet blocks. Type \/ to change a block type. Search, autosave and delete with confirmation.",
+  "entry" : "index.html",
+  "icon" : "note.text",
+  "id" : "notes",
+  "kind" : "runtimeWeb",
+  "name" : "Notes",
+  "permissions" : [
+
+  ],
+  "projectPath" : "",
+  "schemaVersion" : 1,
+  "targets" : [
+    "mac"
+  ]
+}
