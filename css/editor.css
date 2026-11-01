@@ -1,0 +1,8 @@
+#blocks{outline:none;caret-color:var(--accent)}
+#blocks:focus-visible{outline:none}
+.title{caret-color:var(--accent)}
+.block{position:relative;cursor:text;min-height:1.55em;caret-color:var(--accent)}
+.block:empty::before{content:none}
+.block.empty::before{content:attr(data-ph);position:absolute;color:var(--fg-muted);opacity:.7;pointer-events:none;white-space:nowrap}
+.mark{user-select:none;-webkit-user-select:none;pointer-events:none;caret-color:transparent}
+.mark input{pointer-events:auto}

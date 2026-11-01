@@ -1,0 +1,93 @@
+window.App = window.App || {};
+(function () {
+  var A = App, listeners = [], saveT = null;
+  var S = A.store = { pages: [], activeId: null, query: '', sideOpen: false, loaded: false, error: '', status: { text: '', bad: false }, focus: null, menu: null };
+  A.TYPES = [{ type: 'p', label: 'Text' }, { type: 'h1', label: 'Heading 1' }, { type: 'h2', label: 'Heading 2' }, { type: 'todo', label: 'To-do list' }, { type: 'bul', label: 'Bulleted list' }, { type: 'img', label: 'Image' }];
+  A.TEXT_TYPES = ['p', 'h1', 'h2', 'todo', 'bul'];
+
+  A.subscribe = function (f) { listeners.push(f); };
+  A.unsubscribe = function (f) { listeners = listeners.filter(function (x) { return x !== f; }); };
+  A.emit = function () { listeners.slice().forEach(function (f) { f(); }); };
+  A.uid = function () { return 'b' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); };
+  A.blk = function (type, text, checked, src) { return { id: A.uid(), type: type, text: text || '', checked: !!checked, src: src || '', rev: 0 }; };
+  A.setStatus = function (text, bad) { S.status = { text: text, bad: !!bad }; A.emit(); };
+
+  function doSave() {
+    saveT = null;
+    return A.api.saveState({ pages: S.pages, activeId: S.activeId }).then(function () {
+      A.setStatus('Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    }).catch(function (e) { A.setStatus('Could not save: ' + e.message, true); });
+  }
+  A.save = function () { clearTimeout(saveT); saveT = setTimeout(doSave, 400); };
+  A.flush = function () { if (saveT) { clearTimeout(saveT); doSave(); } };
+  window.addEventListener('pagehide', A.flush);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') A.flush(); });
+
+  function dropImage(src) {
+    if (src) A.api.deleteImage(src).catch(function (e) { A.setStatus('Could not delete an image: ' + e.message, true); });
+  }
+  function seedPage() {
+    var p = makePage('Welcome (example)', [A.blk('h1', 'Welcome to Notes'), A.blk('p', 'This is an example page. Edit it or delete it.'), A.blk('p', 'Type / on an empty line to change its type.'), A.blk('h2', 'Example list'), A.blk('todo', 'Write a first note', false), A.blk('todo', 'Try the to-do checkbox', true), A.blk('bul', 'Press Enter to add a block'), A.blk('bul', 'Press Backspace on an empty block to remove it')]);
+    return p;
+  }
+  function makePage(title, blocks) {
+    return { id: A.uid(), title: title || '', updated: Date.now(), rev: 0, blocks: blocks && blocks.length ? blocks : [A.blk('p', '')] };
+  }
+
+  var act = A.act = {};
+  act.find = function (id) { return S.pages.find(function (p) { return p.id === id; }) || null; };
+  act.active = function () { return act.find(S.activeId) || S.pages[0]; };
+  act.touch = function (p) { p.updated = Date.now(); A.save(); A.emit(); };
+  act.focus = function (id, pos) { S.focus = { id: id, pos: pos }; A.emit(); };
+  act.select = function (id) { S.activeId = id; S.sideOpen = false; A.save(); A.emit(); };
+  act.newPage = function (title, blocks) {
+    var p = makePage(title, blocks);
+    S.pages.unshift(p); S.activeId = p.id; act.touch(p);
+    return p;
+  };
+  act.deletePage = function (id) {
+    var i = S.pages.findIndex(function (p) { return p.id === id; });
+    if (i < 0) return;
+    S.pages[i].blocks.forEach(function (b) { if (b.type === 'img') dropImage(b.src); });
+    S.pages.splice(i, 1);
+    if (!S.pages.length) S.pages.push(makePage('', null));
+    if (!act.find(S.activeId)) S.activeId = S.pages[Math.min(i, S.pages.length - 1)].id;
+    A.save(); A.emit();
+  };
+  act.insert = function (p, i, b) { p.blocks.splice(i, 0, b); act.touch(p); return b; };
+  act.remove = function (p, i) {
+    var b = p.blocks[i];
+    if (!b) return;
+    if (b.type === 'img') dropImage(b.src);
+    p.blocks.splice(i, 1);
+    if (!p.blocks.length) p.blocks.push(A.blk('p', ''));
+    act.touch(p);
+  };
+  act.setImage = function (p, b, src) {
+    if (b.src && b.src !== src) dropImage(b.src);
+    b.type = 'img'; b.text = ''; b.src = src; act.touch(p);
+  };
+  act.insertImage = function (p, afterId, src) {
+    var idx = p.blocks.findIndex(function (x) { return x.id === afterId; });
+    if (idx < 0) idx = p.blocks.length - 1;
+    var nb = A.blk('img', '', false, src);
+    p.blocks.splice(idx + 1, 0, nb);
+    if (idx + 2 >= p.blocks.length) p.blocks.push(A.blk('p', ''));
+    act.touch(p);
+    return nb;
+  };
+
+  A.init = function () {
+    S.error = ''; S.loaded = false; A.emit();
+    return A.api.loadState().then(function (d) {
+      if (d.exists && d.pages.length) { S.pages = d.pages; S.activeId = d.activeId; return null; }
+      return A.migrate.fromLocal().then(function (m) {
+        if (m) { S.pages = m.pages; S.activeId = m.activeId; } else { S.pages = [seedPage()]; S.activeId = S.pages[0].id; }
+        return doSave();
+      });
+    }).then(function () {
+      if (!act.find(S.activeId)) S.activeId = S.pages[0].id;
+      S.loaded = true; A.emit();
+    }).catch(function (e) { S.error = e.message; A.emit(); });
+  };
+})();

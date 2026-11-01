@@ -1,5 +1,13 @@
 {
-  "details" : "Notion-style pages with headings, to-dos and bullet blocks. Type \/ to change a block type. Search, autosave and delete with confirmation.",
+  "backend" : {
+    "args" : [
+
+    ],
+    "entry" : "server.js",
+    "runtime" : "node",
+    "servesUI" : true
+  },
+  "details" : "Notion-style pages with headings, to-dos, bullet blocks and images. Type \/ to change a block type. Search, autosave, rolling backups, delete with confirmation, and chat tools.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -10,7 +18,71 @@
   ],
   "projectPath" : "",
   "schemaVersion" : 1,
+  "skills" : [
+    {
+      "description" : "How pages and blocks work in Notes.",
+      "instructions" : "A page has a title and an ordered list of blocks. Block types: p (text), h1, h2 (headings), todo (checkbox, has checked), bul (bullet) and img (image, created only with addImage). Call getPage first to get block ids before updateBlock, deleteBlock or addBlocks with afterBlockId. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
+      "name" : "notes_basics"
+    }
+  ],
   "targets" : [
     "mac"
+  ],
+  "tools" : [
+    {
+      "description" : "List all note pages (id, title, block count, updated time).",
+      "name" : "listPages",
+      "parameters" : "{}"
+    },
+    {
+      "description" : "Search page titles and text. Returns matching pages with the matching blocks.",
+      "name" : "searchNotes",
+      "parameters" : "{query: string}"
+    },
+    {
+      "description" : "Read one page with all its blocks. Defaults to the open page.",
+      "name" : "getPage",
+      "parameters" : "{pageId?: string}"
+    },
+    {
+      "description" : "Show a page in the app.",
+      "name" : "openPage",
+      "parameters" : "{pageId: string}"
+    },
+    {
+      "description" : "Create a page and open it. Block types: p, h1, h2, todo, bul.",
+      "name" : "createPage",
+      "parameters" : "{title: string, blocks?: [{type, text, checked?}]}"
+    },
+    {
+      "description" : "Change a page title.",
+      "name" : "renamePage",
+      "parameters" : "{pageId?: string, title: string}"
+    },
+    {
+      "description" : "Insert blocks into a page, at the end or after a given block.",
+      "name" : "addBlocks",
+      "parameters" : "{pageId?: string, afterBlockId?: string, blocks: [{type, text, checked?}]}"
+    },
+    {
+      "description" : "Change a block's text, type (p,h1,h2,todo,bul) or checked state.",
+      "name" : "updateBlock",
+      "parameters" : "{pageId?: string, blockId: string, text?: string, type?: string, checked?: boolean}"
+    },
+    {
+      "description" : "Delete one block from a page.",
+      "name" : "deleteBlock",
+      "parameters" : "{pageId?: string, blockId: string}"
+    },
+    {
+      "description" : "Add an image block from a public image URL or from base64 data.",
+      "name" : "addImage",
+      "parameters" : "{pageId?: string, afterBlockId?: string, url?: string, base64?: string}"
+    },
+    {
+      "description" : "Delete a page and its images. Only when the user asked; requires confirm true.",
+      "name" : "deletePage",
+      "parameters" : "{pageId: string, confirm: true}"
+    }
   ]
 }
