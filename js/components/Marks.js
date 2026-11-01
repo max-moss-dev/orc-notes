@@ -45,7 +45,7 @@ window.App = window.App || {};
       n = b.type === 'num' ? n + 1 : 0;
       if (b.type === 'bul') out.push(h`<span key=${b.id + ':dot'} class='dot' data-k='dot' data-for=${b.id} aria-hidden='true'></span>`);
       else if (b.type === 'num') out.push(h`<span key=${b.id + ':num'} class='num' data-k='num' data-for=${b.id} aria-hidden='true'>${n + '.'}</span>`);
-      else if (b.type === 'quote') out.push(h`<span key=${b.id + ':bar'} class='bar' data-k='bar' data-for=${b.id} aria-hidden='true'></span>`);
+      else if (b.type === 'quote') out.push(h`<span key=${b.id + ':bar'} class='quote-bar' data-k='bar' data-for=${b.id} aria-hidden='true'></span>`);
       else if (b.type === 'callout') out.push(h`<span key=${b.id + ':bulb'} class='bulb' data-k='bulb' data-for=${b.id} aria-hidden='true'>${bulb()}</span>`);
       else if (b.type === 'todo') {
         out.push(h`<input key=${b.id + ':todo'} type='checkbox' data-k='todo' data-for=${b.id} checked=${!!b.checked} aria-label=${'Done: ' + ((b.text || '').trim() || 'To-do')}
