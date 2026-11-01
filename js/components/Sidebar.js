@@ -43,9 +43,6 @@ window.App = window.App || {};
       <div class='side-top'>
         <input class='search' type='search' placeholder='Search' aria-label='Search pages' value=${S.query}
           onInput=${function (e) { S.query = e.target.value; A.emit(); }} />
-        <button class='btn icon' title='New page (Cmd+N)' aria-label='New page' onClick=${newPage}>
-          <svg viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg>
-        </button>
       </div>
       <div class='list'>
         ${pages.length ? pages.map(function (p) {
@@ -60,7 +57,12 @@ window.App = window.App || {};
               onKeyDown=${function (e) { if (e.key === 'Escape' && on) { e.stopPropagation(); disarm(); } }}
               onBlur=${function () { if (on) disarm(); }}>${on ? 'Delete' : trashIcon()}</button>
           </div>`;
-        }) : h`<div class='empty-side'>${q ? 'No pages match this search.' : 'No pages yet. Press + to create one.'}</div>`}
+        }) : h`<div class='empty-side'>${q ? 'No pages match this search.' : 'No pages yet. Click New page to create one.'}</div>`}
+        <div key='add-page'>
+          <button type='button' class='add-page' title='New page (Cmd+N)' aria-label='New page' onClick=${newPage}>
+            <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg><span>New page</span>
+          </button>
+        </div>
       </div>
       <div class=${'side-foot' + (S.status.bad ? ' bad' : '')} aria-live='polite'>${S.status.text}</div>
     </aside>`;

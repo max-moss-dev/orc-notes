@@ -41,9 +41,10 @@ window.App = window.App || {};
   act.touch = function (p) { p.updated = Date.now(); if (A.history) A.history.record(p); A.save(); A.emit(); };
   act.focus = function (id, pos) { S.focus = { id: id, pos: pos }; A.emit(); };
   act.select = function (id) { S.activeId = id; S.sideOpen = false; A.save(); A.emit(); };
+  /* New pages go to the end of the list, just above the New page row. */
   act.newPage = function (title, blocks) {
     var p = makePage(title, blocks);
-    S.pages.unshift(p); S.activeId = p.id; act.touch(p);
+    S.pages.push(p); S.activeId = p.id; act.touch(p);
     return p;
   };
   act.deletePage = function (id) {
