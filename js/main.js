@@ -19,7 +19,9 @@ window.App = window.App || {};
     return h`<div class='app'><${A.Sidebar} /><${A.Editor} /><${A.SlashMenu} /></div>`;
   }
 
-  /* Insert pasted text at the caret; extra lines become new blocks. */
+  function mdLine(l) { return A.md.parse(l.replace(/^\s+/, '')); }
+
+  /* Insert pasted text at the caret; extra lines become new blocks, and lines starting with '- ', '[] ' or '# ' get that block type. */
   A.pasteText = function (el, text) {
     var sp = A.sel.span();
     if (sp && !sp.collapsed && sp.a.id !== sp.z.id) {
@@ -33,9 +35,14 @@ window.App = window.App || {};
     var b = id ? p.blocks.find(function (x) { return x.id === id; }) : null;
     if (lines.length === 1 || !b || b.type === 'img') { document.execCommand('insertText', false, lines.join(' ')); return; }
     var i = p.blocks.indexOf(b), off = A.dom.caretOffset(el), rest = b.text.slice(off);
-    b.text = b.text.slice(0, off) + lines[0]; b.rev++;
     var type = (b.type === 'todo' || b.type === 'bul') ? b.type : 'p';
-    var nbs = lines.slice(1).map(function (l) { return A.blk(type, l); });
+    var first = !b.text && b.type === 'p' ? mdLine(lines[0]) : null;
+    if (first) { b.type = first.type; b.checked = first.checked; lines[0] = first.text; }
+    b.text = b.text.slice(0, off) + lines[0]; b.rev++;
+    var nbs = lines.slice(1).map(function (l) {
+      var m = mdLine(l);
+      return m ? A.blk(m.type, m.text, m.checked) : A.blk(type, l);
+    });
     var last = nbs[nbs.length - 1], at = last.text.length;
     last.text += rest;
     p.blocks.splice.apply(p.blocks, [i + 1, 0].concat(nbs));

@@ -25,6 +25,8 @@ window.App = window.App || {};
     var cls = 'block ' + b.type + (b.type === 'todo' && b.checked ? ' done' : '') + (b.text ? '' : ' empty');
     var ph = PH[b.type];
     if (b.type === 'p' && page.blocks.length === 1) ph = 'Type / for commands';
+    var M = A.store.menu;
+    if (M && M.plain && M.id === b.id) ph = 'Type to filter…';
     return h`<div ref=${ref} class=${cls} data-id=${b.id} data-ph=${ph}></div>`;
   };
 })();

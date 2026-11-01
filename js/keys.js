@@ -2,6 +2,19 @@ window.App = window.App || {};
 (function () {
   var A = App, S = A.store;
 
+  /* Markdown-style line prefixes: '- ' or '* ' bullet, '[] ' to-do ('[x] ' done), '# ' and '## ' headings. */
+  function parseMd(s) {
+    var m = /^([-*•]|\[[ xX]?\]|#{1,2})[ \u00a0]/.exec(s || '');
+    if (!m) return null;
+    var k = m[1], r = { text: s.slice(m[0].length), len: m[0].length, checked: false };
+    if (k === '#') r.type = 'h1';
+    else if (k === '##') r.type = 'h2';
+    else if (k.charAt(0) === '[') { r.type = 'todo'; r.checked = /x/i.test(k); }
+    else r.type = 'bul';
+    return r;
+  }
+  A.md = { parse: parseMd };
+
   function ctx() {
     var sp = A.sel.span();
     if (!sp) return null;
@@ -24,6 +37,18 @@ window.App = window.App || {};
     Array.prototype.slice.call(el.querySelectorAll('br')).forEach(function (br) { br.parentNode.removeChild(br); });
   }
 
+  /* Typing a prefix like '- ' at the start of a text line changes its type. It is its own undo step, so Cmd+Z brings the typed '- ' back. */
+  function shortcut(p, b, el, e) {
+    if (b.type !== 'p' || (e.inputType && e.inputType !== 'insertText')) return false;
+    var md = parseMd(b.text);
+    if (!md || A.dom.caretOffset(el) !== md.len) return false;
+    b.type = md.type; b.text = md.text; b.checked = md.checked; b.rev++;
+    A.menu.close();
+    S.focus = { id: b.id, pos: 'start' };
+    A.act.touch(p);
+    return true;
+  }
+
   function onInput(e) {
     if (e.target !== e.currentTarget) return;
     var c = ctx();
@@ -35,6 +60,13 @@ window.App = window.App || {};
     A.history.typing = b.id;
     A.act.touch(c.p);
     A.history.typing = null;
+    if (shortcut(c.p, b, el, e)) return;
+    var M = S.menu;
+    if (M && M.plain && M.id === b.id) {
+      var q = b.text.replace(/^[/]/, '');
+      if (q.length <= 24 && /^[a-z0-9 -]*$/i.test(q)) A.menu.open(b.id, el, q); else A.menu.close();
+      return;
+    }
     var m = /^[/]([a-z0-9-]*)$/i.exec(b.text);
     if (!m) { if (S.menuOff === b.id) S.menuOff = null; A.menu.close(); }
     else if (S.menuOff !== b.id) A.menu.open(b.id, el, m[1]);
@@ -64,6 +96,10 @@ window.App = window.App || {};
       if (items.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); A.menu.move(e.key === 'ArrowDown' ? 1 : -1); return; }
       if (items.length && e.key === 'Enter') { e.preventDefault(); A.menu.choose(items[Math.min(M.index, items.length - 1)].type); return; }
       if (e.key === 'Escape') { e.preventDefault(); S.menuOff = M.id; A.menu.close(); return; }
+      if (M.plain && e.key === 'Backspace') {
+        var mb = A.act.active().blocks.find(function (x) { return x.id === M.id; });
+        if (mb && !mb.text) { e.preventDefault(); A.menu.close(); return; }
+      }
     }
     if (e.isComposing) return;
     var c = ctx();

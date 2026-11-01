@@ -3,7 +3,7 @@ window.App = window.App || {};
   var A = App;
   var U = window.OrcUI, h = U.html, useEffect = U.useEffect, useLayoutEffect = U.useLayoutEffect;
 
-  /* To-do checkboxes sit here, outside the editable surface, lined up with their blocks. */
+  /* To-do checkboxes sit here, outside the editable surface, lined up with their blocks at the title's left edge. */
   function place() {
     var box = document.querySelector('.marks');
     if (!box) return;
@@ -12,7 +12,7 @@ window.App = window.App || {};
       var vis = el ? '' : 'hidden';
       if (inp.style.visibility !== vis) inp.style.visibility = vis;
       if (!el) return;
-      var t = (el.offsetTop + 7) + 'px', l = (el.offsetLeft + 4) + 'px';
+      var t = (el.offsetTop + 7) + 'px', l = (el.offsetLeft + 1) + 'px';
       if (inp.style.top !== t) inp.style.top = t;
       if (inp.style.left !== l) inp.style.left = l;
     });

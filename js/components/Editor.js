@@ -91,6 +91,7 @@ window.App = window.App || {};
           })}
         </div>
         <${A.Marks} page=${p} />
+        <${A.Gutter} page=${p} />
       </div>
     </main>`;
   };

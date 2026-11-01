@@ -12,9 +12,10 @@ window.App = window.App || {};
     });
   }
 
+  /* plain: opened from the + button, so the line's whole text is the filter (no leading slash needed). */
   A.menu = {
     items: function () { return S.menu ? match(S.menu.query) : []; },
-    open: function (id, el, q) {
+    open: function (id, el, q, plain) {
       q = q || '';
       if (!match(q).length) { A.menu.close(); return; }
       if (S.menu && S.menu.id === id) {
@@ -22,7 +23,7 @@ window.App = window.App || {};
         return;
       }
       var r = el.getBoundingClientRect();
-      S.menu = { id: id, query: q, index: 0, top: Math.min(r.bottom + 4, innerHeight - 280), left: Math.max(8, Math.min(r.left, innerWidth - 228)) };
+      S.menu = { id: id, query: q, index: 0, plain: !!plain, top: Math.min(r.bottom + 4, innerHeight - 280), left: Math.max(8, Math.min(r.left, innerWidth - 228)) };
       A.emit();
     },
     close: function () { if (S.menu) { S.menu = null; A.emit(); } },
@@ -50,14 +51,14 @@ window.App = window.App || {};
     if (!m) return null;
     var items = match(m.query);
     if (!items.length) return null;
-    return h`<div class="menu" role="menu" style=${{ top: m.top + 'px', left: m.left + 'px' }}>
+    return h`<div class='menu' role='menu' style=${{ top: m.top + 'px', left: m.left + 'px' }}>
       ${items.map(function (t, k) {
-        return h`<button key=${t.type} type="button" role="menuitem" class=${k === m.index ? 'on' : ''}
+        return h`<button key=${t.type} type='button' role='menuitem' class=${k === m.index ? 'on' : ''}
           onMouseDown=${function (e) { e.preventDefault(); }}
           onMouseEnter=${function () { if (S.menu && S.menu.index !== k) { S.menu.index = k; A.emit(); } }}
           onClick=${function () { A.menu.choose(t.type); }}>${t.label}</button>`;
       })}
-      <div class="hint">Enter to choose · Esc to close</div>
+      <div class='hint'>${m.plain ? 'Type to filter · ' : ''}Enter to choose · Esc to close</div>
     </div>`;
   };
 })();
