@@ -1,5 +1,5 @@
 /* The editable surface holds only text blocks and image islands. Bullet dots and checkboxes sit in .marks outside it, so WebKit has one place to draw the caret. */
-#blocks{outline:none;caret-color:var(--accent)}
+#blocks{outline:none;caret-color:var(--accent);cursor:text}
 #blocks:focus-visible{outline:none}
 .title{caret-color:var(--accent)}
 .block{position:relative;cursor:text;min-height:1.55em;caret-color:var(--accent)}
@@ -9,29 +9,30 @@
 /* Bullets and to-dos are indented with margin, not padding: WebKit draws the caret of an empty line at the line's outer edge, so the line itself must start where its text starts. */
 .block.todo,.block.bul{margin-left:26px;padding-left:0}
 .marks{position:absolute;top:0;left:0;width:0;height:0}
-.marks input{position:absolute;top:0;left:0;margin:0;width:15px;height:15px;cursor:pointer}
+.marks input{position:absolute;top:0;left:0;margin:0;width:15px;height:15px;cursor:default}
 .marks .dot{position:absolute;top:0;left:0;width:5px;height:5px;border-radius:50%;background:var(--fg-muted);pointer-events:none}
 /* Images: a click focuses the whole image (accent ring); a text selection that covers an image tints it. */
 .img-wrap{position:relative;cursor:default}
 .img-wrap:focus{outline:2px solid var(--accent);outline-offset:2px}
 .img-wrap[data-sel]::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:var(--r-m);background:var(--accent);opacity:.28;pointer-events:none}
-/* Row toolbar in the left gutter, outside the editable surface: delete, add, drag handle. It moves only between rows, never under a still pointer. */
-.gutter{position:absolute;top:0;left:0;display:flex;gap:2px;opacity:0;pointer-events:none}
-.gutter.on{opacity:1}
-.g-btn{width:22px;height:22px;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--fg-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:none}
+/* Row toolbar in the left gutter, outside the editable surface: delete, add, drag handle.
+   It uses the plain arrow cursor throughout (no hand cursor anywhere in the app).
+   While the pointer is on the toolbar it stays on its row (js/components/Gutter.js). */
+.gutter{position:absolute;top:0;left:0;display:flex;gap:0;padding-right:6px;opacity:0;pointer-events:none;cursor:default}
+.gutter.on{opacity:1;pointer-events:auto}
+.g-btn{width:22px;height:22px;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--fg-muted);display:flex;align-items:center;justify-content:center;cursor:default;pointer-events:none}
 .gutter.on .g-btn{pointer-events:auto}
 .g-btn:hover{background:var(--surface-2);color:var(--fg)}
 .g-btn:active{background:var(--border)}
 .g-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .g-btn svg.fill{fill:currentColor;stroke:none}
-.g-grip{cursor:grab}
 .g-del:hover{color:var(--bad)}
 .g-del.armed,.g-del.armed:hover{background:var(--bad);color:var(--bg)}
-/* Drag and drop: the dragged row fades, an accent line marks where it lands. */
+/* Drag and drop: the dragged row fades, an accent line marks where it lands. The cursor stays the arrow. */
 .drop-line{position:absolute;top:0;left:0;height:2px;border-radius:1px;background:var(--accent);opacity:0;pointer-events:none}
 .drop-line.on{opacity:1}
 #blocks [data-drag]{opacity:.35}
-body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:none;user-select:none}
+body.dragging,body.dragging *{cursor:default !important;-webkit-user-select:none;user-select:none}
 .menu .check{float:right;color:var(--accent)}
 @media (max-width:640px){.page{padding-left:84px}}
 @media (prefers-reduced-motion:no-preference){.gutter{transition:opacity .14s ease-out}.g-btn{transition:background-color .14s ease-out,color .14s ease-out}}

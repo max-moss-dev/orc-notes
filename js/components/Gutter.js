@@ -18,12 +18,16 @@ window.App = window.App || {};
     }
     return last ? last.getAttribute('data-id') : null;
   }
-  /* The row under the pointer: its own element first, the pointer height as a fallback (gutter, margins). */
+  /* The row under the pointer: its own element first, the pointer height as a fallback (gutter margins). */
   function rowOf(e) {
     var t = e.target, el = t && t.nodeType === 1 && t.closest ? t.closest('[data-id]') : null;
     var hs = document.getElementById('blocks');
     if (el && hs && el.parentNode === hs) return el.getAttribute('data-id');
     return rowAt(e.clientY);
+  }
+  function onToolbar(e) {
+    var t = e.target;
+    return !!(t && t.nodeType === 1 && t.closest && t.closest('.gutter'));
   }
 
   /* Adds an empty line below (or reuses an empty text line) and opens the block menu on it; typing filters the menu. */
@@ -40,14 +44,14 @@ window.App = window.App || {};
     if (target === b) A.emit(); else A.act.insert(page, i + 1, target);
   }
 
-  /* The toolbar sits left of the page text edge (#blocks), level with the row's first line. */
+  /* The toolbar (with its right padding as a bridge) ends at the page text edge (#blocks), level with the row's first line. */
   function place(box, id) {
     var el = id ? A.dom.byId(id) : null, hs = document.getElementById('blocks');
     if (!box || !el || !hs) return;
     var cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight);
     if (!lh) lh = (parseFloat(cs.fontSize) || 15) * 1.5;
     var c = el.classList.contains('img-wrap') ? 14 : (parseFloat(cs.paddingTop) || 0) + lh / 2;
-    var t = Math.round(el.offsetTop + c - 11) + 'px', l = (hs.offsetLeft - box.offsetWidth - 6) + 'px';
+    var t = Math.round(el.offsetTop + c - 11) + 'px', l = (hs.offsetLeft - box.offsetWidth) + 'px';
     if (box.style.top !== t) box.style.top = t;
     if (box.style.left !== l) box.style.left = l;
   }
@@ -73,7 +77,8 @@ window.App = window.App || {};
       var pg = ref.current && ref.current.parentNode;
       if (!pg) return;
       var hostEl = (pg.closest && pg.closest('main')) || pg;
-      function move(e) { if (!A.drag.active) setId(rowOf(e)); }
+      /* While the pointer is on the toolbar it keeps its row: re-reading the row there made it jump to the next line and back. */
+      function move(e) { if (!A.drag.active && !onToolbar(e)) setId(rowOf(e)); }
       function leave() { if (!A.drag.active) setId(null); }
       function key(e) { if (e.target && e.target.closest && e.target.closest('#blocks')) setId(null); }
       hostEl.addEventListener('mousemove', move);
