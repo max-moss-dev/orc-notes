@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notion-style pages with headings, to-dos, bullet blocks and images. Type \/ or click + beside a line to insert a block; drag the handle to move a block, the trash icon to remove it; right-click a line to change its type; shortcuts like - for bullets. Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
+  "details" : "Notion-style pages with headings, to-dos, bulleted and numbered lists, quotes, callouts, code, tables, dividers and images. Type \/ or click + beside a line to insert a block; drag the handle to move a block, the trash icon to remove it; right-click a line to change its type; shortcuts like -, 1., >, ``` and ---. Quotes, callouts and code keep multiple lines (Enter twice leaves a quote or callout, Cmd+Enter leaves code). Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -21,7 +21,7 @@
   "skills" : [
     {
       "description" : "How pages and blocks work in Notes.",
-      "instructions" : "A page has a title and an ordered list of blocks. Block types: p (text), h1, h2 (headings), todo (checkbox, has checked), bul (bullet) and img (image, created only with addImage). Call getPage first to get block ids and their order before updateBlock, moveBlock, deleteBlock or addBlocks with afterBlockId. moveBlock takes the final 0-based index. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
+      "instructions" : "A page has a title and an ordered list of blocks. Text block types: p (text), h1, h2, h3 (headings), todo (checkbox, has checked), bul (bullet), num (numbered list; numbers count consecutive num blocks), quote, callout, code (text may contain newlines). Object types: hr (divider), table (rows: array of rows, each an array of cell strings; the first row is the header) and img (image, created only with addImage). Call getPage first to get block ids and their order before updateBlock, moveBlock, deleteBlock or addBlocks with afterBlockId. To edit a table, pass the full new rows to updateBlock. moveBlock takes the final 0-based index. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
       "name" : "notes_basics"
     }
   ],
@@ -35,12 +35,12 @@
       "parameters" : "{}"
     },
     {
-      "description" : "Search page titles and text. Returns matching pages with the matching blocks.",
+      "description" : "Search page titles, text and table cells. Returns matching pages with the matching blocks.",
       "name" : "searchNotes",
       "parameters" : "{query: string}"
     },
     {
-      "description" : "Read one page with all its blocks. Defaults to the open page.",
+      "description" : "Read one page with all its blocks (tables include rows). Defaults to the open page.",
       "name" : "getPage",
       "parameters" : "{pageId?: string}"
     },
@@ -50,9 +50,9 @@
       "parameters" : "{pageId: string}"
     },
     {
-      "description" : "Create a page and open it. Block types: p, h1, h2, todo, bul.",
+      "description" : "Create a page and open it. Block types: p, h1, h2, h3, todo, bul, num, quote, callout, code, hr, table (with rows).",
       "name" : "createPage",
-      "parameters" : "{title: string, blocks?: [{type, text, checked?}]}"
+      "parameters" : "{title: string, blocks?: [{type, text?, checked?, rows?: string[][]}]}"
     },
     {
       "description" : "Change a page title.",
@@ -60,14 +60,14 @@
       "parameters" : "{pageId?: string, title: string}"
     },
     {
-      "description" : "Insert blocks into a page, at the end or after a given block.",
+      "description" : "Insert blocks into a page, at the end or after a given block. Types: p, h1, h2, h3, todo, bul, num, quote, callout, code, hr, table (with rows).",
       "name" : "addBlocks",
-      "parameters" : "{pageId?: string, afterBlockId?: string, blocks: [{type, text, checked?}]}"
+      "parameters" : "{pageId?: string, afterBlockId?: string, blocks: [{type, text?, checked?, rows?: string[][]}]}"
     },
     {
-      "description" : "Change a block's text, type (p,h1,h2,todo,bul) or checked state.",
+      "description" : "Change a text block's text, type or checked state, or replace a table's rows.",
       "name" : "updateBlock",
-      "parameters" : "{pageId?: string, blockId: string, text?: string, type?: string, checked?: boolean}"
+      "parameters" : "{pageId?: string, blockId: string, text?: string, type?: string, checked?: boolean, rows?: string[][]}"
     },
     {
       "description" : "Move a block to a new position in its page (0 is the top).",

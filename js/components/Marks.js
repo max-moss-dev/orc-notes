@@ -2,8 +2,10 @@ window.App = window.App || {};
 (function () {
   var A = App;
   var U = window.OrcUI, h = U.html, useEffect = U.useEffect, useLayoutEffect = U.useLayoutEffect;
+  /* Offset of each mark kind: [top from the line's top, left from the page text's left edge]. */
+  var AT = { dot: [9, 7], todo: [4, 1], num: [0, 0], bar: [2, 2], bulb: [3, 12] };
 
-  /* To-do checkboxes and bullet dots sit here, outside the editable surface, on the page text's left edge (the left of #blocks), level with their lines. */
+  /* Checkboxes, bullet dots, list numbers, quote bars and callout icons sit here, outside the editable surface, level with their lines. */
   function place() {
     var box = document.querySelector('.marks'), hs = document.getElementById('blocks');
     if (!box || !hs) return;
@@ -13,13 +15,21 @@ window.App = window.App || {};
       var vis = el ? '' : 'hidden';
       if (m.style.visibility !== vis) m.style.visibility = vis;
       if (!el) return;
-      var dot = m.classList.contains('dot');
-      var t = (el.offsetTop + (dot ? 9 : 4)) + 'px', l = (x0 + (dot ? 7 : 1)) + 'px';
+      var kind = m.getAttribute('data-k'), k = AT[kind] || [0, 0];
+      var t = (el.offsetTop + k[0]) + 'px', l = (x0 + k[1]) + 'px';
       if (m.style.top !== t) m.style.top = t;
       if (m.style.left !== l) m.style.left = l;
+      if (kind === 'bar') {
+        var hh = Math.max(0, el.offsetHeight - 4) + 'px';
+        if (m.style.height !== hh) m.style.height = hh;
+      }
     });
   }
   A.placeMarks = place;
+
+  function bulb() {
+    return h`<svg viewBox='0 0 24 24'><path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.6.5.8 1.2.8 2V16h6v-.4c0-.8.2-1.5.8-2A6 6 0 0 0 12 3z'/></svg>`;
+  }
 
   A.Marks = function Marks(props) {
     var page = props.page;
@@ -30,12 +40,19 @@ window.App = window.App || {};
       window.addEventListener('resize', place);
       return function () { if (ro) ro.disconnect(); window.removeEventListener('resize', place); };
     }, []);
-    var list = page.blocks.filter(function (b) { return b.type === 'todo' || b.type === 'bul'; });
-    return h`<div class='marks'>${list.map(function (b) {
-      if (b.type === 'bul') return h`<span key=${b.id + ':dot'} class='dot' data-for=${b.id} aria-hidden='true'></span>`;
-      return h`<input key=${b.id + ':todo'} type='checkbox' data-for=${b.id} checked=${!!b.checked} aria-label=${'Done: ' + ((b.text || '').trim() || 'To-do')}
-        onMouseDown=${function (e) { e.preventDefault(); }}
-        onChange=${function (e) { b.checked = e.target.checked; A.act.touch(page); }} />`;
-    })}</div>`;
+    var out = [], n = 0;
+    page.blocks.forEach(function (b) {
+      n = b.type === 'num' ? n + 1 : 0;
+      if (b.type === 'bul') out.push(h`<span key=${b.id + ':dot'} class='dot' data-k='dot' data-for=${b.id} aria-hidden='true'></span>`);
+      else if (b.type === 'num') out.push(h`<span key=${b.id + ':num'} class='num' data-k='num' data-for=${b.id} aria-hidden='true'>${n + '.'}</span>`);
+      else if (b.type === 'quote') out.push(h`<span key=${b.id + ':bar'} class='bar' data-k='bar' data-for=${b.id} aria-hidden='true'></span>`);
+      else if (b.type === 'callout') out.push(h`<span key=${b.id + ':bulb'} class='bulb' data-k='bulb' data-for=${b.id} aria-hidden='true'>${bulb()}</span>`);
+      else if (b.type === 'todo') {
+        out.push(h`<input key=${b.id + ':todo'} type='checkbox' data-k='todo' data-for=${b.id} checked=${!!b.checked} aria-label=${'Done: ' + ((b.text || '').trim() || 'To-do')}
+          onMouseDown=${function (e) { e.preventDefault(); }}
+          onChange=${function (e) { b.checked = e.target.checked; A.act.touch(page); }} />`);
+      }
+    });
+    return h`<div class='marks'>${out}</div>`;
   };
 })();

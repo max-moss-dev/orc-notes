@@ -21,7 +21,7 @@ window.App = window.App || {};
 
   function mdLine(l) { return A.md.parse(l.replace(/^\s+/, '')); }
 
-  /* Insert pasted text at the caret; extra lines become new blocks, and lines starting with '- ', '[] ' or '# ' get that block type. */
+  /* Insert pasted text at the caret; extra lines become new blocks, and lines starting with '- ', '1. ', '[] ' or '# ' get that block type. In a code block the text stays in one block. */
   A.pasteText = function (el, text) {
     var sp = A.sel.span();
     if (sp && !sp.collapsed && sp.a.id !== sp.z.id) {
@@ -33,9 +33,16 @@ window.App = window.App || {};
     var lines = String(text).replace(/\r\n?/g, '\n').split('\n');
     var p = A.act.active(), id = el.getAttribute('data-id');
     var b = id ? p.blocks.find(function (x) { return x.id === id; }) : null;
-    if (lines.length === 1 || !b || b.type === 'img') { document.execCommand('insertText', false, lines.join(' ')); return; }
+    if (b && b.type === 'code' && lines.length > 1) {
+      var o = A.dom.caretOffset(el), all = lines.join('\n');
+      b.text = b.text.slice(0, o) + all + b.text.slice(o); b.rev++;
+      A.act.touch(p);
+      A.act.focus(b.id, o + all.length);
+      return;
+    }
+    if (lines.length === 1 || !b || A.isObj(b.type)) { document.execCommand('insertText', false, lines.join(' ')); return; }
     var i = p.blocks.indexOf(b), off = A.dom.caretOffset(el), rest = b.text.slice(off);
-    var type = (b.type === 'todo' || b.type === 'bul') ? b.type : 'p';
+    var type = (b.type === 'todo' || b.type === 'bul' || b.type === 'num') ? b.type : 'p';
     var first = !b.text && b.type === 'p' ? mdLine(lines[0]) : null;
     if (first) { b.type = first.type; b.checked = first.checked; lines[0] = first.text; }
     b.text = b.text.slice(0, off) + lines[0]; b.rev++;
@@ -109,7 +116,7 @@ window.App = window.App || {};
     }
   }, true);
 
-  /* Undo and redo work on the page data (js/history.js), also when started from the Edit menu. Search and URL fields keep their own. */
+  /* Undo and redo work on the page data (js/history.js), also when started from the Edit menu. Search, URL and table fields keep their own. */
   document.addEventListener('beforeinput', function (e) {
     var t = e.inputType;
     if ((t !== 'historyUndo' && t !== 'historyRedo') || isField(e.target)) return;

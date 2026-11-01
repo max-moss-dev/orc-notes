@@ -16,14 +16,20 @@ window.App = window.App || {};
       var nb = A.act.insertImage(p, after, id);
       A.act.focus(nb.id);
     }).catch(function (e) { A.setStatus('Could not add image: ' + e.message, true); });
-  }
+  };
 
-  /* Right-click on a text line: a menu to turn it into another block type. Images keep the default menu. */
+  /* Right-click on a text line: a menu to turn it into another block type. Images, dividers and tables keep the default menu. */
   function onContext(e) {
     var t = e.target, el = t && t.nodeType === 1 && t.closest ? t.closest('.block') : null;
     if (!el) return;
     e.preventDefault();
     A.menu.openCtx(el.getAttribute('data-id'), e.clientX, e.clientY);
+  }
+  function viewFor(type) {
+    if (type === 'img') return A.ImageBlock;
+    if (type === 'hr') return A.Divider;
+    if (type === 'table') return A.TableBlock;
+    return A.Block;
   }
 
   A.Editor = function Editor() {
@@ -96,8 +102,8 @@ window.App = window.App || {};
         <div id='blocks' ref=${hostRef} contenteditable='true' spellcheck='true' role='textbox' aria-multiline='true' aria-label='Page content'
           onKeyDown=${A.keys.onKeyDown} onInput=${A.keys.onInput} onContextMenu=${onContext}>
           ${p.blocks.map(function (b, i) {
-            var C = b.type === 'img' ? A.ImageBlock : A.Block;
-            return h`<${C} key=${b.id + (b.type === 'img' ? ':img' : ':text')} page=${p} b=${b} index=${i} />`;
+            var C = viewFor(b.type);
+            return h`<${C} key=${b.id + ':' + (A.isObj(b.type) ? b.type : 'text')} page=${p} b=${b} index=${i} />`;
           })}
         </div>
         <${A.Marks} page=${p} />

@@ -1,6 +1,7 @@
 window.App = window.App || {};
 (function () {
   var A = App, S = A.store;
+  var ALL = 'p, h1, h2, h3, todo, bul, num, quote, callout, code, hr, table';
 
   function page(args) {
     var p = args.pageId ? A.act.find(args.pageId) : A.act.active();
@@ -12,21 +13,37 @@ window.App = window.App || {};
     if (!b) throw new Error('Block not found: ' + id);
     return b;
   }
+  /* Table rows as strings, every row padded to the widest one. */
+  function makeRows(rows) {
+    if (!Array.isArray(rows) || !rows.length) return A.newRows();
+    var w = 1;
+    rows.forEach(function (r) { if (Array.isArray(r)) w = Math.max(w, r.length); });
+    return rows.map(function (r) {
+      var out = [];
+      for (var j = 0; j < w; j++) out.push(Array.isArray(r) && r[j] != null ? String(r[j]) : '');
+      return out;
+    });
+  }
   function makeBlocks(list) {
     if (!Array.isArray(list) || !list.length) throw new Error('blocks must be a non-empty array');
     return list.map(function (x) {
       var type = x.type || 'p';
-      if (A.TEXT_TYPES.indexOf(type) === -1) throw new Error('Unsupported block type: ' + type + ' (use p, h1, h2, todo, bul)');
+      if (type === 'hr') return A.blk('hr', '');
+      if (type === 'table') return A.blk('table', '', false, '', makeRows(x.rows));
+      if (A.TEXT_TYPES.indexOf(type) === -1) throw new Error('Unsupported block type: ' + type + ' (use ' + ALL + ')');
       return A.blk(type, String(x.text == null ? '' : x.text), type === 'todo' && x.checked);
     });
   }
   function view(b) {
-    return b.type === 'img' ? { id: b.id, type: 'img', image: b.src ? A.api.imageUrl(b.src) : '' }
-      : { id: b.id, type: b.type, text: b.text, checked: b.type === 'todo' ? !!b.checked : undefined };
+    if (b.type === 'img') return { id: b.id, type: 'img', image: b.src ? A.api.imageUrl(b.src) : '' };
+    if (b.type === 'hr') return { id: b.id, type: 'hr' };
+    if (b.type === 'table') return { id: b.id, type: 'table', rows: b.rows || [] };
+    return { id: b.id, type: b.type, text: b.text, checked: b.type === 'todo' ? !!b.checked : undefined };
   }
   function summary(p) {
     return { id: p.id, title: p.title || 'Untitled', blocks: p.blocks.length, updated: new Date(p.updated).toISOString() };
   }
+  function textOf(b) { return b.type === 'table' ? (b.rows || []).map(function (r) { return r.join(' '); }).join(' ') : (b.text || ''); }
 
   var tools = {
     listPages: function () { return { activeId: S.activeId, pages: S.pages.map(summary) }; },
@@ -35,7 +52,7 @@ window.App = window.App || {};
       if (!q) throw new Error('query is required');
       var out = [];
       S.pages.forEach(function (p) {
-        var hits = p.blocks.filter(function (b) { return (b.text || '').toLowerCase().indexOf(q) !== -1; }).slice(0, 5).map(view);
+        var hits = p.blocks.filter(function (b) { return textOf(b).toLowerCase().indexOf(q) !== -1; }).slice(0, 5).map(view);
         if (hits.length || p.title.toLowerCase().indexOf(q) !== -1) out.push({ page: summary(p), blocks: hits });
       });
       return { results: out.slice(0, 20) };
@@ -56,20 +73,25 @@ window.App = window.App || {};
       var p = page(a), nbs = makeBlocks(a.blocks);
       var at = p.blocks.length;
       if (a.afterBlockId) at = p.blocks.indexOf(blockOf(p, a.afterBlockId)) + 1;
-      else if (p.blocks.length === 1 && p.blocks[0].type === 'p' && !p.blocks[0].text) at = 0, p.blocks.pop();
+      else if (p.blocks.length === 1 && p.blocks[0].type === 'p' && !p.blocks[0].text) { at = 0; p.blocks.pop(); }
       p.blocks.splice.apply(p.blocks, [at, 0].concat(nbs));
       A.act.touch(p);
       return { blockIds: nbs.map(function (b) { return b.id; }) };
     },
     updateBlock: function (a) {
       var p = page(a), b = blockOf(p, a.blockId);
-      if (b.type === 'img') throw new Error('Image blocks cannot be edited; delete and add a new one');
-      if (a.type != null) {
-        if (A.TEXT_TYPES.indexOf(a.type) === -1) throw new Error('Unsupported block type: ' + a.type);
-        b.type = a.type;
+      if (b.type === 'img' || b.type === 'hr') throw new Error('Image and divider blocks cannot be edited; delete and add a new one');
+      if (b.type === 'table') {
+        if (!a.rows) throw new Error('For a table pass rows: an array of rows, each an array of cell texts');
+        b.rows = makeRows(a.rows);
+      } else {
+        if (a.type != null) {
+          if (A.TEXT_TYPES.indexOf(a.type) === -1) throw new Error('Unsupported block type: ' + a.type + ' (text blocks can become ' + A.TEXT_TYPES.join(', ') + ')');
+          b.type = a.type;
+        }
+        if (a.text != null) b.text = String(a.text);
+        if (a.checked != null) b.checked = !!a.checked;
       }
-      if (a.text != null) b.text = String(a.text);
-      if (a.checked != null) b.checked = !!a.checked;
       b.rev = (b.rev || 0) + 1;
       A.act.touch(p);
       return view(b);

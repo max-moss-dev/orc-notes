@@ -104,20 +104,20 @@ window.App = window.App || {};
     document.addEventListener('keydown', onKey, true);
   };
 
-  /* Cmd+Shift+Up/Down moves the line with the caret, or the selected image. */
+  /* Cmd+Shift+Up/Down moves the line with the caret, or the selected image, divider or table. Table cells keep the key for text selection. */
   document.addEventListener('keydown', function (e) {
     if (!S.loaded || st || !e.shiftKey || e.altKey || !(e.metaKey || e.ctrlKey)) return;
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     var t = e.target, hs = host();
-    if (!hs || !t || !hs.contains(t)) return;
-    var page = A.act.active(), wrap = t.closest ? t.closest('.img-wrap') : null, id = null, pos;
-    if (wrap) id = wrap.getAttribute('data-id');
+    if (!hs || !t || !hs.contains(t) || t.tagName === 'INPUT') return;
+    var page = A.act.active(), id = null, pos;
+    if (t.parentNode === hs && t.hasAttribute('tabindex')) id = t.getAttribute('data-id');
     else {
       var sp = A.sel.span();
       if (sp && sp.a.id === sp.z.id) {
         id = sp.a.id;
         var el = A.dom.byId(id);
-        pos = el ? A.dom.caretOffset(el) : 0;
+        pos = el && el.classList.contains('block') ? A.dom.caretOffset(el) : undefined;
       }
     }
     if (!id) return;

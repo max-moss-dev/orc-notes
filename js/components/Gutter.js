@@ -50,7 +50,10 @@ window.App = window.App || {};
     if (!box || !el || !hs) return;
     var cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight);
     if (!lh) lh = (parseFloat(cs.fontSize) || 15) * 1.5;
-    var c = el.classList.contains('img-wrap') ? 14 : (parseFloat(cs.paddingTop) || 0) + lh / 2;
+    var c;
+    if (el.classList.contains('hr-wrap')) c = el.offsetHeight / 2;
+    else if (el.hasAttribute('tabindex')) c = 14;
+    else c = (parseFloat(cs.paddingTop) || 0) + lh / 2;
     var t = Math.round(el.offsetTop + c - 11) + 'px', l = (hs.offsetLeft - box.offsetWidth) + 'px';
     if (box.style.top !== t) box.style.top = t;
     if (box.style.left !== l) box.style.left = l;
@@ -111,9 +114,9 @@ window.App = window.App || {};
     }
     function onGrip(e) {
       if (!b) return;
-      var bid = b.id, isImg = b.type === 'img', box = ref.current;
+      var bid = b.id, obj = A.isObj(b.type), box = ref.current;
       A.drag.start(e, page, bid, function () {
-        if (isImg) { A.act.focus(bid); return; }
+        if (obj) { A.act.focus(bid); return; }
         var r = box ? box.getBoundingClientRect() : { left: 8, bottom: 8 };
         A.menu.openCtx(bid, r.left, r.bottom + 4);
       });

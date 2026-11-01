@@ -4,18 +4,21 @@ window.App = window.App || {};
   var LIMIT = 200, GAP = 1200, RUN = 5000;
   var books = {}, before = null;
 
-  /* One snapshot per page state: title and blocks without render counters. */
+  function rowsOf(b) { return b.type === 'table' ? (b.rows || []) : undefined; }
+  /* One snapshot per page state: title and blocks without render counters. Tables keep their cell rows. */
   function snap(p) {
     return JSON.stringify({ title: p.title, blocks: p.blocks.map(function (b) {
-      return { id: b.id, type: b.type, text: b.text || '', checked: !!b.checked, src: b.src || '' };
+      return { id: b.id, type: b.type, text: b.text || '', checked: !!b.checked, src: b.src || '', rows: rowsOf(b) };
     }) });
   }
-  function same(o, x) { return o.type === x.type && (o.text || '') === x.text && !!o.checked === x.checked && (o.src || '') === x.src; }
+  function same(o, x) {
+    return o.type === x.type && (o.text || '') === x.text && !!o.checked === x.checked && (o.src || '') === x.src && JSON.stringify(rowsOf(o)) === JSON.stringify(x.rows);
+  }
   function caretNow() {
     try {
       var ae = document.activeElement;
       if (ae && ae.id === 'title') return { id: 'title', pos: A.dom.caretOffset(ae) };
-      if (ae && ae.classList && ae.classList.contains('img-wrap')) return { id: ae.getAttribute('data-id') };
+      if (ae && ae.parentNode && ae.parentNode.id === 'blocks' && ae.hasAttribute('tabindex')) return { id: ae.getAttribute('data-id') };
       var sp = A.sel.span();
       return sp ? { id: sp.a.id, pos: sp.a.off } : null;
     } catch (e) { return null; }
@@ -48,7 +51,9 @@ window.App = window.App || {};
     p.blocks = d.blocks.map(function (x, i) {
       var o = byId[x.id];
       if (first < 0 && (!o || prev[i] !== o || !same(o, x))) first = i;
-      return { id: x.id, type: x.type, text: x.text, checked: x.checked, src: x.src, rev: (o ? o.rev || 0 : 0) + 1 };
+      var nb = { id: x.id, type: x.type, text: x.text, checked: x.checked, src: x.src, rev: (o ? o.rev || 0 : 0) + 1 };
+      if (x.rows) nb.rows = x.rows;
+      return nb;
     });
     if (first < 0) first = Math.min(prev.length, p.blocks.length) - 1;
     var titled = p.title !== d.title;

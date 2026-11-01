@@ -45,7 +45,7 @@ window.App = window.App || {};
       var el = A.dom.byId(sp.z.id);
       return el && el.classList.contains('block') ? el : null;
     },
-    /* Deletes a selection that spans several blocks in the page data, then runs then() at the caret. */
+    /* Deletes a selection that spans several blocks in the page data, then runs then() at the caret. Images, dividers and tables inside it go too. */
     deleteSelection: function (then) {
       var sp = A.sel.span();
       if (!sp) return false;
@@ -54,15 +54,16 @@ window.App = window.App || {};
       var i2 = p.blocks.findIndex(function (b) { return b.id === sp.z.id; });
       if (i1 < 0 || i2 < 0 || i1 === i2) return false;
       var s = p.blocks[i1], e = p.blocks[i2];
-      var so = s.type === 'img' ? 0 : Math.min(sp.a.off, s.text.length);
-      var eo = e.type === 'img' ? 0 : Math.min(sp.z.off, e.text.length);
-      var tail = e.type === 'img' ? '' : e.text.slice(eo);
+      var sObj = A.isObj(s.type), eObj = A.isObj(e.type);
+      var so = sObj ? 0 : Math.min(sp.a.off, s.text.length);
+      var eo = eObj ? 0 : Math.min(sp.z.off, e.text.length);
+      var tail = eObj ? '' : e.text.slice(eo);
       p.blocks.splice(i1 + 1, i2 - i1).forEach(function (b) {
         if (b.type === 'img' && b.src) A.api.deleteImage(b.src).catch(function () {});
       });
-      if (s.type === 'img') {
-        if (s.src) A.api.deleteImage(s.src).catch(function () {});
-        s.type = 'p'; s.src = ''; s.text = tail;
+      if (sObj) {
+        if (s.type === 'img' && s.src) A.api.deleteImage(s.src).catch(function () {});
+        s.type = 'p'; s.src = ''; s.text = tail; delete s.rows;
       } else s.text = s.text.slice(0, so) + tail;
       s.checked = s.type === 'todo' ? s.checked : false;
       s.rev = (s.rev || 0) + 1;

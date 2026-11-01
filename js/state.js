@@ -2,14 +2,30 @@ window.App = window.App || {};
 (function () {
   var A = App, listeners = [], saveT = null;
   var S = A.store = { pages: [], activeId: null, query: '', sideOpen: false, loaded: false, error: '', status: { text: '', bad: false }, focus: null, menu: null };
-  A.TYPES = [{ type: 'p', label: 'Text' }, { type: 'h1', label: 'Heading 1' }, { type: 'h2', label: 'Heading 2' }, { type: 'todo', label: 'To-do list' }, { type: 'bul', label: 'Bulleted list' }, { type: 'img', label: 'Image' }];
-  A.TEXT_TYPES = ['p', 'h1', 'h2', 'todo', 'bul'];
+  A.TYPES = [
+    { type: 'p', label: 'Text' }, { type: 'h1', label: 'Heading 1' }, { type: 'h2', label: 'Heading 2' }, { type: 'h3', label: 'Heading 3' },
+    { type: 'todo', label: 'To-do list' }, { type: 'bul', label: 'Bulleted list' }, { type: 'num', label: 'Numbered list' },
+    { type: 'quote', label: 'Quote' }, { type: 'callout', label: 'Callout' }, { type: 'code', label: 'Code' },
+    { type: 'table', label: 'Table' }, { type: 'hr', label: 'Divider' }, { type: 'img', label: 'Image' }
+  ];
+  A.TEXT_TYPES = ['p', 'h1', 'h2', 'h3', 'todo', 'bul', 'num', 'quote', 'callout', 'code'];
+  A.OBJ_TYPES = ['img', 'hr', 'table'];
+  A.isObj = function (t) { return A.OBJ_TYPES.indexOf(t) !== -1; };
+  A.newRows = function (r, c) {
+    var out = [];
+    for (var i = 0; i < (r || 3); i++) { var row = []; for (var j = 0; j < (c || 3); j++) row.push(''); out.push(row); }
+    return out;
+  };
 
   A.subscribe = function (f) { listeners.push(f); };
   A.unsubscribe = function (f) { listeners = listeners.filter(function (x) { return x !== f; }); };
   A.emit = function () { listeners.slice().forEach(function (f) { f(); }); };
   A.uid = function () { return 'b' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); };
-  A.blk = function (type, text, checked, src) { return { id: A.uid(), type: type, text: text || '', checked: !!checked, src: src || '', rev: 0 }; };
+  A.blk = function (type, text, checked, src, rows) {
+    var b = { id: A.uid(), type: type, text: text || '', checked: !!checked, src: src || '', rev: 0 };
+    if (type === 'table') b.rows = rows && rows.length ? rows : A.newRows();
+    return b;
+  };
   A.setStatus = function (text, bad) { S.status = { text: text, bad: !!bad }; A.emit(); };
 
   function doSave() {
@@ -27,8 +43,7 @@ window.App = window.App || {};
     if (src) A.api.deleteImage(src).catch(function (e) { A.setStatus('Could not delete an image: ' + e.message, true); });
   }
   function seedPage() {
-    var p = makePage('Welcome (example)', [A.blk('h1', 'Welcome to Notes'), A.blk('p', 'This is an example page. Edit it or delete it.'), A.blk('p', 'Type / on an empty line to change its type.'), A.blk('h2', 'Example list'), A.blk('todo', 'Write a first note', false), A.blk('todo', 'Try the to-do checkbox', true), A.blk('bul', 'Press Enter to add a block'), A.blk('bul', 'Press Backspace on an empty block to remove it')]);
-    return p;
+    return makePage('Welcome (example)', [A.blk('h1', 'Welcome to Notes'), A.blk('p', 'This is an example page. Edit it or delete it.'), A.blk('p', 'Type / on an empty line to change its type.'), A.blk('h2', 'Example list'), A.blk('todo', 'Write a first note', false), A.blk('todo', 'Try the to-do checkbox', true), A.blk('bul', 'Press Enter to add a block'), A.blk('bul', 'Press Backspace on an empty block to remove it')]);
   }
   function makePage(title, blocks) {
     return { id: A.uid(), title: title || '', updated: Date.now(), rev: 0, blocks: blocks && blocks.length ? blocks : [A.blk('p', '')] };
