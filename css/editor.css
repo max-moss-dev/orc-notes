@@ -4,6 +4,8 @@
 .title{caret-color:var(--accent)}
 .block{position:relative;cursor:text;min-height:1.55em;caret-color:var(--accent)}
 .block.empty::before{content:attr(data-ph);position:absolute;color:var(--fg-muted);opacity:.7;pointer-events:none;white-space:nowrap}
+/* The hint on empty text lines shows only on the line holding the caret (data-cur, set by js/curline.js), or always when .show is set. */
+.block.p.empty:not([data-cur]):not(.show)::before{display:none}
 /* Text and headings start at the title's left edge; bullets and to-dos indent their text and put the marker on that edge. */
 .block.todo,.block.bul{padding-left:26px}
 .block.bul{background-image:radial-gradient(circle at 9px 14.6px,var(--fg-muted) 0,var(--fg-muted) 2.5px,transparent 3px);background-repeat:no-repeat}
@@ -19,5 +21,6 @@
 .gutter-add:hover{background:var(--surface-2);color:var(--fg)}
 .gutter-add:active{background:var(--border)}
 .gutter-add svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;pointer-events:none}
+.menu .check{float:right;color:var(--accent)}
 @media (max-width:640px){.page{padding-left:36px}}
 @media (prefers-reduced-motion:no-preference){.gutter-add{transition:opacity .14s ease-out,background-color .14s ease-out,color .14s ease-out}}

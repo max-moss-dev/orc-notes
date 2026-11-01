@@ -16,7 +16,15 @@ window.App = window.App || {};
       var nb = A.act.insertImage(p, after, id);
       A.act.focus(nb.id);
     }).catch(function (e) { A.setStatus('Could not add image: ' + e.message, true); });
-  };
+  }
+
+  /* Right-click on a text line: a menu to turn it into another block type. Images keep the default menu. */
+  function onContext(e) {
+    var t = e.target, el = t && t.nodeType === 1 && t.closest ? t.closest('.block') : null;
+    if (!el) return;
+    e.preventDefault();
+    A.menu.openCtx(el.getAttribute('data-id'), e.clientX, e.clientY);
+  }
 
   A.Editor = function Editor() {
     var p = A.act.active();
@@ -44,6 +52,8 @@ window.App = window.App || {};
       if (el) A.dom.focus(el, f.pos);
       if (f.then) f.then();
     });
+    /* Keeps the caret line's hint in step after every render. */
+    useLayoutEffect(function () { if (A.updateCurLine) A.updateCurLine(); });
 
     function onDel() {
       if (!armed) { setArmed(true); clearTimeout(timer.current); timer.current = setTimeout(function () { setArmed(false); }, 3000); return; }
@@ -84,7 +94,7 @@ window.App = window.App || {};
         <div key=${titleKey} ref=${titleRef} id='title' class='title' contenteditable='true' role='textbox' aria-label='Page title' data-ph='Untitled'
           onInput=${onTitleInput} onKeyDown=${onTitleKey}></div>
         <div id='blocks' ref=${hostRef} contenteditable='true' spellcheck='true' role='textbox' aria-multiline='true' aria-label='Page content'
-          onKeyDown=${A.keys.onKeyDown} onInput=${A.keys.onInput}>
+          onKeyDown=${A.keys.onKeyDown} onInput=${A.keys.onInput} onContextMenu=${onContext}>
           ${p.blocks.map(function (b, i) {
             var C = b.type === 'img' ? A.ImageBlock : A.Block;
             return h`<${C} key=${b.id + (b.type === 'img' ? ':img' : ':text')} page=${p} b=${b} index=${i} />`;

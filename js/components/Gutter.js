@@ -3,7 +3,7 @@ window.App = window.App || {};
   var A = App, S = A.store;
   var U = window.OrcUI, h = U.html, useState = U.useState, useEffect = U.useEffect, useLayoutEffect = U.useLayoutEffect, useRef = U.useRef;
 
-  /* The block row under the pointer's height, or null over the title or below the page body. */
+  /* The block row at a pointer height, or null over the title or below the page body. */
   function rowAt(y) {
     var hs = document.getElementById('blocks');
     if (!hs) return null;
@@ -17,6 +17,13 @@ window.App = window.App || {};
       if (r.getBoundingClientRect().bottom >= y) return r.getAttribute('data-id');
     }
     return last ? last.getAttribute('data-id') : null;
+  }
+  /* The row under the pointer: its own element first, the pointer height as a fallback (gutter, margins). */
+  function rowOf(e) {
+    var t = e.target, el = t && t.nodeType === 1 && t.closest ? t.closest('[data-id]') : null;
+    var hs = document.getElementById('blocks');
+    if (el && hs && el.parentNode === hs) return el.getAttribute('data-id');
+    return rowAt(e.clientY);
   }
 
   /* Adds an empty line below (or reuses an empty text line) and opens the block menu on it; typing filters the menu. */
@@ -52,16 +59,17 @@ window.App = window.App || {};
     useEffect(function () {
       var pg = ref.current && ref.current.parentNode;
       if (!pg) return;
-      function move(e) { setId(rowAt(e.clientY)); }
+      var host = (pg.closest && pg.closest('main')) || pg;
+      function move(e) { setId(rowOf(e)); }
       function leave() { setId(null); }
       function key(e) { if (e.target && e.target.closest && e.target.closest('#blocks')) setId(null); }
-      pg.addEventListener('mousemove', move);
-      pg.addEventListener('mouseleave', leave);
-      pg.addEventListener('keydown', key);
+      host.addEventListener('mousemove', move);
+      host.addEventListener('mouseleave', leave);
+      host.addEventListener('keydown', key);
       return function () {
-        pg.removeEventListener('mousemove', move);
-        pg.removeEventListener('mouseleave', leave);
-        pg.removeEventListener('keydown', key);
+        host.removeEventListener('mousemove', move);
+        host.removeEventListener('mouseleave', leave);
+        host.removeEventListener('keydown', key);
       };
     }, []);
     useLayoutEffect(function () { place(ref.current, id); });
