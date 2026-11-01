@@ -20,6 +20,7 @@ window.App = window.App || {};
 
   A.Editor = function Editor() {
     var p = A.act.active();
+    A.history.ensure(p);
     var as = useState(false), armed = as[0], setArmed = as[1];
     var timer = useRef(null);
     var titleRef = useRef(null);
@@ -51,9 +52,12 @@ window.App = window.App || {};
     }
     function onTitleInput() {
       var el = titleRef.current;
+      if (!el) return;
       p.title = el.textContent;
       if (!p.title) el.textContent = '';
+      A.history.typing = 'title';
       A.act.touch(p);
+      A.history.typing = null;
     }
     function onTitleKey(e) {
       if (e.key === 'Enter') { e.preventDefault(); A.act.focus(p.blocks[0].id, 'start'); }
@@ -74,7 +78,6 @@ window.App = window.App || {};
           <svg viewBox='0 0 24 24'><path d='M4 6h16M4 12h16M4 18h16'/></svg>
         </button>
         <span class='meta'>${meta}</span>
-        <button class='btn' title='Insert the image from the clipboard' onMouseDown=${function (e) { e.preventDefault(); }} onClick=${A.pasteClipboardImage}>Paste image</button>
         <button class=${'btn danger' + (armed ? ' armed' : '')} onClick=${onDel}>${armed ? 'Confirm delete' : 'Delete'}</button>
       </div>
       <div class='page'>

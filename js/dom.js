@@ -15,7 +15,14 @@ window.App = window.App || {};
     },
     /* Places the caret first and focuses second: focusing the surface first parks the caret at the start of the page body. */
     focus: function (el, pos) {
-      if (el.hasAttribute('tabindex')) { el.focus(); return; }
+      /* Images are focused as one object: the text caret is cleared so only the image ring shows. */
+      if (el.hasAttribute('tabindex')) {
+        var cur = getSelection();
+        if (cur.rangeCount) cur.removeAllRanges();
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       var host = el.closest ? el.closest('#blocks') : null;
       if (!host && el.getAttribute('contenteditable') !== 'true') return;
       var target = host || el;

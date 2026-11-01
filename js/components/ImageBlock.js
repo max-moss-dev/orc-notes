@@ -1,10 +1,28 @@
 window.App = window.App || {};
 (function () {
   var A = App;
-  var U = window.OrcUI, h = U.html, useState = U.useState;
+  var U = window.OrcUI, h = U.html, useState = U.useState, useRef = U.useRef;
+
+  function pngOf(img) {
+    return new Promise(function (resolve, reject) {
+      if (!img || !img.naturalWidth) { reject(new Error('the image is not loaded')); return; }
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob(function (b) { if (b) resolve(b); else reject(new Error('could not encode the image')); }, 'image/png');
+    });
+  }
+  /* Copies the image as PNG, the image format a web view can put on the macOS clipboard. */
+  function copyImage(wrap) {
+    var cb = navigator.clipboard;
+    if (!cb || !cb.write || !window.ClipboardItem) return Promise.reject(new Error('this view cannot copy images'));
+    var img = wrap && wrap.querySelector('img');
+    return cb.write([new window.ClipboardItem({ 'image/png': pngOf(img) })]);
+  }
 
   A.ImageBlock = function ImageBlock(props) {
     var page = props.page, b = props.b, index = props.index;
+    var ref = useRef(null);
     var st = useState(''), err = st[0], setErr = st[1];
     var bs = useState(false), busy = bs[0], setBusy = bs[1];
     var us = useState(''), url = us[0], setUrl = us[1];
@@ -38,9 +56,30 @@ window.App = window.App || {};
       if (!url.trim()) { setErr('Enter an image URL.'); return; }
       run(function () { return A.api.importImage({ url: url.trim() }); });
     }
+    function removeSelf() {
+      var i = page.blocks.indexOf(b);
+      if (i < 0) return;
+      A.act.remove(page, i);
+      A.act.focus(page.blocks[Math.max(0, i - 1)].id, 'end');
+    }
+    /* A click on a shown image selects it as one object: accent ring, keyboard focus, no text caret. */
+    function onDown(e) {
+      if (!b.src || e.button !== 0) return;
+      e.preventDefault();
+      if (ref.current) A.dom.focus(ref.current);
+    }
     function onKey(e) {
       if (e.target !== e.currentTarget) return;
-      if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); A.act.remove(page, index); var k = Math.max(0, index - 1); A.act.focus(page.blocks[k].id, 'end'); return; }
+      var mod = (e.metaKey || e.ctrlKey) && !e.altKey, key = (e.key || '').toLowerCase();
+      if (mod && (key === 'c' || key === 'x') && b.src && !err) {
+        e.preventDefault();
+        copyImage(ref.current).then(function () {
+          if (key === 'x') removeSelf(); else A.setStatus('Image copied');
+        }).catch(function (er) { A.setStatus('Could not copy the image: ' + ((er && er.message) || er), true); });
+        return;
+      }
+      if (mod) return;
+      if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); removeSelf(); return; }
       if (e.key === 'Enter' && b.src) {
         e.preventDefault();
         var nb = A.act.insert(page, index + 1, A.blk('p', ''));
@@ -71,6 +110,7 @@ window.App = window.App || {};
         <div>You can also drop an image file anywhere on the page.</div>
       </div>`;
     }
-    return h`<div class='img-wrap' contenteditable='false' data-id=${b.id} tabindex='0' role=${b.src ? 'img' : 'group'} aria-label='Image' onKeyDown=${onKey}>${body}</div>`;
+    return h`<div ref=${ref} class='img-wrap' contenteditable='false' data-id=${b.id} tabindex='0' role=${b.src ? 'img' : 'group'} aria-label='Image'
+      onMouseDown=${onDown} onKeyDown=${onKey}>${body}</div>`;
   };
 })();

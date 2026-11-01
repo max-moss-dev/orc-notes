@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notion-style pages with headings, to-dos, bullet blocks and images. Type \/ to change a block type. Search, autosave, rolling backups, delete with confirmation, and chat tools.",
+  "details" : "Notion-style pages with headings, to-dos, bullet blocks and images. Type \/ to change a block type. Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",

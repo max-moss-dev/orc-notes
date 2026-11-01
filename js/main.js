@@ -15,7 +15,7 @@ window.App = window.App || {};
       return h`<div class='boot' role='alert'><div>Could not load notes: ${S.error}</div>
         <button class='btn' onClick=${A.init}>Try again</button></div>`;
     }
-    if (!S.loaded) return h`<div class='boot'>Loading notes\u2026</div>`;
+    if (!S.loaded) return h`<div class='boot'>Loading notes…</div>`;
     return h`<div class='app'><${A.Sidebar} /><${A.Editor} /><${A.SlashMenu} /></div>`;
   }
 
@@ -49,6 +49,7 @@ window.App = window.App || {};
     var e = t.closest('[contenteditable=true]');
     return e && e.id === 'blocks' ? A.sel.blockEl() : e;
   }
+  function isField(t) { return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
   function fail(e) { A.setStatus('Cannot paste: ' + ((e && e.message) || e), true); }
   function textInto(target, text) {
     var el = editableOf(target);
@@ -56,12 +57,11 @@ window.App = window.App || {};
     A.pasteText(el, text);
   }
 
-  /* Reads the clipboard directly. Used when the web view never delivers a paste event (for example when a chat panel takes Cmd+V) and by the Paste image button. */
-  function fallbackPaste(target, imageOnly) {
+  /* Reads the clipboard directly when the web view never delivers a paste event after Cmd+V. */
+  function fallbackPaste(target) {
     var cb = navigator.clipboard;
     if (!cb) { fail(new Error('this view has no clipboard access')); return; }
     if (!cb.read) {
-      if (imageOnly) { fail(new Error('this view cannot read images from the clipboard')); return; }
       if (cb.readText) cb.readText().then(function (t) { textInto(target, t); }).catch(fail);
       return;
     }
@@ -70,10 +70,9 @@ window.App = window.App || {};
       for (k = 0; k < items.length; k++) {
         types = items[k].types;
         for (j = 0; j < types.length; j++) {
-          if (/^image\//.test(types[j])) return items[k].getType(types[j]).then(function (blob) { A.pasteImage(blob); });
+          if (/^image[/]/.test(types[j])) return items[k].getType(types[j]).then(function (blob) { A.pasteImage(blob); });
         }
       }
-      if (imageOnly) throw new Error('the clipboard has no image');
       for (k = 0; k < items.length; k++) {
         if (items[k].types.indexOf('text/plain') !== -1) {
           return items[k].getType('text/plain').then(function (blob) { return blob.text(); }).then(function (t) { textInto(target, t); });
@@ -82,7 +81,6 @@ window.App = window.App || {};
       throw new Error('the clipboard is empty');
     }).catch(fail);
   }
-  A.pasteClipboardImage = function () { fallbackPaste(null, true); };
 
   /* One paste handler for the whole page: images anywhere, plain text in editable fields. */
   document.addEventListener('paste', function (e) {
@@ -92,7 +90,7 @@ window.App = window.App || {};
     if (cd) {
       var items = cd.items || [];
       for (var k = 0; k < items.length && !file; k++) {
-        if (items[k].kind === 'file' && /^image\//.test(items[k].type)) file = items[k].getAsFile();
+        if (items[k].kind === 'file' && /^image[/]/.test(items[k].type)) file = items[k].getAsFile();
       }
       file = file || A.dom.imageFrom(cd.files);
     }
@@ -104,16 +102,30 @@ window.App = window.App || {};
     }
   }, true);
 
+  /* Undo and redo work on the page data (js/history.js), also when started from the Edit menu. Search and URL fields keep their own. */
+  document.addEventListener('beforeinput', function (e) {
+    var t = e.inputType;
+    if ((t !== 'historyUndo' && t !== 'historyRedo') || isField(e.target)) return;
+    e.preventDefault();
+    if (!S.loaded) return;
+    if (t === 'historyUndo') A.history.undo(); else A.history.redo();
+  }, true);
+
   document.addEventListener('mousedown', function (e) {
     if (S.menu && !(e.target.closest && e.target.closest('.menu'))) A.menu.close();
   });
   document.addEventListener('keydown', function (e) {
     if (!S.loaded) return;
-    var key = e.key.toLowerCase(), mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+    var key = (e.key || '').toLowerCase(), mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+    if (mod && (key === 'z' || key === 'y') && !e.isComposing && !isField(e.target)) {
+      e.preventDefault();
+      if (e.shiftKey || key === 'y') A.history.redo(); else A.history.undo();
+      return;
+    }
     if (mod && !e.shiftKey && key === 'n') { e.preventDefault(); A.newPage(); return; }
     if (mod && !e.shiftKey && key === 'v') {
       var target = document.activeElement;
-      if (target && target.tagName === 'INPUT') return;
+      if (isField(target)) return;
       pasteSeen = false;
       setTimeout(function () { if (!pasteSeen) fallbackPaste(target); }, 150);
       return;

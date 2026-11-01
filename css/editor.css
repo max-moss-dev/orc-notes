@@ -7,3 +7,7 @@
 .block.bul{background-image:radial-gradient(circle at 12px 14.6px,var(--fg-muted) 0,var(--fg-muted) 2.5px,transparent 3px);background-repeat:no-repeat}
 .marks{position:absolute;top:0;left:0;width:0;height:0}
 .marks input{position:absolute;top:0;left:0;margin:0;width:15px;height:15px;cursor:pointer}
+/* Images: a click focuses the whole image (accent ring); a text selection that covers an image tints it. */
+.img-wrap{position:relative;cursor:default}
+.img-wrap:focus{outline:2px solid var(--accent);outline-offset:2px}
+.img-wrap[data-sel]::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:var(--r-m);background:var(--accent);opacity:.28;pointer-events:none}

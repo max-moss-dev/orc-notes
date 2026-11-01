@@ -37,7 +37,8 @@ window.App = window.App || {};
   var act = A.act = {};
   act.find = function (id) { return S.pages.find(function (p) { return p.id === id; }) || null; };
   act.active = function () { return act.find(S.activeId) || S.pages[0]; };
-  act.touch = function (p) { p.updated = Date.now(); A.save(); A.emit(); };
+  /* Every page change goes through here, so undo history (js/history.js) sees it. */
+  act.touch = function (p) { p.updated = Date.now(); if (A.history) A.history.record(p); A.save(); A.emit(); };
   act.focus = function (id, pos) { S.focus = { id: id, pos: pos }; A.emit(); };
   act.select = function (id) { S.activeId = id; S.sideOpen = false; A.save(); A.emit(); };
   act.newPage = function (title, blocks) {

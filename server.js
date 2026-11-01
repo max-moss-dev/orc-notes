@@ -117,12 +117,18 @@ async function handle(req, res) {
   let mm = p.match(/^\/img\/([a-f0-9]{16}\.(png|jpg|gif|webp))$/);
   if (mm && m === 'GET') {
     const f = path.join(IMG, mm[1]);
-    if (!fs.existsSync(f)) return send(res, 404, 'Not found', 'text/plain');
-    return send(res, 200, fs.readFileSync(f), TYPES['.' + mm[2]], { 'Cache-Control': 'private, max-age=31536000', 'X-Content-Type-Options': 'nosniff' });
+    const t = path.join(TRASH, mm[1]);
+    /* Undo can bring back a deleted image block: its file moves back out of images-trash. */
+    if (!fs.existsSync(f) && fs.existsSync(t)) {
+      try { fs.renameSync(t, f); } catch (e) { console.error('image restore failed', e); }
+    }
+    const src = fs.existsSync(f) ? f : (fs.existsSync(t) ? t : null);
+    if (!src) return send(res, 404, 'Not found', 'text/plain');
+    return send(res, 200, fs.readFileSync(src), TYPES['.' + mm[2]], { 'Cache-Control': 'private, max-age=31536000', 'X-Content-Type-Options': 'nosniff' });
   }
   mm = p.match(/^\/api\/images\/([a-f0-9]{16}\.(png|jpg|gif|webp))$/);
   if (mm && m === 'DELETE') {
-    /* Moved to images-trash, not erased, so a restored backup can still find its images. */
+    /* Moved to images-trash, not erased, so undo or a restored backup can still find its images. */
     try { fs.renameSync(path.join(IMG, mm[1]), path.join(TRASH, mm[1])); } catch (e) { /* already gone */ }
     return json(res, 200, { ok: true });
   }

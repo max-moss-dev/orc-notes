@@ -32,13 +32,15 @@ window.App = window.App || {};
     if (!el) return;
     b.text = el.textContent;
     normalize(el, b.text);
+    A.history.typing = b.id;
     A.act.touch(c.p);
+    A.history.typing = null;
     var m = /^[/]([a-z0-9-]*)$/i.exec(b.text);
     if (!m) { if (S.menuOff === b.id) S.menuOff = null; A.menu.close(); }
     else if (S.menuOff !== b.id) A.menu.open(b.id, el, m[1]);
   }
 
-  /* Edits over several blocks are done on the page data, so blocks merge instead of the browser mangling the DOM. */
+  /* Edits over several blocks are done on the page data, so blocks merge instead of the browser mangling the DOM. Undo and redo are handled in main.js. */
   function onBeforeInput(e) {
     var t = e.inputType || '';
     if (t === 'insertCompositionText') return;
