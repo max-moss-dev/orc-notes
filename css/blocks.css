@@ -1,13 +1,12 @@
-/* Extra block types. Code and callout keep their text box where the text starts (WebKit draws the caret of an empty line at the outer edge), so the padding look comes from a box-shadow spread around a solid background of the same colour. */
-/* A trailing line break is shown by a closing <br> (js/dom.js), not by generated content. */
-.block.h3{font-size:16px;font-weight:600;line-height:1.4;margin-top:12px}
+/* Extra block types. Clean paddings, margins and aligned layout for Notion-style blocks. */
+.block.h3{font-size:16px;font-weight:600;line-height:1.4;margin-top:14px;margin-bottom:4px}
 .block.num{margin-left:26px}
-.block.quote{margin-left:18px}
-.block.callout{margin:18px 10px 18px 40px;background:var(--surface);box-shadow:0 0 0 10px var(--surface),-30px 0 0 10px var(--surface)}
-.block.code{margin:18px 10px 18px 12px;background:var(--surface);font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 0 0 10px var(--surface);tab-size:2}
-.block.callout.empty::before,.block.code.empty::before{display:block}
+.block.quote{margin:6px 0 6px 20px;padding:0}
+.block.callout{margin:8px 0;padding:10px 14px 10px 38px;background:var(--surface);border-radius:var(--r-s)}
+.block.code{margin:8px 0;padding:10px 14px;background:var(--surface);border-radius:var(--r-s);font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2}
+.block.callout.empty::before{display:block;top:10px;left:38px}
+.block.code.empty::before{display:block;top:10px;left:14px}
 .marks .num{position:absolute;top:0;left:0;width:20px;text-align:right;font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums;pointer-events:none;-webkit-user-select:none;user-select:none}
-/* The quote line has its own class name: the top toolbar already uses .bar, and sharing it widened this 3px line into a box over the text. */
 .marks .quote-bar{position:absolute;top:0;left:0;display:block;width:3px;margin:0;padding:0;border-radius:2px;background:var(--fg-muted);pointer-events:none}
 .marks .bulb{position:absolute;top:0;left:0;width:18px;height:18px;color:var(--warn);pointer-events:none}
 .marks .bulb svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}

@@ -3,7 +3,7 @@ window.App = window.App || {};
   var A = App;
   var U = window.OrcUI, h = U.html, useEffect = U.useEffect, useLayoutEffect = U.useLayoutEffect;
   /* Offset of each mark kind: [top from the line's top, left from the page text's left edge]. */
-  var AT = { dot: [9, 7], todo: [4, 1], num: [0, 0], bar: [2, 2], bulb: [3, 12] };
+  var AT = { dot: [9, 7], todo: [4, 1], num: [0, 0], bar: [2, 2], bulb: [11, 11] };
 
   /* Checkboxes, bullet dots, list numbers, quote bars and callout icons sit here, outside the editable surface, level with their lines. */
   function place() {
