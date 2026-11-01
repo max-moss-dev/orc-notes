@@ -3,18 +3,20 @@ window.App = window.App || {};
   var A = App;
   var U = window.OrcUI, h = U.html, useEffect = U.useEffect, useLayoutEffect = U.useLayoutEffect;
 
-  /* To-do checkboxes sit here, outside the editable surface, lined up with their blocks at the title's left edge. */
+  /* To-do checkboxes and bullet dots sit here, outside the editable surface, on the page text's left edge (the left of #blocks), level with their lines. */
   function place() {
-    var box = document.querySelector('.marks');
-    if (!box) return;
-    Array.prototype.forEach.call(box.children, function (inp) {
-      var el = A.dom.byId(inp.getAttribute('data-for'));
+    var box = document.querySelector('.marks'), hs = document.getElementById('blocks');
+    if (!box || !hs) return;
+    var x0 = hs.offsetLeft;
+    Array.prototype.forEach.call(box.children, function (m) {
+      var el = A.dom.byId(m.getAttribute('data-for'));
       var vis = el ? '' : 'hidden';
-      if (inp.style.visibility !== vis) inp.style.visibility = vis;
+      if (m.style.visibility !== vis) m.style.visibility = vis;
       if (!el) return;
-      var t = (el.offsetTop + 7) + 'px', l = (el.offsetLeft + 1) + 'px';
-      if (inp.style.top !== t) inp.style.top = t;
-      if (inp.style.left !== l) inp.style.left = l;
+      var dot = m.classList.contains('dot');
+      var t = (el.offsetTop + (dot ? 9 : 4)) + 'px', l = (x0 + (dot ? 7 : 1)) + 'px';
+      if (m.style.top !== t) m.style.top = t;
+      if (m.style.left !== l) m.style.left = l;
     });
   }
   A.placeMarks = place;
@@ -28,9 +30,10 @@ window.App = window.App || {};
       window.addEventListener('resize', place);
       return function () { if (ro) ro.disconnect(); window.removeEventListener('resize', place); };
     }, []);
-    var todos = page.blocks.filter(function (b) { return b.type === 'todo'; });
-    return h`<div class='marks'>${todos.map(function (b) {
-      return h`<input key=${b.id} type='checkbox' data-for=${b.id} checked=${!!b.checked} aria-label=${'Done: ' + ((b.text || '').trim() || 'To-do')}
+    var list = page.blocks.filter(function (b) { return b.type === 'todo' || b.type === 'bul'; });
+    return h`<div class='marks'>${list.map(function (b) {
+      if (b.type === 'bul') return h`<span key=${b.id + ':dot'} class='dot' data-for=${b.id} aria-hidden='true'></span>`;
+      return h`<input key=${b.id + ':todo'} type='checkbox' data-for=${b.id} checked=${!!b.checked} aria-label=${'Done: ' + ((b.text || '').trim() || 'To-do')}
         onMouseDown=${function (e) { e.preventDefault(); }}
         onChange=${function (e) { b.checked = e.target.checked; A.act.touch(page); }} />`;
     })}</div>`;

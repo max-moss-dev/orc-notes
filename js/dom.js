@@ -31,6 +31,9 @@ window.App = window.App || {};
       var tn = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild : null;
       var node = tn || el, off = tn ? Math.min(n, tn.length) : 0;
       var s = getSelection();
+      /* A line whose type just changed (Text to Heading) keeps its node and offset; WebKit keeps drawing the old caret size until the selection is set again. */
+      var cls = el.className || '', stale = el.getAttribute('data-caret') !== cls;
+      if (stale) el.setAttribute('data-caret', cls);
       function at() {
         if (!s.rangeCount || !s.isCollapsed) return false;
         var c = s.getRangeAt(0);
@@ -42,10 +45,13 @@ window.App = window.App || {};
         r.collapse(true);
         s.removeAllRanges(); s.addRange(r);
       }
-      if (!at()) put();
+      if (stale || !at()) put();
       if (document.activeElement !== target) {
         try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
         if (!at()) put();
+      }
+      if (stale && window.requestAnimationFrame) {
+        requestAnimationFrame(function () { if (document.activeElement === target && at()) put(); });
       }
       if (host && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
     },

@@ -40,44 +40,90 @@ window.App = window.App || {};
     if (target === b) A.emit(); else A.act.insert(page, i + 1, target);
   }
 
-  function place(btn, id) {
-    var el = id ? A.dom.byId(id) : null;
-    if (!btn || !el) return;
+  /* The toolbar sits left of the page text edge (#blocks), level with the row's first line. */
+  function place(box, id) {
+    var el = id ? A.dom.byId(id) : null, hs = document.getElementById('blocks');
+    if (!box || !el || !hs) return;
     var cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight);
     if (!lh) lh = (parseFloat(cs.fontSize) || 15) * 1.5;
     var c = el.classList.contains('img-wrap') ? 14 : (parseFloat(cs.paddingTop) || 0) + lh / 2;
-    var t = Math.round(el.offsetTop + c - 11) + 'px', l = (el.offsetLeft - 28) + 'px';
-    if (btn.style.top !== t) btn.style.top = t;
-    if (btn.style.left !== l) btn.style.left = l;
+    var t = Math.round(el.offsetTop + c - 11) + 'px', l = (hs.offsetLeft - box.offsetWidth - 6) + 'px';
+    if (box.style.top !== t) box.style.top = t;
+    if (box.style.left !== l) box.style.left = l;
   }
 
+  function icon(kind) {
+    if (kind === 'grip') return h`<svg viewBox='0 0 24 24' aria-hidden='true' class='fill'><circle cx='9' cy='6' r='1.6'/><circle cx='15' cy='6' r='1.6'/><circle cx='9' cy='12' r='1.6'/><circle cx='15' cy='12' r='1.6'/><circle cx='9' cy='18' r='1.6'/><circle cx='15' cy='18' r='1.6'/></svg>`;
+    if (kind === 'del') return h`<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/></svg>`;
+    return h`<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg>`;
+  }
+  function noFocus(e) { e.preventDefault(); }
+
+  /* Row toolbar: delete (two clicks), add below, drag handle (click for Turn into). */
   A.Gutter = function Gutter(props) {
     var page = props.page;
     var st = useState(null), id = st[0], setId = st[1];
-    var ref = useRef(null);
-    useEffect(function () { setId(null); }, [page.id]);
+    var as = useState(null), armed = as[0], setArmed = as[1];
+    var ref = useRef(null), timer = useRef(null);
+    function disarm() { clearTimeout(timer.current); setArmed(null); }
+    useEffect(function () { setId(null); disarm(); }, [page.id]);
+    useEffect(function () { if (armed && armed !== id) disarm(); }, [id]);
+    useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
     useEffect(function () {
       var pg = ref.current && ref.current.parentNode;
       if (!pg) return;
-      var host = (pg.closest && pg.closest('main')) || pg;
-      function move(e) { setId(rowOf(e)); }
-      function leave() { setId(null); }
+      var hostEl = (pg.closest && pg.closest('main')) || pg;
+      function move(e) { if (!A.drag.active) setId(rowOf(e)); }
+      function leave() { if (!A.drag.active) setId(null); }
       function key(e) { if (e.target && e.target.closest && e.target.closest('#blocks')) setId(null); }
-      host.addEventListener('mousemove', move);
-      host.addEventListener('mouseleave', leave);
-      host.addEventListener('keydown', key);
+      hostEl.addEventListener('mousemove', move);
+      hostEl.addEventListener('mouseleave', leave);
+      hostEl.addEventListener('keydown', key);
       return function () {
-        host.removeEventListener('mousemove', move);
-        host.removeEventListener('mouseleave', leave);
-        host.removeEventListener('keydown', key);
+        hostEl.removeEventListener('mousemove', move);
+        hostEl.removeEventListener('mouseleave', leave);
+        hostEl.removeEventListener('keydown', key);
       };
     }, []);
     useLayoutEffect(function () { place(ref.current, id); });
-    var on = !!id && page.blocks.some(function (b) { return b.id === id; });
-    return h`<button ref=${ref} type='button' class=${'gutter-add' + (on ? ' on' : '')} tabindex='-1' title='Add a block below' aria-label='Add a block below'
-      onMouseDown=${function (e) { e.preventDefault(); }}
-      onClick=${function () { addAfter(page, id); }}>
-      <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg>
-    </button>`;
+
+    var b = id ? page.blocks.find(function (x) { return x.id === id; }) : null, on = !!b;
+    var del = on && armed === b.id;
+    function onDel() {
+      if (!b) return;
+      if (armed !== b.id) {
+        clearTimeout(timer.current);
+        setArmed(b.id);
+        timer.current = setTimeout(function () { setArmed(null); }, 3000);
+        return;
+      }
+      disarm();
+      var i = page.blocks.indexOf(b);
+      if (i < 0) return;
+      setId(null);
+      A.act.remove(page, i);
+      A.setStatus('Block deleted. Cmd+Z brings it back.');
+    }
+    function onGrip(e) {
+      if (!b) return;
+      var bid = b.id, isImg = b.type === 'img', box = ref.current;
+      A.drag.start(e, page, bid, function () {
+        if (isImg) { A.act.focus(bid); return; }
+        var r = box ? box.getBoundingClientRect() : { left: 8, bottom: 8 };
+        A.menu.openCtx(bid, r.left, r.bottom + 4);
+      });
+    }
+    return [
+      h`<div key='bar' ref=${ref} class=${'gutter' + (on ? ' on' : '')}>
+        <button type='button' class=${'g-btn g-del' + (del ? ' armed' : '')} tabindex='-1'
+          title=${del ? 'Click again to delete' : 'Delete block'} aria-label=${del ? 'Confirm delete block' : 'Delete block'}
+          onMouseDown=${noFocus} onClick=${onDel}>${icon('del')}</button>
+        <button type='button' class='g-btn' tabindex='-1' title='Add a block below' aria-label='Add a block below'
+          onMouseDown=${noFocus} onClick=${function () { if (b) addAfter(page, b.id); }}>${icon('add')}</button>
+        <button type='button' class='g-btn g-grip' tabindex='-1' title='Drag to move. Click to change type.' aria-label='Move block'
+          onMouseDown=${onGrip}>${icon('grip')}</button>
+      </div>`,
+      h`<div key='line' class='drop-line' aria-hidden='true'></div>`
+    ];
   };
 })();

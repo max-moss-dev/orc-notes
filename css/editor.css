@@ -1,26 +1,37 @@
-/* The editable surface holds only text blocks and image islands. Bullets are backgrounds and checkboxes sit in .marks outside it, so WebKit has one place to draw the caret. */
+/* The editable surface holds only text blocks and image islands. Bullet dots and checkboxes sit in .marks outside it, so WebKit has one place to draw the caret. */
 #blocks{outline:none;caret-color:var(--accent)}
 #blocks:focus-visible{outline:none}
 .title{caret-color:var(--accent)}
 .block{position:relative;cursor:text;min-height:1.55em;caret-color:var(--accent)}
-.block.empty::before{content:attr(data-ph);position:absolute;color:var(--fg-muted);opacity:.7;pointer-events:none;white-space:nowrap}
+.block.empty::before{content:attr(data-ph);position:absolute;top:0;left:0;color:var(--fg-muted);opacity:.7;pointer-events:none;white-space:nowrap}
 /* The hint on empty text lines shows only on the line holding the caret (data-cur, set by js/curline.js), or always when .show is set. */
 .block.p.empty:not([data-cur]):not(.show)::before{display:none}
-/* Text and headings start at the title's left edge; bullets and to-dos indent their text and put the marker on that edge. */
-.block.todo,.block.bul{padding-left:26px}
-.block.bul{background-image:radial-gradient(circle at 9px 14.6px,var(--fg-muted) 0,var(--fg-muted) 2.5px,transparent 3px);background-repeat:no-repeat}
+/* Bullets and to-dos are indented with margin, not padding: WebKit draws the caret of an empty line at the line's outer edge, so the line itself must start where its text starts. */
+.block.todo,.block.bul{margin-left:26px;padding-left:0}
 .marks{position:absolute;top:0;left:0;width:0;height:0}
 .marks input{position:absolute;top:0;left:0;margin:0;width:15px;height:15px;cursor:pointer}
+.marks .dot{position:absolute;top:0;left:0;width:5px;height:5px;border-radius:50%;background:var(--fg-muted);pointer-events:none}
 /* Images: a click focuses the whole image (accent ring); a text selection that covers an image tints it. */
 .img-wrap{position:relative;cursor:default}
 .img-wrap:focus{outline:2px solid var(--accent);outline-offset:2px}
 .img-wrap[data-sel]::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:var(--r-m);background:var(--accent);opacity:.28;pointer-events:none}
-/* The + in the left gutter, outside the editable surface. It moves only between rows, never under a still pointer. */
-.gutter-add{position:absolute;top:0;left:0;width:22px;height:22px;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--fg-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none}
-.gutter-add.on{opacity:1;pointer-events:auto}
-.gutter-add:hover{background:var(--surface-2);color:var(--fg)}
-.gutter-add:active{background:var(--border)}
-.gutter-add svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;pointer-events:none}
+/* Row toolbar in the left gutter, outside the editable surface: delete, add, drag handle. It moves only between rows, never under a still pointer. */
+.gutter{position:absolute;top:0;left:0;display:flex;gap:2px;opacity:0;pointer-events:none}
+.gutter.on{opacity:1}
+.g-btn{width:22px;height:22px;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--fg-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:none}
+.gutter.on .g-btn{pointer-events:auto}
+.g-btn:hover{background:var(--surface-2);color:var(--fg)}
+.g-btn:active{background:var(--border)}
+.g-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.g-btn svg.fill{fill:currentColor;stroke:none}
+.g-grip{cursor:grab}
+.g-del:hover{color:var(--bad)}
+.g-del.armed,.g-del.armed:hover{background:var(--bad);color:var(--bg)}
+/* Drag and drop: the dragged row fades, an accent line marks where it lands. */
+.drop-line{position:absolute;top:0;left:0;height:2px;border-radius:1px;background:var(--accent);opacity:0;pointer-events:none}
+.drop-line.on{opacity:1}
+#blocks [data-drag]{opacity:.35}
+body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:none;user-select:none}
 .menu .check{float:right;color:var(--accent)}
-@media (max-width:640px){.page{padding-left:36px}}
-@media (prefers-reduced-motion:no-preference){.gutter-add{transition:opacity .14s ease-out,background-color .14s ease-out,color .14s ease-out}}
+@media (max-width:640px){.page{padding-left:84px}}
+@media (prefers-reduced-motion:no-preference){.gutter{transition:opacity .14s ease-out}.g-btn{transition:background-color .14s ease-out,color .14s ease-out}}

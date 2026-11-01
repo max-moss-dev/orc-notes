@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notion-style pages with headings, to-dos, bullet blocks and images. Type \/ or click + beside a line to insert a block; right-click a line to change its type; shortcuts like - for bullets. Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
+  "details" : "Notion-style pages with headings, to-dos, bullet blocks and images. Type \/ or click + beside a line to insert a block; drag the handle to move a block, the trash icon to remove it; right-click a line to change its type; shortcuts like - for bullets. Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -21,7 +21,7 @@
   "skills" : [
     {
       "description" : "How pages and blocks work in Notes.",
-      "instructions" : "A page has a title and an ordered list of blocks. Block types: p (text), h1, h2 (headings), todo (checkbox, has checked), bul (bullet) and img (image, created only with addImage). Call getPage first to get block ids before updateBlock, deleteBlock or addBlocks with afterBlockId. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
+      "instructions" : "A page has a title and an ordered list of blocks. Block types: p (text), h1, h2 (headings), todo (checkbox, has checked), bul (bullet) and img (image, created only with addImage). Call getPage first to get block ids and their order before updateBlock, moveBlock, deleteBlock or addBlocks with afterBlockId. moveBlock takes the final 0-based index. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
       "name" : "notes_basics"
     }
   ],
@@ -68,6 +68,11 @@
       "description" : "Change a block's text, type (p,h1,h2,todo,bul) or checked state.",
       "name" : "updateBlock",
       "parameters" : "{pageId?: string, blockId: string, text?: string, type?: string, checked?: boolean}"
+    },
+    {
+      "description" : "Move a block to a new position in its page (0 is the top).",
+      "name" : "moveBlock",
+      "parameters" : "{pageId?: string, blockId: string, index: number}"
     },
     {
       "description" : "Delete one block from a page.",

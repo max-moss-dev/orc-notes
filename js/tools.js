@@ -74,6 +74,13 @@ window.App = window.App || {};
       A.act.touch(p);
       return view(b);
     },
+    moveBlock: function (a) {
+      var p = page(a), b = blockOf(p, a.blockId), to = Number(a.index);
+      if (!isFinite(to)) throw new Error('index must be a number (0 is the top of the page)');
+      to = Math.max(0, Math.min(Math.floor(to), p.blocks.length - 1));
+      A.drag.moveTo(p, p.blocks.indexOf(b), to);
+      return { ok: true, index: p.blocks.indexOf(b) };
+    },
     deleteBlock: function (a) {
       var p = page(a), b = blockOf(p, a.blockId);
       A.act.remove(p, p.blocks.indexOf(b));
