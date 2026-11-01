@@ -1,7 +1,7 @@
 window.App = window.App || {};
 (function () {
   var A = App, S = A.store;
-  var U = window.OrcUI, h = U.html, useState = U.useState, useEffect = U.useEffect, useRef = U.useRef;
+  var U = window.OrcUI, h = U.html, useState = U.useState, useEffect = U.useEffect, useLayoutEffect = U.useLayoutEffect, useRef = U.useRef;
 
   function insertDropped(file) {
     var p = A.act.active(), last = p.blocks[p.blocks.length - 1].id;
@@ -26,7 +26,7 @@ window.App = window.App || {};
     var hostRef = useRef(null);
     var titleKey = p.id + ':' + (p.rev || 0);
 
-    useEffect(function () { if (titleRef.current) titleRef.current.textContent = p.title; }, [titleKey]);
+    useLayoutEffect(function () { if (titleRef.current) titleRef.current.textContent = p.title; }, [titleKey]);
     useEffect(function () { setArmed(false); clearTimeout(timer.current); }, [p.id]);
     useEffect(function () {
       var el = hostRef.current;
@@ -34,7 +34,8 @@ window.App = window.App || {};
       el.addEventListener('beforeinput', A.keys.onBeforeInput);
       return function () { el.removeEventListener('beforeinput', A.keys.onBeforeInput); };
     }, []);
-    useEffect(function () {
+    /* Runs right after the DOM update and before paint, so the caret goes straight to its line. */
+    useLayoutEffect(function () {
       var f = S.focus;
       if (!f) return;
       S.focus = null;
@@ -65,7 +66,7 @@ window.App = window.App || {};
       if (!f) { A.setStatus('Only image files can be dropped here.', true); return; }
       insertDropped(f);
     }
-    var meta = p.blocks.length + ' block' + (p.blocks.length === 1 ? '' : 's') + ' \u00b7 Edited ' + new Date(p.updated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    var meta = p.blocks.length + ' block' + (p.blocks.length === 1 ? '' : 's') + ' · Edited ' + new Date(p.updated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
     return h`<main onDragOver=${function (e) { if (hasFiles(e.dataTransfer)) e.preventDefault(); }} onDrop=${onDrop}>
       <div class='bar'>
@@ -83,9 +84,10 @@ window.App = window.App || {};
           onKeyDown=${A.keys.onKeyDown} onInput=${A.keys.onInput}>
           ${p.blocks.map(function (b, i) {
             var C = b.type === 'img' ? A.ImageBlock : A.Block;
-            return h`<${C} key=${b.id + b.type + (b.rev || 0)} page=${p} b=${b} index=${i} />`;
+            return h`<${C} key=${b.id + (b.type === 'img' ? ':img' : ':text')} page=${p} b=${b} index=${i} />`;
           })}
         </div>
+        <${A.Marks} page=${p} />
       </div>
     </main>`;
   };

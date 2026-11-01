@@ -8,7 +8,7 @@ window.App = window.App || {};
     r.setEnd(node, off);
     return r.toString().length;
   }
-  /* Maps a DOM boundary to {id, off}: the block it is in and the character offset. */
+  /* Maps a DOM boundary to {id, off}: the block it is in and the character offset. Blocks are direct children of #blocks. */
   function resolve(node, offset, isEnd) {
     var hs = host();
     if (!hs || !node || !hs.contains(node)) return null;
@@ -22,8 +22,11 @@ window.App = window.App || {};
     if (el === hs) {
       var k = isEnd ? offset - 1 : offset;
       row = rows[Math.max(0, Math.min(k, rows.length - 1))];
-    } else row = el.closest('.row');
-    var t = row && row.querySelector('[data-id]');
+    } else {
+      row = el;
+      while (row && row.parentNode !== hs) row = row.parentNode;
+    }
+    var t = row && (row.hasAttribute('data-id') ? row : row.querySelector('[data-id]'));
     if (!t) return null;
     return { id: t.getAttribute('data-id'), off: isEnd ? Infinity : 0 };
   }

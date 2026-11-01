@@ -1,8 +1,9 @@
+/* The editable surface holds only text blocks and image islands. Bullets are backgrounds and checkboxes sit in .marks outside it, so WebKit has one place to draw the caret. */
 #blocks{outline:none;caret-color:var(--accent)}
 #blocks:focus-visible{outline:none}
 .title{caret-color:var(--accent)}
 .block{position:relative;cursor:text;min-height:1.55em;caret-color:var(--accent)}
-.block:empty::before{content:none}
 .block.empty::before{content:attr(data-ph);position:absolute;color:var(--fg-muted);opacity:.7;pointer-events:none;white-space:nowrap}
-.mark{user-select:none;-webkit-user-select:none;pointer-events:none;caret-color:transparent}
-.mark input{pointer-events:auto}
+.block.bul{background-image:radial-gradient(circle at 12px 14.6px,var(--fg-muted) 0,var(--fg-muted) 2.5px,transparent 3px);background-repeat:no-repeat}
+.marks{position:absolute;top:0;left:0;width:0;height:0}
+.marks input{position:absolute;top:0;left:0;margin:0;width:15px;height:15px;cursor:pointer}

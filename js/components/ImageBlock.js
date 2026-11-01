@@ -26,7 +26,7 @@ window.App = window.App || {};
       run(function () {
         return navigator.clipboard.read().then(function (items) {
           for (var i = 0; i < items.length; i++) {
-            var t = items[i].types.find(function (x) { return /^image\//.test(x); });
+            var t = items[i].types.find(function (x) { return /^image[/]/.test(x); });
             if (t) return items[i].getType(t).then(function (blob) { return A.api.uploadImage(blob); });
           }
           throw new Error('The clipboard has no image.');
@@ -62,16 +62,15 @@ window.App = window.App || {};
           <label class='btn'>Choose file<input type='file' accept='image/*' class='sr-file' aria-label='Choose an image file' onChange=${onFile} disabled=${busy} /></label>
           <button type='button' class='btn' onClick=${onClipboard} disabled=${busy}>Paste from clipboard</button>
           <form class='img-url' onSubmit=${onUrl}>
-            <input type='url' placeholder='https://\u2026 image URL' aria-label='Image URL' value=${url} onInput=${function (e) { setUrl(e.target.value); }} />
+            <input type='url' placeholder='https://… image URL' aria-label='Image URL' value=${url} onInput=${function (e) { setUrl(e.target.value); }} />
             <button type='submit' class='btn' disabled=${busy}>Add URL</button>
           </form>
         </div>
-        ${busy ? h`<div>Adding image\u2026</div>` : null}
+        ${busy ? h`<div>Adding image…</div>` : null}
         ${err ? h`<div class='img-err' role='alert'>${err}</div>` : null}
         <div>You can also drop an image file anywhere on the page.</div>
       </div>`;
     }
-    return h`<div class='row'><div class='mark' contenteditable='false'></div>
-      <div class='img-wrap' contenteditable='false' data-id=${b.id} tabindex='0' role=${b.src ? 'img' : 'group'} aria-label='Image' onKeyDown=${onKey}>${body}</div></div>`;
+    return h`<div class='img-wrap' contenteditable='false' data-id=${b.id} tabindex='0' role=${b.src ? 'img' : 'group'} aria-label='Image' onKeyDown=${onKey}>${body}</div>`;
   };
 })();

@@ -69,6 +69,11 @@ window.App = window.App || {};
     var p = c.p, b = c.b, sp = c.sp, el = A.dom.byId(b.id), i = p.blocks.indexOf(b);
     if (!el) return;
 
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      if (b.type === 'todo') { b.checked = !b.checked; A.act.touch(p); }
+      return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       if (multi(sp)) { A.sel.deleteSelection(); return; }

@@ -2,7 +2,7 @@ window.App = window.App || {};
 (function () {
   var A = App;
   A.dom = {
-    byId: function (id) { return document.querySelector("[data-id='" + id + "']"); },
+    byId: function (id) { return document.querySelector('[data-id=' + JSON.stringify(String(id)) + ']'); },
     caretOffset: function (el) {
       var s = getSelection();
       if (!s.rangeCount) return 0;
@@ -13,31 +13,37 @@ window.App = window.App || {};
       pre.setEnd(r.endContainer, r.endOffset);
       return pre.toString().length;
     },
+    /* Places the caret first and focuses second: focusing the surface first parks the caret at the start of the page body. */
     focus: function (el, pos) {
-      var host = el.closest ? el.closest('#blocks') : null;
       if (el.hasAttribute('tabindex')) { el.focus(); return; }
-      if (host) { if (document.activeElement !== host) host.focus(); } else if (document.activeElement !== el) el.focus();
+      var host = el.closest ? el.closest('#blocks') : null;
       if (!host && el.getAttribute('contenteditable') !== 'true') return;
+      var target = host || el;
       var n = pos === 'start' ? 0 : (pos === undefined || pos === 'end') ? Infinity : pos;
       /* Empty blocks hold only a <br>: the caret goes in the block element at offset 0. */
       var tn = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild : null;
       var node = tn || el, off = tn ? Math.min(n, tn.length) : 0;
       var s = getSelection();
-      if (s.rangeCount && s.isCollapsed) {
-        var cur = s.getRangeAt(0);
-        if (cur.startContainer === node && cur.startOffset === off) {
-          if (host && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
-          return;
-        }
+      function at() {
+        if (!s.rangeCount || !s.isCollapsed) return false;
+        var c = s.getRangeAt(0);
+        return c.startContainer === node && c.startOffset === off;
       }
-      var r = document.createRange();
-      r.setStart(node, off);
-      r.collapse(true);
-      s.removeAllRanges(); s.addRange(r);
+      function put() {
+        var r = document.createRange();
+        r.setStart(node, off);
+        r.collapse(true);
+        s.removeAllRanges(); s.addRange(r);
+      }
+      if (!at()) put();
+      if (document.activeElement !== target) {
+        try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+        if (!at()) put();
+      }
       if (host && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
     },
     imageFrom: function (list) {
-      return Array.prototype.find.call(list || [], function (f) { return /^image\//.test(f.type); }) || null;
+      return Array.prototype.find.call(list || [], function (f) { return /^image[/]/.test(f.type); }) || null;
     },
     anchorId: function () {
       var sp = A.sel.span();
