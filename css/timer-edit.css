@@ -6,6 +6,7 @@
 .timer-pop .danger{color:var(--bad)}
 .timer-pop .armed{background:var(--bad);color:var(--bg)}
 .timer-session-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.timer-session-head + span{display:none}
 .timer-edit{display:grid;gap:8px;margin-top:8px;min-width:0}
 .timer-edit label{display:grid;gap:4px;min-width:0;color:var(--fg-muted);font-size:12px}
 /* The popover is inside .marks. Override its absolute checkbox positioning for time fields. */
