@@ -1,0 +1,9 @@
+/* Keep timer controls aligned with the right edge of ordinary to-do rows. */
+.block.todo.active{margin-right:0;padding-right:108px}
+:root{--accent:#061a38;--accent-fg:#fff;--checkbox-border:#596477;--checkbox-checked-border:#061a38;--checkbox-check:#fff}
+@media (prefers-color-scheme:dark){:root{--accent:#061a38;--accent-fg:#fff;--todo-stop-fg:#b9d4ff;--checkbox-border:#b9c7db;--checkbox-checked-border:#b9c7db}}
+/* Keep the native input for keyboard and accessibility, but draw its appearance ourselves. */
+.marks input[type='checkbox']{-webkit-appearance:none;appearance:none;display:block;width:15px;height:15px;padding:0;border:1.5px solid var(--checkbox-border);border-radius:3px;background:var(--bg);cursor:pointer}
+.marks input[type='checkbox']:checked{background:var(--accent);border-color:var(--checkbox-checked-border)}
+.marks input[type='checkbox']:checked::after{content:'';position:absolute;left:3px;top:0px;width:4px;height:8px;border:solid var(--checkbox-check);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.marks input[type='checkbox']:focus-visible{outline:2px solid var(--checkbox-border);outline-offset:2px}

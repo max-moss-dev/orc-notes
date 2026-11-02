@@ -2,12 +2,10 @@ window.App = window.App || {};
 (function () {
   var A = App, S = A.store;
   var U = window.OrcUI, h = U.html, useEffect = U.useEffect, useLayoutEffect = U.useLayoutEffect;
-  /* Offset of each mark kind: [top from the line's top, left from the page text's left edge]. */
   var AT = { dot: [9, 7], todo: [4, 1], num: [0, 0], bar: [4, 2], bulb: [14, 14] };
   function put(m, prop, v) { if (m.style[prop] !== v) m.style[prop] = v; }
   function prevent(e) { e.preventDefault(); }
 
-  /* Checkboxes, bullet dots, list numbers, quote bars, callout icons, to-do timers and the code layers sit here, outside the editable surface, level with their lines. */
   function place() {
     var box = document.querySelector('.marks'), hs = document.getElementById('blocks');
     if (!box || !hs) return;
@@ -28,7 +26,7 @@ window.App = window.App || {};
       if (kind === 'tbar') {
         var topOff = el.classList.contains('active') ? 3 : 0;
         put(m, 'top', (el.offsetTop + topOff) + 'px');
-        put(m, 'left', (el.offsetLeft + el.offsetWidth) + 'px');
+        put(m, 'right', -(el.offsetLeft + el.offsetWidth) + 'px');
         return;
       }
       var k = AT[kind] || [0, 0];
@@ -36,7 +34,6 @@ window.App = window.App || {};
       put(m, 'top', (el.offsetTop + k[0] + extraTop) + 'px'); put(m, 'left', (x0 + k[1]) + 'px');
       if (kind === 'bar') put(m, 'height', Math.max(0, el.offsetHeight - 8) + 'px');
     });
-    /* The block's own text turns transparent only while its coloured copy exists. */
     Array.prototype.forEach.call(hs.querySelectorAll('.block.code'), function (el) {
       var on = !!shown[el.getAttribute('data-id')];
       if (on !== el.hasAttribute('data-hl')) { if (on) el.setAttribute('data-hl', ''); else el.removeAttribute('data-hl'); }

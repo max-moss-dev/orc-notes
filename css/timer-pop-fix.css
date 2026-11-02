@@ -1,0 +1,2 @@
+/* Keep the fixed timer popover relative to the viewport. */
+.marks .todo-bar{left:auto;transform:none}
