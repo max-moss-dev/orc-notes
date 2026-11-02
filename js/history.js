@@ -5,14 +5,14 @@ window.App = window.App || {};
   var books = {}, before = null;
 
   function rowsOf(b) { return b.type === 'table' ? (b.rows || []) : undefined; }
-  /* One snapshot per page state: title and blocks without render counters. Tables keep their cell rows. */
+  /* One snapshot per page state: title and blocks without render counters. Tables keep their cell rows; callouts their icon and code its language. */
   function snap(p) {
     return JSON.stringify({ title: p.title, blocks: p.blocks.map(function (b) {
-      return { id: b.id, type: b.type, text: b.text || '', checked: !!b.checked, src: b.src || '', rows: rowsOf(b) };
+      return { id: b.id, type: b.type, text: b.text || '', checked: !!b.checked, src: b.src || '', rows: rowsOf(b), icon: b.icon || '', lang: b.lang || '' };
     }) });
   }
   function same(o, x) {
-    return o.type === x.type && (o.text || '') === x.text && !!o.checked === x.checked && (o.src || '') === x.src && JSON.stringify(rowsOf(o)) === JSON.stringify(x.rows);
+    return o.type === x.type && (o.text || '') === x.text && !!o.checked === x.checked && (o.src || '') === x.src && JSON.stringify(rowsOf(o)) === JSON.stringify(x.rows) && (o.icon || '') === (x.icon || '') && (o.lang || '') === (x.lang || '');
   }
   function caretNow() {
     try {
@@ -53,6 +53,8 @@ window.App = window.App || {};
       if (first < 0 && (!o || prev[i] !== o || !same(o, x))) first = i;
       var nb = { id: x.id, type: x.type, text: x.text, checked: x.checked, src: x.src, rev: (o ? o.rev || 0 : 0) + 1 };
       if (x.rows) nb.rows = x.rows;
+      if (x.icon) nb.icon = x.icon;
+      if (x.lang) nb.lang = x.lang;
       return nb;
     });
     if (first < 0) first = Math.min(prev.length, p.blocks.length) - 1;
@@ -69,7 +71,7 @@ window.App = window.App || {};
     bk[to].push({ s: bk.cur, caret: caretNow() });
     var r = restore(p, e.s);
     bk.cur = e.s; bk.typing = null; bk.at = 0;
-    S.menu = null;
+    S.menu = null; S.iconMenu = null;
     p.updated = Date.now();
     var c = e.caret;
     var ok = c && (c.id === 'title' || p.blocks.some(function (b) { return b.id === c.id; }));

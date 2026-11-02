@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notion-style pages with headings, to-dos, bulleted and numbered lists, quotes, callouts, code, tables, dividers and images. Type \/ or click + beside a line to insert a block; drag the handle to move a block, the trash icon to remove it; right-click a line to change its type; shortcuts like -, 1., >, ``` and ---. Quotes, callouts and code keep multiple lines (Enter twice leaves a quote or callout, Cmd+Enter leaves code). Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
+  "details" : "Notion-style pages with headings, to-dos, bulleted and numbered lists, quotes, callouts with an icon picker, code with a language picker and syntax highlighting, tables, dividers and images. Type \/ or click + beside a line to insert a block; drag the handle to move a block, the trash icon to remove it; right-click a line to change its type; shortcuts like -, 1., >, ```, ```python and ---. Quotes, callouts and code keep multiple lines (Enter twice leaves a quote or callout, Cmd+Enter leaves code). Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -21,7 +21,7 @@
   "skills" : [
     {
       "description" : "How pages and blocks work in Notes.",
-      "instructions" : "A page has a title and an ordered list of blocks. Text block types: p (text), h1, h2, h3 (headings), todo (checkbox, has checked), bul (bullet), num (numbered list; numbers count consecutive num blocks), quote, callout, code (text may contain newlines). Object types: hr (divider), table (rows: array of rows, each an array of cell strings; the first row is the header) and img (image, created only with addImage). Call getPage first to get block ids and their order before updateBlock, moveBlock, deleteBlock or addBlocks with afterBlockId. To edit a table, pass the full new rows to updateBlock. moveBlock takes the final 0-based index. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
+      "instructions" : "A page has a title and an ordered list of blocks. Text block types: p (text), h1, h2, h3 (headings), todo (checkbox, has checked), bul (bullet), num (numbered list; numbers count consecutive num blocks), quote, callout (has an icon, change it with setCalloutIcon), code (text may contain newlines; has a language, set it with setCodeLanguage so it is syntax highlighted). Object types: hr (divider), table (rows: array of rows, each an array of cell strings; the first row is the header) and img (image, created only with addImage). Call getPage first to get block ids and their order before updateBlock, moveBlock, deleteBlock, setCodeLanguage, setCalloutIcon or addBlocks with afterBlockId. After adding a code block with addBlocks, call setCodeLanguage with the returned block id. To edit a table, pass the full new rows to updateBlock. moveBlock takes the final 0-based index. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
       "name" : "notes_basics"
     }
   ],
@@ -88,6 +88,16 @@
       "description" : "Delete a page and its images. Only when the user asked; requires confirm true.",
       "name" : "deletePage",
       "parameters" : "{pageId: string, confirm: true}"
+    },
+    {
+      "description" : "Set the language of a code block for syntax highlighting: text, js, ts, py, html, css, json, sh, sql, md, rust, go, c (aliases like python or bash work).",
+      "name" : "setCodeLanguage",
+      "parameters" : "{pageId?: string, blockId: string, lang: string}"
+    },
+    {
+      "description" : "Set the icon of a callout block: idea, info, warning, check, star, zap, flag, pin, bookmark, heart, bell, quote, lock, fire, sparkles, note.",
+      "name" : "setCalloutIcon",
+      "parameters" : "{pageId?: string, blockId: string, icon: string}"
     }
   ]
 }
