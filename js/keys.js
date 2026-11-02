@@ -96,7 +96,10 @@ window.App = window.App || {};
     if (/^delete/.test(t) || t === 'insertParagraph' || t === 'insertLineBreak') A.sel.deleteSelection();
   }
 
-  function toText(p, b) { b.type = 'p'; b.rev++; A.act.touch(p); A.act.focus(b.id, 'start'); }
+  function toText(p, b) {
+    if (b.type === 'todo' && A.timer) A.timer.stopBlock(b);
+    b.type = 'p'; b.rev++; A.act.touch(p); A.act.focus(b.id, 'start');
+  }
 
   function onKeyDown(e) {
     if (e.target !== e.currentTarget) return;
@@ -126,7 +129,12 @@ window.App = window.App || {};
     /* Cmd+Enter: toggles a to-do, otherwise starts a new text line below (the way out of a code block). */
     if (e.key === 'Enter' && mod) {
       e.preventDefault();
-      if (b.type === 'todo') { b.checked = !b.checked; A.act.touch(p); return; }
+      if (b.type === 'todo') {
+        b.checked = !b.checked;
+        if (b.checked && A.timer) A.timer.stopBlock(b);
+        A.act.touch(p);
+        return;
+      }
       var below = A.act.insert(p, i + 1, A.blk('p', ''));
       A.act.focus(below.id, 'start');
       return;

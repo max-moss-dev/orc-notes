@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notion-style pages with headings, to-dos, bulleted and numbered lists, quotes, callouts with an icon picker, code with a language picker and syntax highlighting, tables, dividers and images. Type \/ or click + beside a line to insert a block; drag the handle to move a block, the trash icon to remove it; right-click a line to change its type; shortcuts like -, 1., >, ```, ```python and ---. Quotes, callouts and code keep multiple lines (Enter twice leaves a quote or callout, Cmd+Enter leaves code). Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
+  "details" : "Notion-style pages with headings, to-dos with built-in timers, bulleted and numbered lists, quotes, callouts with an icon picker, code with a language picker and syntax highlighting, tables, dividers and images. Type \/ or click + beside a line to insert a block; drag the handle to move a block, the trash icon to remove it; right-click a line to change its type; shortcuts like -, 1., >, ```, ```python and ---. Quotes, callouts and code keep multiple lines (Enter twice leaves a quote or callout, Cmd+Enter leaves code). Undo and redo, selectable images, search, autosave, rolling backups, delete with confirmation, and chat tools.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",

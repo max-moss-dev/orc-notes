@@ -5,14 +5,14 @@ window.App = window.App || {};
   var books = {}, before = null;
 
   function rowsOf(b) { return b.type === 'table' ? (b.rows || []) : undefined; }
-  /* One snapshot per page state: title and blocks without render counters. Tables keep their cell rows; callouts their icon and code its language. */
+  /* One snapshot per page state: title and blocks without render counters. Tables keep their cell rows; callouts their icon, code its language, and to-dos their timer state. */
   function snap(p) {
     return JSON.stringify({ title: p.title, blocks: p.blocks.map(function (b) {
-      return { id: b.id, type: b.type, text: b.text || '', checked: !!b.checked, src: b.src || '', rows: rowsOf(b), icon: b.icon || '', lang: b.lang || '' };
+      return { id: b.id, type: b.type, text: b.text || '', checked: !!b.checked, src: b.src || '', rows: rowsOf(b), icon: b.icon || '', lang: b.lang || '', spent: Number(b.spent) || 0, startedAt: Number(b.startedAt) || 0 };
     }) });
   }
   function same(o, x) {
-    return o.type === x.type && (o.text || '') === x.text && !!o.checked === x.checked && (o.src || '') === x.src && JSON.stringify(rowsOf(o)) === JSON.stringify(x.rows) && (o.icon || '') === (x.icon || '') && (o.lang || '') === (x.lang || '');
+    return o.type === x.type && (o.text || '') === x.text && !!o.checked === x.checked && (o.src || '') === x.src && JSON.stringify(rowsOf(o)) === JSON.stringify(x.rows) && (o.icon || '') === (x.icon || '') && (o.lang || '') === (x.lang || '') && (Number(o.spent) || 0) === (Number(x.spent) || 0) && (Number(o.startedAt) || 0) === (Number(x.startedAt) || 0);
   }
   function caretNow() {
     try {
@@ -55,6 +55,8 @@ window.App = window.App || {};
       if (x.rows) nb.rows = x.rows;
       if (x.icon) nb.icon = x.icon;
       if (x.lang) nb.lang = x.lang;
+      if (x.spent) nb.spent = x.spent;
+      if (x.startedAt) nb.startedAt = x.startedAt;
       return nb;
     });
     if (first < 0) first = Math.min(prev.length, p.blocks.length) - 1;

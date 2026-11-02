@@ -7,7 +7,7 @@ window.App = window.App || {};
   function put(m, prop, v) { if (m.style[prop] !== v) m.style[prop] = v; }
   function prevent(e) { e.preventDefault(); }
 
-  /* Checkboxes, bullet dots, list numbers, quote bars, callout icons and the code layers sit here, outside the editable surface, level with their lines. */
+  /* Checkboxes, bullet dots, list numbers, quote bars, callout icons, to-do timers and the code layers sit here, outside the editable surface, level with their lines. */
   function place() {
     var box = document.querySelector('.marks'), hs = document.getElementById('blocks');
     if (!box || !hs) return;
@@ -25,8 +25,15 @@ window.App = window.App || {};
         return;
       }
       if (kind === 'cbar') { put(m, 'top', (el.offsetTop + 8) + 'px'); put(m, 'left', (el.offsetLeft + el.offsetWidth) + 'px'); return; }
+      if (kind === 'tbar') {
+        var topOff = el.classList.contains('active') ? 2 : 0;
+        put(m, 'top', (el.offsetTop + topOff) + 'px');
+        put(m, 'left', (el.offsetLeft + el.offsetWidth) + 'px');
+        return;
+      }
       var k = AT[kind] || [0, 0];
-      put(m, 'top', (el.offsetTop + k[0]) + 'px'); put(m, 'left', (x0 + k[1]) + 'px');
+      var extraTop = (kind === 'todo' && el.classList.contains('active')) ? 2 : 0;
+      put(m, 'top', (el.offsetTop + k[0] + extraTop) + 'px'); put(m, 'left', (x0 + k[1]) + 'px');
       if (kind === 'bar') put(m, 'height', Math.max(0, el.offsetHeight - 8) + 'px');
     });
     /* The block's own text turns transparent only while its coloured copy exists. */
@@ -69,7 +76,12 @@ window.App = window.App || {};
       } else if (b.type === 'todo') {
         out.push(h`<input key=${b.id + ':todo'} type='checkbox' data-k='todo' data-for=${b.id} checked=${!!b.checked} aria-label=${'Done: ' + ((b.text || '').trim() || 'To-do')}
           onMouseDown=${function (e) { e.preventDefault(); }}
-          onChange=${function (e) { b.checked = e.target.checked; A.act.touch(page); }} />`);
+          onChange=${function (e) {
+            b.checked = e.target.checked;
+            if (b.checked && A.timer) A.timer.stopBlock(b);
+            A.act.touch(page);
+          }} />`);
+        out.push(h`<${A.TodoTimer} key=${b.id + ':tbar'} page=${page} b=${b} />`);
       }
     });
     out.push(h`<${A.IconPicker} key='icon-picker' />`);
