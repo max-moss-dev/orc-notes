@@ -4,13 +4,13 @@ window.App = window.App || {};
   function noFocus(e) { e.preventDefault(); }
   function playSvg() { return h`<svg viewBox='0 0 16 16' aria-hidden='true'><path d='M4.5 2.75a.75.75 0 0 1 1.14-.64l8 5.25a.75.75 0 0 1 0 1.28l-8 5.25a.75.75 0 0 1-1.14-.64V2.75z'/></svg>`; }
   function stopSvg() { return h`<svg viewBox='0 0 16 16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13' rx='3'/></svg>`; }
-  function timeValue(t) { var d = new Date(t), pad = function (n) { return String(n).padStart(2, '0'); }; return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  function timeValue(t) { var d = new Date(t), pad = function (n) { return String(n).padStart(2, '0'); }; return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function withTime(original, value) {
-    var m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec((value || '').trim());
-    if (!m || +m[1] > 23 || +m[2] > 59 || +(m[3] || 0) > 59) return NaN;
+    var m = /^(\d{1,2}):(\d{2})$/.exec((value || '').trim());
+    if (!m || +m[1] > 23 || +m[2] > 59) return NaN;
     var d = new Date(original);
     if (!isFinite(d.getTime())) return NaN;
-    d.setHours(+m[1], +m[2], +(m[3] || 0), 0);
+    d.setHours(+m[1], +m[2], d.getSeconds(), d.getMilliseconds());
     return d.getTime();
   }
   A.TodoTimer = function TodoTimer(props) {
@@ -48,7 +48,7 @@ window.App = window.App || {};
       var s = b.sessions && b.sessions[editing];
       if (!s) { setError('This interval is no longer available.'); return; }
       var a = withTime(s.start, start), z = withTime(s.end, end);
-      if (!isFinite(a) || !isFinite(z)) { setError('Enter valid 24-hour times, such as 09:30:00.'); return; }
+      if (!isFinite(a) || !isFinite(z)) { setError('Enter valid 24-hour times, such as 09:30.'); return; }
       if (z <= a) { setError('End must be after start on the original dates.'); return; }
       var oldDuration = Math.max(1000, s.end - s.start), newDuration = Math.max(1000, z - a);
       b.spent = Math.max(0, (Number(b.spent) || 0) - oldDuration + newDuration);
@@ -85,7 +85,7 @@ window.App = window.App || {};
         ${running ? h`<div class='timer-session'><strong>In progress</strong><span>Started: ${timeValue(b.startedAt)}</span></div>` : null}
         ${sessions.map(function (s, i) { return { session: s, index: i }; }).reverse().map(function (item) { var s = item.session, i = item.index; return h`<div class='timer-session' key=${i}>
           <div class='timer-session-head'><strong>${A.timer.format(Math.max(1000, s.end - s.start), false)}</strong><div class='timer-edit-actions' style=${{ marginTop: 0 }}><button type='button' class='btn' onClick=${function () { edit(i, s); }}>Edit</button><button type='button' class=${'btn danger' + (deleteArmed === i ? ' armed' : '')} aria-label=${deleteArmed === i ? 'Confirm remove interval' : 'Remove interval'} onClick=${function () { removeInterval(i); }}>${deleteArmed === i ? 'Confirm remove' : 'Remove'}</button>${deleteArmed === i ? h`<button type='button' class='btn' onClick=${function () { setDeleteArmed(null); }}>Cancel</button>` : null}</div></div>
-          ${editing === i ? h`<form class='timer-edit' onSubmit=${saveEdit}><label>Start time<input type='text' inputmode='numeric' autocomplete='off' placeholder='HH:MM:SS' value=${start} onInput=${function (e) { setStart(e.target.value); }} /></label><label>End time<input type='text' inputmode='numeric' autocomplete='off' placeholder='HH:MM:SS' value=${end} onInput=${function (e) { setEnd(e.target.value); }} /></label><div>24-hour time; seconds optional.</div>${error ? h`<div class='timer-error' role='alert'>${error}</div>` : null}<div class='timer-edit-actions'><button type='submit' class='btn'>Save interval</button><button type='button' class='btn' onClick=${function () { setEditing(null); setError(''); }}>Cancel</button></div></form>` : h`<span>Start: ${timeValue(s.start)} · End: ${timeValue(s.end)}</span>`}
+          ${editing === i ? h`<form class='timer-edit' onSubmit=${saveEdit}><label>Start time<input type='text' inputmode='numeric' autocomplete='off' placeholder='HH:MM' value=${start} onInput=${function (e) { setStart(e.target.value); }} /></label><label>End time<input type='text' inputmode='numeric' autocomplete='off' placeholder='HH:MM' value=${end} onInput=${function (e) { setEnd(e.target.value); }} /></label>${error ? h`<div class='timer-error' role='alert'>${error}</div>` : null}<div class='timer-edit-actions'><button type='submit' class='btn'>Save interval</button><button type='button' class='btn' onClick=${function () { setEditing(null); setError(''); }}>Cancel</button></div></form>` : h`<span>Start: ${timeValue(s.start)} · End: ${timeValue(s.end)}</span>`}
         </div>`; })}
         <div class='timer-pop-actions'><button type='button' class=${'btn danger' + (clearArmed ? ' armed' : '')} onClick=${clear}>${clearArmed ? 'Confirm clear timer' : 'Clear timer'}</button>${clearArmed ? h`<button type='button' class='btn' onClick=${function () { setClearArmed(false); }}>Cancel</button>` : null}</div>
       </div>` : null}
