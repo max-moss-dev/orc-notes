@@ -4,7 +4,6 @@ window.App = window.App || {};
   function noFocus(e) { e.preventDefault(); }
   function playSvg() { return h`<svg viewBox='0 0 16 16' aria-hidden='true'><path d='M4.5 2.75a.75.75 0 0 1 1.14-.64l8 5.25a.75.75 0 0 1 0 1.28l-8 5.25A.75.75 0 0 1 4.5 13.25V2.75z'/></svg>`; }
   function stopSvg() { return h`<svg viewBox='0 0 16 16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13' rx='3'/></svg>`; }
-  function dateTime(t) { return new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); }
   function localValue(t) { var d = new Date(t), pad = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   A.TodoTimer = function TodoTimer(props) {
     var page = props.page, b = props.b, running = !!b.startedAt, spent = Number(b.spent) || 0;
@@ -16,6 +15,7 @@ window.App = window.App || {};
     var ee = useState(''), end = ee[0], setEnd = ee[1];
     var er = useState(''), error = er[0], setError = er[1];
     var cs = useState(false), clearArmed = cs[0], setClearArmed = cs[1];
+    var ds = useState(null), deleteArmed = ds[0], setDeleteArmed = ds[1];
     useEffect(function () {
       if (!running) return;
       function tick() { var el = timeRef.current; if (!el || !b.startedAt) return; var txt = A.timer.format(A.timer.totalMs(b, Date.now()), true); if (el.textContent !== txt) el.textContent = txt; }
@@ -23,18 +23,18 @@ window.App = window.App || {};
     }, [running, b.startedAt, spent]);
     useEffect(function () {
       if (!open) return;
-      function outside(e) { if (popRef.current && !popRef.current.contains(e.target) && pillRef.current && !pillRef.current.contains(e.target)) { setOpen(false); setClearArmed(false); } }
-      function key(e) { if (e.key === 'Escape') { setOpen(false); setClearArmed(false); if (pillRef.current) pillRef.current.focus(); } }
+      function outside(e) { if (popRef.current && !popRef.current.contains(e.target) && pillRef.current && !pillRef.current.contains(e.target)) { setOpen(false); setClearArmed(false); setDeleteArmed(null); } }
+      function key(e) { if (e.key === 'Escape') { setOpen(false); setClearArmed(false); setDeleteArmed(null); if (pillRef.current) pillRef.current.focus(); } }
       document.addEventListener('mousedown', outside); document.addEventListener('keydown', key);
       return function () { document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', key); };
     }, [open]);
     function togglePop(e) {
-      if (open) { setOpen(false); setClearArmed(false); return; }
+      if (open) { setOpen(false); setClearArmed(false); setDeleteArmed(null); return; }
       var r = e.currentTarget.getBoundingClientRect();
       setPosition({ left: Math.max(8, Math.min(r.right - 340, window.innerWidth - 348)), top: Math.max(8, Math.min(r.bottom + 6, window.innerHeight - 180)) });
-      setEditing(null); setError(''); setClearArmed(false); setOpen(true);
+      setEditing(null); setError(''); setClearArmed(false); setDeleteArmed(null); setOpen(true);
     }
-    function edit(i, s) { setEditing(i); setStart(localValue(s.start)); setEnd(localValue(s.end)); setError(''); setClearArmed(false); }
+    function edit(i, s) { setEditing(i); setStart(localValue(s.start)); setEnd(localValue(s.end)); setError(''); setClearArmed(false); setDeleteArmed(null); }
     function saveEdit() {
       var a = new Date(start).getTime(), z = new Date(end).getTime();
       if (!isFinite(a) || !isFinite(z) || z <= a) { setError('Enter valid dates with the end after the start.'); return; }
@@ -45,8 +45,18 @@ window.App = window.App || {};
       b.sessions[editing] = { start: a, end: z };
       setEditing(null); setError(''); A.act.touch(page);
     }
+    function removeInterval(i) {
+      if (deleteArmed !== i) { setDeleteArmed(i); setEditing(null); setClearArmed(false); setError(''); return; }
+      var s = b.sessions && b.sessions[i];
+      if (!s) { setDeleteArmed(null); return; }
+      b.spent = Math.max(0, (Number(b.spent) || 0) - Math.max(1000, s.end - s.start));
+      b.sessions.splice(i, 1);
+      setDeleteArmed(null); setEditing(null);
+      A.act.touch(page);
+      A.setStatus('Interval removed. Cmd+Z brings it back.');
+    }
     function clear() {
-      if (!clearArmed) { setClearArmed(true); setEditing(null); setError(''); return; }
+      if (!clearArmed) { setClearArmed(true); setEditing(null); setDeleteArmed(null); setError(''); return; }
       b.startedAt = 0; b.spent = 0; b.sessions = [];
       setClearArmed(false); setOpen(false); A.act.touch(page);
     }
@@ -62,10 +72,9 @@ window.App = window.App || {};
       ${open ? h`<div ref=${popRef} class='timer-pop' role='dialog' aria-label='Timer and work intervals' style=${{ top: position.top + 'px', left: position.left + 'px' }}>
         <div class='timer-pop-head'><span>Work intervals</span><button type='button' class='timer-pop-close' aria-label='Close' onClick=${function () { setOpen(false); }}>×</button></div>
         <div class='timer-pop-summary'>${count + ' ' + (count === 1 ? 'session' : 'sessions')}${spent > 0 && !sessions.length ? ' · Earlier time has no interval details' : ''}</div>
-        ${running ? h`<div class='timer-session'><strong>In progress</strong><span>${'Started ' + dateTime(b.startedAt)}</span></div>` : null}
+        ${running ? h`<div class='timer-session'><strong>In progress</strong></div>` : null}
         ${sessions.map(function (s, i) { return { session: s, index: i }; }).reverse().map(function (item) { var s = item.session, i = item.index; return h`<div class='timer-session' key=${i}>
-          <div class='timer-session-head'><strong>${A.timer.format(Math.max(1000, s.end - s.start), false)}</strong><button type='button' class='btn' onClick=${function () { edit(i, s); }}>Edit</button></div>
-          <span>${dateTime(s.start) + ' – ' + dateTime(s.end)}</span>
+          <div class='timer-session-head'><strong>${A.timer.format(Math.max(1000, s.end - s.start), false)}</strong><div class='timer-edit-actions' style=${{ marginTop: 0 }}><button type='button' class='btn' onClick=${function () { edit(i, s); }}>Edit</button><button type='button' class=${'btn danger' + (deleteArmed === i ? ' armed' : '')} aria-label=${deleteArmed === i ? 'Confirm remove interval' : 'Remove interval'} onClick=${function () { removeInterval(i); }}>${deleteArmed === i ? 'Confirm remove' : 'Remove'}</button>${deleteArmed === i ? h`<button type='button' class='btn' onClick=${function () { setDeleteArmed(null); }}>Cancel</button>` : null}</div></div>
           ${editing === i ? h`<div class='timer-edit'><label>Start<input type='datetime-local' step='1' value=${start} onInput=${function (e) { setStart(e.target.value); }} /></label><label>End<input type='datetime-local' step='1' value=${end} onInput=${function (e) { setEnd(e.target.value); }} /></label>${error ? h`<div class='timer-error' role='alert'>${error}</div>` : null}<div class='timer-edit-actions'><button type='button' class='btn' onClick=${saveEdit}>Save interval</button><button type='button' class='btn' onClick=${function () { setEditing(null); setError(''); }}>Cancel</button></div></div>` : null}
         </div>`; })}
         <div class='timer-pop-actions'><button type='button' class=${'btn danger' + (clearArmed ? ' armed' : '')} onClick=${clear}>${clearArmed ? 'Confirm clear timer' : 'Clear timer'}</button>${clearArmed ? h`<button type='button' class='btn' onClick=${function () { setClearArmed(false); }}>Cancel</button>` : null}</div>
