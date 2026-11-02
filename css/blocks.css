@@ -1,20 +1,23 @@
 /* Extra block types. Clean paddings, margins and aligned layout for Notion-style blocks. */
-:root{--tk-cm:#8a8a80;--tk-st:#1f7a4a;--tk-nu:#b4531a;--tk-kw:#a23a8c;--tk-fn:#2f6fdb;--tk-ty:#0f7a8a;--tk-at:#9a6a10;--tk-va:#c0392b;--todo-act-bg:#eaf1fc;--todo-act-bd:#b8d0f7;--todo-act-fg:#183d7a}
-@media (prefers-color-scheme:dark){:root{--tk-cm:#8c8c84;--tk-st:#7fd0a0;--tk-nu:#e8a068;--tk-kw:#e08ad0;--tk-fn:#7fb0f5;--tk-ty:#6cc8d6;--tk-at:#e0c06a;--tk-va:#f09090;--todo-act-bg:#1e293b;--todo-act-bd:#38568a;--todo-act-fg:#d8e6ff}}
+:root{--tk-cm:#8a8a80;--tk-st:#1f7a4a;--tk-nu:#b4531a;--tk-kw:#a23a8c;--tk-fn:#2f6fdb;--tk-ty:#0f7a8a;--tk-at:#9a6a10;--tk-va:#c0392b;--todo-act-bg:#eaf1fc;--todo-act-bd:#b8d0f7;--todo-act-fg:#183d7a;--todo-stop-fg:var(--accent)}
+@media (prefers-color-scheme:dark){:root{--tk-cm:#8c8c84;--tk-st:#7fd0a0;--tk-nu:#e8a068;--tk-kw:#e08ad0;--tk-fn:#7fb0f5;--tk-ty:#6cc8d6;--tk-at:#e0c06a;--tk-va:#f09090;--todo-act-bg:#1e293b;--todo-act-bd:#38568a;--todo-act-fg:#d8e6ff;--todo-stop-fg:#ffffff}}
 .block.h3{font-size:16px;font-weight:600;line-height:1.4;margin-top:14px;margin-bottom:4px}
 .block.num{margin-left:26px}
 .block.todo{padding-right:108px;border-radius:var(--r-s)}
-.block.todo.active{background:var(--todo-act-bg);color:var(--todo-act-fg);box-shadow:inset 0 0 0 1px var(--todo-act-bd);padding-top:2px;padding-bottom:2px;padding-left:6px;margin-left:20px}
-.block.todo.active.empty::before{left:6px;top:2px}
-.marks .todo-bar{position:absolute;top:0;left:0;display:flex;align-items:center;gap:6px;height:24px;transform:translateX(-100%);padding-right:4px}
+.block.todo.active{background:var(--todo-act-bg);color:var(--todo-act-fg);box-shadow:inset 0 0 0 1px var(--todo-act-bd);padding-top:3px;padding-bottom:3px;padding-left:32px;padding-right:114px;margin-left:-6px;margin-right:-6px}
+.block.todo.active.empty::before{left:32px;top:3px}
+.marks .todo-bar{position:absolute;top:0;left:0;display:flex;align-items:center;gap:6px;height:24px;transform:translateX(-100%);padding-right:6px}
 .todo-time{font-size:12px;line-height:1;font-variant-numeric:tabular-nums;color:var(--fg-muted);white-space:nowrap;-webkit-user-select:none;user-select:none;padding:3px 6px;border-radius:var(--r-s);background:var(--surface)}
 .todo-time.on{color:var(--todo-act-fg);background:var(--todo-act-bg);box-shadow:inset 0 0 0 1px var(--todo-act-bd);font-weight:600}
-.todo-btn{width:22px;height:22px;padding:0;border:1px solid var(--border);border-radius:var(--r-s);background:var(--bg);color:var(--fg-muted);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.todo-btn:hover{background:var(--surface-2);color:var(--fg);border-color:var(--fg-muted)}
+.todo-btn{width:22px;height:22px;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--fg-muted);display:inline-flex;align-items:center;justify-content:center;flex:none;opacity:0;pointer-events:none}
+.todo-btn:hover{background:var(--surface-2);color:var(--fg)}
 .todo-btn:active{background:var(--border)}
-.todo-btn.stop{background:var(--accent);color:var(--accent-fg);border-color:transparent}
-.todo-btn.stop:hover{filter:brightness(1.08);color:var(--accent-fg)}
+.todo-btn.stop{background:none;color:var(--todo-stop-fg);border:0;opacity:1;pointer-events:auto}
+.todo-btn.stop:hover{background:none;filter:brightness(1.2);color:var(--todo-stop-fg)}
+.todo-btn.stop:active{opacity:0.7}
 .todo-btn svg{width:11px;height:11px;fill:currentColor;stroke:none;pointer-events:none}
+.todo-btn.stop svg{width:13px;height:13px}
+.todo-bar.hover .todo-btn,.todo-bar:hover .todo-btn,.todo-bar:focus-within .todo-btn,.todo-btn:focus-visible{opacity:1;pointer-events:auto}
 .block.quote{margin:8px 0;padding:8px 16px 8px 22px}
 .block.callout{margin:10px 0;padding:14px 18px 14px 50px;background:var(--surface);border-radius:var(--r-m)}
 /* Code text and its coloured copy (.code-hl) share padding and font so they line up exactly. */
@@ -56,6 +59,6 @@
 .t-btn:active{background:var(--border)}
 .t-btn:disabled{opacity:.4}
 .t-btn.del:hover{color:var(--bad)}
-@media (hover:none){.table-tools{opacity:1;pointer-events:auto}}
+@media (hover:none){.table-tools,.todo-btn{opacity:1;pointer-events:auto}}
 .menu{max-height:352px;overflow-y:auto;scrollbar-width:thin}
-@media (prefers-reduced-motion:no-preference){.table-tools{transition:opacity .14s ease-out}.t-btn,.ip,.marks .bulb,.todo-btn{transition:background-color .14s ease-out,color .14s ease-out,border-color .14s ease-out}}
+@media (prefers-reduced-motion:no-preference){.table-tools{transition:opacity .14s ease-out}.t-btn,.ip,.marks .bulb,.todo-btn{transition:background-color .14s ease-out,color .14s ease-out,border-color .14s ease-out,opacity .14s ease-out}}

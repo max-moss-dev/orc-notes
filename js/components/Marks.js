@@ -26,13 +26,13 @@ window.App = window.App || {};
       }
       if (kind === 'cbar') { put(m, 'top', (el.offsetTop + 8) + 'px'); put(m, 'left', (el.offsetLeft + el.offsetWidth) + 'px'); return; }
       if (kind === 'tbar') {
-        var topOff = el.classList.contains('active') ? 2 : 0;
+        var topOff = el.classList.contains('active') ? 3 : 0;
         put(m, 'top', (el.offsetTop + topOff) + 'px');
         put(m, 'left', (el.offsetLeft + el.offsetWidth) + 'px');
         return;
       }
       var k = AT[kind] || [0, 0];
-      var extraTop = (kind === 'todo' && el.classList.contains('active')) ? 2 : 0;
+      var extraTop = (kind === 'todo' && el.classList.contains('active')) ? 3 : 0;
       put(m, 'top', (el.offsetTop + k[0] + extraTop) + 'px'); put(m, 'left', (x0 + k[1]) + 'px');
       if (kind === 'bar') put(m, 'height', Math.max(0, el.offsetHeight - 8) + 'px');
     });

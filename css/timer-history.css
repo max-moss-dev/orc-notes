@@ -1,0 +1,14 @@
+.page-delete{border-color:transparent;background:transparent;color:var(--fg-muted);opacity:.65}
+.page-delete:hover{background:var(--surface-2);color:var(--bad);opacity:1}
+.page-delete:focus-visible,.page-delete.armed{opacity:1}
+.page-delete.armed,.page-delete.armed:hover{background:var(--bad);color:var(--accent-fg);border-color:transparent}
+button.todo-time{border:0;cursor:pointer;font-family:inherit}
+button.todo-time:hover{filter:brightness(.94)}
+.timer-pop{position:fixed;z-index:30;width:300px;max-width:calc(100vw - 16px);max-height:min(360px,calc(100vh - 16px));overflow:auto;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-m);box-shadow:var(--shadow);color:var(--fg);font-size:13px}
+.timer-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+.timer-pop-close{width:28px;height:28px;border:0;border-radius:var(--r-s);background:transparent;color:var(--fg-muted);cursor:pointer;font-size:18px}
+.timer-pop-close:hover{background:var(--surface-2);color:var(--fg)}
+.timer-pop-summary{margin:4px 0 8px;color:var(--fg-muted)}
+.timer-session{padding:8px 0;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+.timer-session strong{display:block;font-weight:600}
+.timer-session span{display:block;color:var(--fg-muted);overflow-wrap:anywhere}
