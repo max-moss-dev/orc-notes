@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notion-style notes with to-do timers, work intervals, rich blocks, autosave, backups and chat tools.",
+  "details" : "Notion-style notes with to-do timers, editable work intervals, rich blocks, autosave, backups and chat tools.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
