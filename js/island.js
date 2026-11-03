@@ -28,7 +28,7 @@ window.App = window.App || {};
       title:(item.block.text || '').trim() || 'To-do', subtitle:subtitle,
       icon:d.state === 'over' ? 'exclamationmark.circle.fill' : d.state === 'near' ? 'exclamationmark.triangle.fill' : 'checklist',
       trailing:A.timer.format(d.elapsed,true).slice(0,12),
-      tint:d.state === 'over' ? '#E34D43' : d.state === 'near' ? '#E8952F' : '#6B9CF0',
+      tint:d.state === 'over' ? '#E34D43' : d.state === 'near' ? '#E8952F' : '#FFFFFF',
       actions:[{id:'stop',title:'Stop timer',icon:'stop.fill'},{id:'show',title:'Open to-do',icon:'note.text',open:true}]
     };
     if (d.limit) status.progress = Math.max(0,Math.min(1,d.ratio));

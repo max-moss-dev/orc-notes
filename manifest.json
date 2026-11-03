@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notes with task time limits, orange and red timer warnings, and limit progress in Dynamic Island.",
+  "details" : "Notes with task time limits, active-row warning backgrounds, and Dynamic Island timer status.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",

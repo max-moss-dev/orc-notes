@@ -1,9 +1,14 @@
 :root{--limit-near:#995100;--limit-over:#b52b27;--limit-near-bg:#fff2df;--limit-over-bg:#ffebe9;--limit-near-border:#cd8838;--limit-over-border:#d47b76;--limit-normal-bg:var(--surface)}
 @media(prefers-color-scheme:dark){:root{--limit-near:#ffbc66;--limit-over:#ff9992;--limit-near-bg:#45301b;--limit-over-bg:#472728;--limit-near-border:#b88547;--limit-over-border:#bd736f}}
-.block.todo[data-limit-state='near']{color:var(--limit-near);background:var(--limit-near-bg);box-shadow:inset 0 0 0 1px var(--limit-near-border)}
-.block.todo[data-limit-state='over']{color:var(--limit-over);background:var(--limit-over-bg);box-shadow:inset 0 0 0 1px var(--limit-over-border)}
-.todo-bar.limit-near .todo-time,.todo-bar.limit-near .task-limit-button{color:var(--limit-near);background:var(--limit-near-bg)}
-.todo-bar.limit-over .todo-time,.todo-bar.limit-over .task-limit-button{color:var(--limit-over);background:var(--limit-over-bg)}
+/* Warning fills and borders belong only to the running task. */
+.block.todo[data-limit-state='near']{color:var(--limit-near)}
+.block.todo[data-limit-state='over']{color:var(--limit-over)}
+.block.todo.active[data-limit-state='near']{background:var(--limit-near-bg);box-shadow:inset 0 0 0 1px var(--limit-near-border)}
+.block.todo.active[data-limit-state='over']{background:var(--limit-over-bg);box-shadow:inset 0 0 0 1px var(--limit-over-border)}
+.todo-bar.limit-near .todo-time,.todo-bar.limit-near .task-limit-button{color:var(--limit-near)}
+.todo-bar.limit-over .todo-time,.todo-bar.limit-over .task-limit-button{color:var(--limit-over)}
+.todo-bar.limit-near .todo-time.on,.todo-bar.limit-near .task-limit-button{background:var(--limit-near-bg)}
+.todo-bar.limit-over .todo-time.on,.todo-bar.limit-over .task-limit-button{background:var(--limit-over-bg)}
 .todo-bar.limit-near .todo-time.on{box-shadow:inset 0 0 0 1px var(--limit-near-border)}
 .todo-bar.limit-over .todo-time.on{box-shadow:inset 0 0 0 1px var(--limit-over-border)}
 /* Keep both controls inside the row, with the elapsed timer last. */
