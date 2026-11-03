@@ -1,0 +1,9 @@
+/* Extend the running task's visual container around its checkbox without moving the text or caret. */
+#blocks>.block.todo.active{isolation:isolate;background:transparent;box-shadow:none;--running-fill:var(--todo-act-bg);--running-border:var(--todo-act-bd)}
+#blocks>.block.todo.active[data-limit-state='near']{--running-fill:var(--limit-near-bg);--running-border:var(--limit-near-border)}
+#blocks>.block.todo.active[data-limit-state='over']{--running-fill:var(--limit-over-bg);--running-border:var(--limit-over-border)}
+#blocks>.block.todo.active::after{content:'';position:absolute;inset:0 0 0 -26px;z-index:-1;border-radius:var(--r-s);background:var(--running-fill);box-shadow:inset 0 0 0 1px var(--running-border);pointer-events:none}
+/* The persistent Stop control occupies the toolbar's existing timer lane. */
+.gutter .g-timer.running{visibility:hidden;pointer-events:none}
+.timer-left-stop.persistent-stop{margin-left:0;color:var(--todo-stop-fg)}
+.timer-left-stop.persistent-stop[hidden]{display:none}
