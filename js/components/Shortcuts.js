@@ -3,6 +3,7 @@ window.App = window.App || {};
   var A = App, U = window.OrcUI, h = U.html, Original = A.Editor;
   var entries = [
     ['Choose component dropdown', 'Cmd+K'],
+    ['Start / stop focused to-do timer', 'Option+S'],
     ['Insert to-do with one symbol', '+ then Space'],
     ['Insert bulleted list with one symbol', '- then Space or * then Space'],
     ['Insert quote with one symbol', '> then Space'],
@@ -83,6 +84,7 @@ window.App = window.App || {};
           <div class='shortcuts-heading'><h2 id='shortcuts-title'>Shortcuts</h2><button type='button' class='btn' onClick=${function () { setOpen(false); }}>Close</button></div>
           <input ref=${input} class='search' type='search' aria-label='Search shortcuts' placeholder='Search shortcuts' value=${query} onInput=${function (event) { setQuery(event.target.value); }} />
           <p class='shortcuts-note'>Component shortcuts use two keys held together. Option is Alt. Use them with the caret in a block or an object selected. Text components keep your text; images, tables and dividers insert below a nonempty block. Cmd+K opens Insert on an empty text line or Turn into on existing text. Cmd shortcuts also accept Ctrl.</p>
+          <p class='shortcuts-note'>Option+S starts or stops the timer with the caret in a to-do or subtask. Starting a timer stops any other running timer and reopens a completed to-do.</p>
           <p class='shortcuts-note'>For symbol prefixes, type the symbol at the start of a line, then press Space. Nesting requires a previous to-do. Older prefixes still work.</p>
           ${shown.length ? h`<dl class='shortcuts-list'>${shown.map(function (entry) { return h`<div class='shortcut-row' key=${entry[0]}><dt>${entry[0]}</dt><dd><kbd>${entry[1]}</kbd></dd></div>`; })}</dl>` : h`<p class='shortcuts-note' role='status'>No matching shortcuts. Clear the search to see all.</p>`}
         </section>

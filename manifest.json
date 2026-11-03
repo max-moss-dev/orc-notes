@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Quick block insertion with two-key component shortcuts and searchable shortcut help.",
+  "details" : "Quick block insertion, searchable shortcut help and Option+S to start or stop a to-do timer.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
