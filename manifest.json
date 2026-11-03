@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Prevent native right-click selection artifacts while preserving the block context menu and normal text selection.",
+  "details" : "Quick block insertion with two-key component shortcuts and searchable shortcut help.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
