@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Lighten the active to-do background while preserving row alignment.",
+  "details" : "Add Tab and Shift+Tab shortcuts for nesting and promoting to-do subtasks.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
