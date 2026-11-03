@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Keep active subtask checkboxes aligned without shifting text or row controls.",
+  "details" : "Prevent native right-click selection artifacts while preserving the block context menu and normal text selection.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
