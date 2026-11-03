@@ -1,0 +1,2 @@
+.menu{max-width:calc(100vw - 16px);overflow-x:hidden;overscroll-behavior:contain}
+.menu>button,.menu>.hint{flex-shrink:0}
