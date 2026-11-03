@@ -1,0 +1,13 @@
+/* Reserve separate lanes for the shared toolbar, disclosure and checkbox. */
+.page{padding-left:128px}
+.gutter{margin-left:0}
+.gutter .g-timer.running{visibility:visible;pointer-events:auto}
+.gutter:focus-within{opacity:1;pointer-events:auto}
+.gutter:focus-within .g-btn{pointer-events:auto}
+.g-btn{cursor:pointer}
+.child-controls{gap:0}
+.child-controls[hidden]{display:none}
+.child-fold:disabled{visibility:hidden}
+.row-add-menu{z-index:35}
+.row-add-menu button{cursor:pointer}
+@media(max-width:640px){.page{padding-left:128px}}

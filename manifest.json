@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notion-style notes with resizable images, to-do timers, editable work intervals, live total tracked time, rich blocks, autosave, backups and chat tools.",
+  "details" : "Notion-style notes with collapsible to-dos containing subtasks and images, resizable images, timers, editable work intervals, tracked totals, rich blocks, autosave, backups and chat tools.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
