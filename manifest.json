@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Remove unmanaged editor lines and isolate editor DOM between pages.",
+  "details" : "Keep active subtask checkboxes aligned without shifting text or row controls.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",

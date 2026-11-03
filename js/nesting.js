@@ -130,15 +130,19 @@ window.App = window.App || {};
     page.blocks.forEach(function (b) {
       var row = A.dom.byId(b.id); if (!row) return;
       var depth = ancestors(b, map).length;
-      if (!depth) return;
+      if (!depth && b.type !== 'todo') return;
+      /* Active rows extend left, but their padding keeps the text stationary.
+         Anchor the checkbox to that text origin at every nesting depth. */
+      var textLeft = row.offsetLeft + (parseFloat(getComputedStyle(row).paddingLeft) || 0);
       var nodes = document.querySelectorAll('.marks>[data-for=' + JSON.stringify(b.id) + ']');
       Array.prototype.forEach.call(nodes, function (m) {
-        var kind = m.getAttribute('data-k');
-        if (kind === 'todo') m.style.left = (row.offsetLeft - 25) + 'px';
-        else if (kind === 'dot') m.style.left = (row.offsetLeft - 19) + 'px';
-        else if (kind === 'num') m.style.left = (row.offsetLeft - 26) + 'px';
-        else if (kind === 'bar') m.style.left = (row.offsetLeft + 2) + 'px';
-        else if (kind === 'bulb') m.style.left = (row.offsetLeft + 14) + 'px';
+        var kind = m.getAttribute('data-k'), left = null;
+        if (kind === 'todo') left = textLeft - 25;
+        else if (depth && kind === 'dot') left = row.offsetLeft - 19;
+        else if (depth && kind === 'num') left = row.offsetLeft - 26;
+        else if (depth && kind === 'bar') left = row.offsetLeft + 2;
+        else if (depth && kind === 'bulb') left = row.offsetLeft + 14;
+        if (left !== null && m.style.left !== left + 'px') m.style.left = left + 'px';
       });
     });
   };
