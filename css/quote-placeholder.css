@@ -1,0 +1,2 @@
+/* Match the quote placeholder to the padded text origin. */
+.block.quote.empty::before{top:8px;left:22px;right:16px;white-space:pre-wrap;overflow-wrap:break-word}
