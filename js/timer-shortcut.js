@@ -2,7 +2,7 @@ window.App = window.App || {};
 (function () {
   var A = App, S = A.store;
   document.addEventListener('keydown', function (event) {
-    if (!S.loaded || event.isComposing || event.repeat || !event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.code !== 'KeyS') return;
+    if (!S.loaded || event.isComposing || event.repeat || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || (event.code !== 'KeyS' && String(event.key || '').toLowerCase() !== 's')) return;
     var target = event.target, host = document.getElementById('blocks');
     if (!target || !host || !target.closest) return;
     if (target.closest('input:not([type="checkbox"]), textarea, select, .timer-pop, .shortcuts-panel')) return;

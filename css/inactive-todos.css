@@ -1,0 +1,4 @@
+/* Inactive tasks retain the normal foreground regardless of their limit state. */
+#blocks>.block.todo:not(.active){color:var(--fg);background:transparent;box-shadow:none}
+/* Completed tasks keep their strike-through while sharing the normal foreground. */
+.marks .todo-bar>.todo-time:not(.on){color:var(--fg);background:var(--surface);box-shadow:none}

@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notes with task time limits, active-row warning backgrounds, and Dynamic Island timer status.",
+  "details" : "Notes with task time limits, Dynamic Island timer status, and keyboard shortcuts listed in Orc’s app shortcuts menu.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -18,6 +18,298 @@
   ],
   "projectPath" : "",
   "schemaVersion" : 1,
+  "shortcuts" : [
+    {
+      "group" : "Pages",
+      "keys" : [
+        "⌘",
+        "N"
+      ],
+      "title" : "New page"
+    },
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "Z"
+      ],
+      "title" : "Undo"
+    },
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "⇧",
+        "Z"
+      ],
+      "title" : "Redo"
+    },
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "Y"
+      ],
+      "title" : "Redo (alternate)"
+    },
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "V"
+      ],
+      "title" : "Paste text or image"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "T"
+      ],
+      "title" : "Text component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "1"
+      ],
+      "title" : "Heading 1 component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "2"
+      ],
+      "title" : "Heading 2 component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "3"
+      ],
+      "title" : "Heading 3 component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "D"
+      ],
+      "title" : "To-do component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "B"
+      ],
+      "title" : "Bulleted list component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "N"
+      ],
+      "title" : "Numbered list component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "Q"
+      ],
+      "title" : "Quote component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "A"
+      ],
+      "title" : "Callout component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "C"
+      ],
+      "title" : "Code component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "G"
+      ],
+      "title" : "Table component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "L"
+      ],
+      "title" : "Divider component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "I"
+      ],
+      "title" : "Image component"
+    },
+    {
+      "group" : "Tasks",
+      "keys" : [
+        "⌘",
+        "S"
+      ],
+      "title" : "Start or stop focused to-do timer"
+    },
+    {
+      "group" : "Tasks",
+      "keys" : [
+        "Tab"
+      ],
+      "title" : "Nest to-do under previous to-do"
+    },
+    {
+      "group" : "Tasks",
+      "keys" : [
+        "⇧",
+        "Tab"
+      ],
+      "title" : "Move subtask out one level"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⌘",
+        "⎆"
+      ],
+      "title" : "Toggle to-do completion; otherwise add text below"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "Enter"
+      ],
+      "title" : "Add next block; line break in code, quote or callout"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⇧",
+        "Enter"
+      ],
+      "title" : "Insert line break"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⌘",
+        "⇧",
+        "↑"
+      ],
+      "title" : "Move block up"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⌘",
+        "⇧",
+        "↓"
+      ],
+      "title" : "Move block down"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "Backspace"
+      ],
+      "title" : "Convert block to text at its start; delete selected object"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "Delete"
+      ],
+      "title" : "Delete selected object"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "⌘",
+        "C"
+      ],
+      "title" : "Copy selected image"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "⌘",
+        "X"
+      ],
+      "title" : "Cut selected image"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "←"
+      ],
+      "title" : "Shrink focused image resize handle"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "→"
+      ],
+      "title" : "Grow focused image resize handle"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "⇧",
+        "←"
+      ],
+      "title" : "Shrink image by a larger step"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "⇧",
+        "→"
+      ],
+      "title" : "Grow image by a larger step"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "Home"
+      ],
+      "title" : "Set focused image resize handle to 10%"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "End"
+      ],
+      "title" : "Set focused image resize handle to 100%"
+    },
+    {
+      "group" : "Navigation",
+      "keys" : [
+        "⎋"
+      ],
+      "title" : "Close menu or dialog; cancel image resize"
+    }
+  ],
   "skills" : [
     {
       "description" : "How pages and blocks work in Notes.",
