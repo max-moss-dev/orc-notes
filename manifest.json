@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Add Tab and Shift+Tab shortcuts for nesting and promoting to-do subtasks.",
+  "details" : "Remove unmanaged editor lines and isolate editor DOM between pages.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
