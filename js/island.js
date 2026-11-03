@@ -31,8 +31,8 @@ window.App = window.App || {};
       icon: 'checklist',
       trailing: A.timer.format(A.timer.totalMs(item.block, Date.now()), true).slice(0, 12),
       actions: [
-        { id: 'stop', title: 'Зупинити таймер', icon: 'stop.fill' },
-        { id: 'show', title: 'Відкрити тудушку', icon: 'note.text' }
+        { id: 'stop', title: 'Stop timer', icon: 'stop.fill' },
+        { id: 'show', title: 'Open to-do', icon: 'note.text', open: true }
       ]
     } : null;
     var key = status ? JSON.stringify(status) : '';
