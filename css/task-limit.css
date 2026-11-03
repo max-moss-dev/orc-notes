@@ -1,0 +1,17 @@
+:root{--limit-near:#995100;--limit-over:#b52b27;--limit-near-bg:#fff2df;--limit-over-bg:#ffebe9;--limit-near-border:#cd8838;--limit-over-border:#d47b76;--limit-normal-bg:var(--surface)}
+@media(prefers-color-scheme:dark){:root{--limit-near:#ffbc66;--limit-over:#ff9992;--limit-near-bg:#45301b;--limit-over-bg:#472728;--limit-near-border:#b88547;--limit-over-border:#bd736f}}
+.block.todo[data-limit-state='near']{color:var(--limit-near);background:var(--limit-near-bg);box-shadow:inset 0 0 0 1px var(--limit-near-border)}
+.block.todo[data-limit-state='over']{color:var(--limit-over);background:var(--limit-over-bg);box-shadow:inset 0 0 0 1px var(--limit-over-border)}
+.todo-bar.limit-near .todo-time,.todo-bar.limit-near .task-limit-button{color:var(--limit-near);background:var(--limit-near-bg)}
+.todo-bar.limit-over .todo-time,.todo-bar.limit-over .task-limit-button{color:var(--limit-over);background:var(--limit-over-bg)}
+.task-limit-button{height:24px;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;border:0;border-radius:var(--r-s);background:var(--limit-normal-bg);color:var(--fg-muted);font:12px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.task-limit-button.unset{opacity:0;pointer-events:none}
+.todo-bar.hover .task-limit-button.unset,.todo-bar:hover .task-limit-button.unset,.todo-bar:focus-within .task-limit-button.unset,.task-limit-button:focus-visible{opacity:1;pointer-events:auto}
+.task-limit-button:hover{box-shadow:inset 0 0 0 1px var(--border)}
+.task-limit-button:active{background:var(--surface-2)}
+.limit-dialog{width:300px}
+.limit-dialog h2{font-size:15px;margin:0}
+.limit-dialog p{color:var(--fg-muted);margin:8px 0;font-size:12px}
+.limit-dialog .timer-edit-actions{margin-top:12px}
+.block.todo.has-task-limit{padding-right:min(200px,48%)}
+@media(hover:none){.task-limit-button.unset{opacity:1;pointer-events:auto}}

@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Quick block insertion, searchable shortcut help, Option+S timers and active to-do status in Dynamic Island.",
+  "details" : "Notes with task time limits, orange and red timer warnings, and limit progress in Dynamic Island.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
