@@ -1,0 +1,3 @@
+/* The active row moves six pixels left; compensate only for that shift. */
+.block.todo.active{padding-left:6px}
+.block.todo.active.empty::before{left:6px}
