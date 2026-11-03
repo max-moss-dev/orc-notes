@@ -1,0 +1,93 @@
+window.App = window.App || {};
+(function () {
+  const island = window.orc?.island;
+  if (!island) return;
+  var A = App, last = '', shown = false, active = true;
+  var pending = false, dirty = false, failed = false;
+
+  function current() {
+    if (!A.store.loaded) return null;
+    for (var i = 0; i < A.store.pages.length; i++) {
+      var page = A.store.pages[i];
+      var block = page.blocks.find(function (b) { return b.type === 'todo' && !!b.startedAt; });
+      if (block) return { page: page, block: block };
+    }
+    return null;
+  }
+
+  function report(error) {
+    if (failed) return;
+    failed = true;
+    A.setStatus('Dynamic Island: ' + (error.message || String(error)), true);
+  }
+
+  async function sync() {
+    if (!active) return;
+    if (pending) { dirty = true; return; }
+    var item = current();
+    var status = item ? {
+      title: (item.block.text || '').trim() || 'To-do',
+      subtitle: item.page.title.trim() || 'Untitled',
+      icon: 'checklist',
+      trailing: A.timer.format(A.timer.totalMs(item.block, Date.now()), true).slice(0, 12),
+      actions: [
+        { id: 'stop', title: 'Зупинити таймер', icon: 'stop.fill' },
+        { id: 'show', title: 'Відкрити тудушку', icon: 'note.text' }
+      ]
+    } : null;
+    var key = status ? JSON.stringify(status) : '';
+    if (key === last && (status || !shown)) return;
+    pending = true;
+    try {
+      if (status) {
+        shown = true;
+        await island.update(status);
+      } else if (shown) {
+        await island.end();
+        shown = false;
+      }
+      last = key;
+      failed = false;
+    } catch (error) { report(error); }
+    finally {
+      pending = false;
+      if (!active) {
+        try { await island.end(); } catch (error) { console.error(error); }
+      } else if (dirty) { dirty = false; sync(); }
+    }
+  }
+
+  island.on('action', function (event) {
+    var item = current();
+    if (!item) { sync(); return; }
+    try {
+      if (event.id === 'stop') {
+        A.timer.toggle(item.page, item.block);
+        A.flush();
+        A.setStatus('Timer stopped.');
+      } else if (event.id === 'show') {
+        A.act.select(item.page.id);
+        A.act.focus(item.block.id, 'end');
+      }
+      sync();
+    } catch (error) { report(error); }
+  });
+
+  A.subscribe(sync);
+  var timer = setInterval(sync, 1000);
+  window.addEventListener('pagehide', function () {
+    active = false;
+    clearInterval(timer);
+    A.unsubscribe(sync);
+    try { Promise.resolve(island.end()).catch(function (error) { console.error(error); }); }
+    catch (error) { console.error(error); }
+    last = ''; shown = false;
+  });
+  window.addEventListener('pageshow', function () {
+    if (active) return;
+    active = true;
+    A.subscribe(sync);
+    timer = setInterval(sync, 1000);
+    sync();
+  });
+})();

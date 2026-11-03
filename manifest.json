@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Quick block insertion, searchable shortcut help and Option+S to start or stop a to-do timer.",
+  "details" : "Quick block insertion, searchable shortcut help, Option+S timers and active to-do status in Dynamic Island.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -23,6 +23,11 @@
       "description" : "How pages and blocks work in Notes.",
       "instructions" : "A page has a title and an ordered list of blocks. Text block types: p (text), h1, h2, h3 (headings), todo (checkbox, has checked), bul (bullet), num (numbered list; numbers count consecutive num blocks), quote, callout (has an icon, change it with setCalloutIcon), code (text may contain newlines; has a language, set it with setCodeLanguage so it is syntax highlighted). Object types: hr (divider), table (rows: array of rows, each an array of cell strings; the first row is the header) and img (image, created only with addImage). Call getPage first to get block ids and their order before updateBlock, moveBlock, deleteBlock, setCodeLanguage, setCalloutIcon or addBlocks with afterBlockId. After adding a code block with addBlocks, call setCodeLanguage with the returned block id. To edit a table, pass the full new rows to updateBlock. moveBlock takes the final 0-based index. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
       "name" : "notes_basics"
+    }
+  ],
+  "surfaces" : [
+    {
+      "zone" : "island"
     }
   ],
   "targets" : [
