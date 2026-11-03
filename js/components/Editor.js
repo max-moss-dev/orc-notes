@@ -24,6 +24,7 @@ window.App = window.App || {};
       <div class='bar'>
         <button class='btn icon toggle' aria-label='Show pages' onClick=${function () { S.sideOpen = !S.sideOpen; A.emit(); }}><svg viewBox='0 0 24 24'><path d='M4 6h16M4 12h16M4 18h16'/></svg></button>
         <span class='meta'>${meta}</span>
+        <${A.TrackedTotal} />
         <button type='button' class=${'btn page-delete' + (armed ? ' armed' : ' icon')} title=${armed ? 'Click again to delete page' : 'Delete page'} aria-label=${armed ? 'Confirm delete page' : 'Delete page'} onClick=${onDel} onKeyDown=${function (e) { if (e.key === 'Escape' && armed) { setArmed(false); clearTimeout(timer.current); } }} onBlur=${function () { if (armed) { setArmed(false); clearTimeout(timer.current); } }}>${armed ? 'Confirm delete' : h`<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/></svg>`}</button>
       </div>
       <div class='page'>

@@ -1,0 +1,2 @@
+/* Keep the insertion caret readable without a custom blinking animation. */
+#blocks,#blocks .block,.title{caret-color:var(--fg)}
