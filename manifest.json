@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notion-style notes with collapsible to-dos containing subtasks and images, resizable images, timers, editable work intervals, tracked totals, rich blocks, autosave, backups and chat tools.",
+  "details" : "Remove invisible collapse-control hit area overlapping the play\/stop button on to-dos without children.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",

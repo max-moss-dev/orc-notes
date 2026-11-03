@@ -28,9 +28,9 @@ window.App = window.App || {};
     var cs = getComputedStyle(row), line = parseFloat(cs.lineHeight) || 23;
     var center = row.classList.contains('hr-wrap') ? row.offsetHeight / 2 : row.hasAttribute('tabindex') ? 14 : (parseFloat(cs.paddingTop) || 0) + line / 2;
     var todo = row.classList.contains('todo');
-    var origin = todo ? row.offsetLeft - (row.classList.contains('active') ? 32 : 26) : row.offsetLeft;
+    /* The active background extends six pixels left of the ordinary row. */
+    var origin = todo ? row.offsetLeft - (row.classList.contains('active') ? 20 : 26) : row.offsetLeft;
     var hasChildren = todo && A.tree && A.tree.descendants(page, id).length > 0;
-    // Reserve the disclosure lane only when this row has children.
     var gap = todo ? (hasChildren ? 28 : 6) : 8;
     var top = Math.round(row.offsetTop + center - 11) + 'px';
     var left = (origin - box.offsetWidth - gap) + 'px';
