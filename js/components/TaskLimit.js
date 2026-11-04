@@ -76,7 +76,7 @@ window.App = window.App || {};
       } catch (err) { setError(err.message); }
     }
     return h`<${U.Fragment}>
-      ${running ? h`<button ref=${button} type='button' class='task-limit-button' aria-label=${max ? 'Edit task time limit: ' + A.timer.format(max,false) : 'Set task time limit'} aria-haspopup='dialog' aria-expanded=${String(open)} title=${'Time limit · ' + A.limits.warningText()} onMouseDown=${function(e){e.preventDefault();}} onClick=${show}>${max ? A.timer.format(max,false) + ' limit' : 'Set limit'}</button>` : null}
+      ${running ? h`<button ref=${button} type='button' class='task-limit-button' aria-label=${max ? 'Edit task time limit: ' + A.timer.format(max,false) : 'Set task time limit'} aria-haspopup='dialog' aria-expanded=${String(open)} title=${'Time limit · ' + A.limits.warningText()} onMouseDown=${function(e){e.preventDefault();}} onClick=${show}>${max ? A.timer.format(max,false) + ' limit' : 'Set time limit'}</button>` : null}
       ${open ? h`<section ref=${ref} class='timer-pop limit-dialog' role='dialog' aria-modal='true' aria-label='Task time limit' style=${{top:position.top+'px',left:position.left+'px'}}>
         <div class='timer-pop-head'><h2>Task time limit</h2><button type='button' class='timer-pop-close' aria-label='Close time limit' onClick=${function(){close(true);}}>×</button></div>
         <p>Applies to all tracked sessions for this task. ${A.limits.warningText()} Change the warning in Settings → App settings → Notes.</p>

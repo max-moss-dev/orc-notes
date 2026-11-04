@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notes with nested blocks, editable links, task timers, configurable warnings, Island displays and numbered task priorities.",
+  "details" : "Notes with nested blocks, editable links, task timers, configurable warnings, Island displays and numbered task priorities with clear active and next task emphasis.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",

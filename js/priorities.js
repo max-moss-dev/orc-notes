@@ -18,9 +18,8 @@ window.App = window.App || {};
         delete b.priority; changed = true;
       }
     });
-    var ordered = queue(page), start = ordered.length && number(ordered[0]) === 0 ? 0 : 1;
-    ordered.forEach(function (b, i) {
-      if (b.priority !== i + start) { b.priority = i + start; changed = true; }
+    queue(page).forEach(function (b, i) {
+      if (b.priority !== i + 1) { b.priority = i + 1; changed = true; }
     });
     return changed;
   }
@@ -36,15 +35,6 @@ window.App = window.App || {};
     }
     return b.priority;
   }
-  function zero(page, b) {
-    validate(b); normalize(page);
-    if (number(b) === 0) return 0;
-    var ordered = queue(page).filter(function (item) { return item !== b; });
-    b.priority = 0;
-    ordered.forEach(function (item, i) { item.priority = i + 1; });
-    A.act.touch(page);
-    return 0;
-  }
   function states(page) {
     var ordered = queue(page), out = {};
     var running = page.blocks.find(function (b) { return b.type === 'todo' && !!b.startedAt; });
@@ -57,7 +47,7 @@ window.App = window.App || {};
     });
     return out;
   }
-  A.priorities = {number:number, normalize:normalize, next:next, zero:zero, states:states};
+  A.priorities = {number:number, normalize:normalize, next:next, states:states};
   var touch = A.act.touch;
   A.act.touch = function (page) { normalize(page); return touch(page); };
   var init = A.init;

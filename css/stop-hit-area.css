@@ -1,0 +1,3 @@
+/* The persistent Stop button shares the toolbar's timer lane. Keep it above the toolbar container so the container cannot intercept its clicks. */
+.page>.timer-left-stop.persistent-stop{z-index:9;pointer-events:auto}
+.page>.timer-left-stop.persistent-stop[hidden]{display:none}
