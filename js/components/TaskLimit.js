@@ -9,7 +9,7 @@ window.App = window.App || {};
     var es = U.useState(''), error = es[0], setError = es[1];
     var ps = U.useState({top:8,left:8}), position = ps[0], setPosition = ps[1];
     var ref = U.useRef(null), input = U.useRef(null), button = U.useRef(null), previous = U.useRef(null);
-    var max = A.limits.get(b), running = !!b.startedAt;
+    var max = A.limits.get(b);
     function close(restore) {
       setOpen(false);
       if (!restore) return;
@@ -24,6 +24,11 @@ window.App = window.App || {};
       setMinutes(limit ? String(Math.round((totalMinutes - wholeHours * 60) * 1000000) / 1000000) : '');
       setError(''); setOpen(true);
     }
+    U.useLayoutEffect(function () {
+      var bar = button.current && button.current.closest('.todo-bar');
+      if (bar) bar.classList.toggle('limit-open', open);
+      if (A.placeNestedMarks) A.placeNestedMarks();
+    }, [open, max]);
     U.useEffect(function () {
       function request(event) {
         var data = event.detail || {};
@@ -76,7 +81,7 @@ window.App = window.App || {};
       } catch (err) { setError(err.message); }
     }
     return h`<${U.Fragment}>
-      ${running ? h`<button ref=${button} type='button' class='task-limit-button' aria-label=${max ? 'Edit task time limit: ' + A.timer.format(max,false) : 'Set task time limit'} aria-haspopup='dialog' aria-expanded=${String(open)} title=${'Time limit · ' + A.limits.warningText()} onMouseDown=${function(e){e.preventDefault();}} onClick=${show}>${max ? A.timer.format(max,false) + ' limit' : 'Set time limit'}</button>` : null}
+      <button ref=${button} type='button' class='task-limit-button' aria-label=${max ? 'Edit task time limit: ' + A.timer.format(max,false) : 'Set task time limit'} aria-haspopup='dialog' aria-expanded=${String(open)} title=${'Time limit · ' + A.limits.warningText()} onMouseDown=${function(e){e.preventDefault();}} onClick=${show}>${max ? A.timer.format(max,false) + ' limit' : 'Set time limit'}</button>
       ${open ? h`<section ref=${ref} class='timer-pop limit-dialog' role='dialog' aria-modal='true' aria-label='Task time limit' style=${{top:position.top+'px',left:position.left+'px'}}>
         <div class='timer-pop-head'><h2>Task time limit</h2><button type='button' class='timer-pop-close' aria-label='Close time limit' onClick=${function(){close(true);}}>×</button></div>
         <p>Applies to all tracked sessions for this task. ${A.limits.warningText()} Change the warning in Settings → App settings → Notes.</p>
