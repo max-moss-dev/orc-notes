@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notes with task time limits, Dynamic Island timer status, and keyboard shortcuts listed in Orc’s app shortcuts menu.",
+  "details" : "Notes with nested blocks, editable and automatically detected links, task time limits and Dynamic Island timer status.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -191,14 +191,14 @@
       "group" : "Blocks",
       "keys" : [
         "⌘",
-        "⎆"
+        "⏎"
       ],
       "title" : "Toggle to-do completion; otherwise add text below"
     },
     {
       "group" : "Blocks",
       "keys" : [
-        "Enter"
+        "⏎"
       ],
       "title" : "Add next block; line break in code, quote or callout"
     },
@@ -206,9 +206,9 @@
       "group" : "Blocks",
       "keys" : [
         "⇧",
-        "Enter"
+        "⏎"
       ],
-      "title" : "Insert line break"
+      "title" : "Insert nested block and choose type; line break in code"
     },
     {
       "group" : "Blocks",
@@ -307,7 +307,7 @@
       "keys" : [
         "⎋"
       ],
-      "title" : "Close menu or dialog; cancel image resize"
+      "title" : "Close menu or dialog; cancel image resize or link editing"
     }
   ],
   "skills" : [

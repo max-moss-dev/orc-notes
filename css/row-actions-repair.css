@@ -1,0 +1,7 @@
+/* Keep the shared actions above editing overlays and in the page gutter. */
+.page>.gutter{z-index:8;visibility:visible}
+.page>.gutter.on,.page>.gutter:focus-within{opacity:1;pointer-events:auto}
+.page>.gutter.on .g-btn{pointer-events:auto}
+.page>.gutter .g-timer.running{visibility:hidden;pointer-events:none}
+.page>.gutter .g-btn:disabled{opacity:.4;pointer-events:none}
+.row-add-menu{z-index:40}

@@ -1,139 +1,119 @@
 window.App = window.App || {};
 (function () {
-  var A = App, S = A.store, U = window.OrcUI, h = U.html;
-  function rowAt(y) {
-    var host = document.getElementById('blocks'); if (!host) return null;
-    var bounds = host.getBoundingClientRect(); if (y < bounds.top || y > bounds.bottom + 8) return null;
-    var last = null;
-    for (var i = 0; i < host.children.length; i++) {
-      var row = host.children[i]; if (!row.hasAttribute('data-id')) continue;
-      last = row; if (row.getBoundingClientRect().bottom >= y) return row.getAttribute('data-id');
-    }
-    return last ? last.getAttribute('data-id') : null;
-  }
-  function rowOf(e) {
-    var t = e.target, row = t && t.closest ? t.closest('[data-id]') : null;
-    var host = document.getElementById('blocks');
-    return row && host && row.parentNode === host ? row.getAttribute('data-id') : rowAt(e.clientY);
-  }
-  function addAfter(page, id) {
-    var i = page.blocks.findIndex(function (b) { return b.id === id; }); if (i < 0) return;
-    var b = page.blocks[i], target = b.type === 'p' && !b.text ? b : A.blk('p', '');
-    S.menuOff = null;
-    S.focus = { id: target.id, pos: 'start', then: function () { var el = A.dom.byId(target.id); if (el) A.menu.open(target.id, el, '', true); } };
-    if (target === b) A.emit(); else A.act.insert(page, i + 1, target);
-  }
-  function place(box, id, page) {
-    var row = id ? A.dom.byId(id) : null; if (!box || !row) return;
-    var cs = getComputedStyle(row), line = parseFloat(cs.lineHeight) || 23;
-    var center = row.classList.contains('hr-wrap') ? row.offsetHeight / 2 : row.hasAttribute('tabindex') ? 14 : (parseFloat(cs.paddingTop) || 0) + line / 2;
-    var todo = row.classList.contains('todo');
-    /* The active background extends six pixels left of the ordinary row. */
-    var origin = todo ? row.offsetLeft - (row.classList.contains('active') ? 20 : 26) : row.offsetLeft;
-    var hasChildren = todo && A.tree && A.tree.descendants(page, id).length > 0;
-    var gap = todo ? (hasChildren ? 28 : 6) : 8;
-    var top = Math.round(row.offsetTop + center - 11) + 'px';
-    var left = (origin - box.offsetWidth - gap) + 'px';
-    if (box.style.top !== top) box.style.top = top;
-    if (box.style.left !== left) box.style.left = left;
-  }
+  var A = App, U = window.OrcUI, h = U.html;
   function icon(kind) {
-    if (kind === 'grip') return h`<svg viewBox='0 0 24 24' aria-hidden='true' class='fill'><circle cx='9' cy='6' r='1.6'/><circle cx='15' cy='6' r='1.6'/><circle cx='9' cy='12' r='1.6'/><circle cx='15' cy='12' r='1.6'/><circle cx='9' cy='18' r='1.6'/><circle cx='15' cy='18' r='1.6'/></svg>`;
-    if (kind === 'del') return h`<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/></svg>`;
-    if (kind === 'play') return h`<svg viewBox='0 0 16 16' aria-hidden='true'><path d='M4.5 2.75a.75.75 0 0 1 1.14-.64l8 5.25a.75.75 0 0 1 0 1.28l-8 5.25A.75.75 0 0 1 4.5 13.25z'/></svg>`;
-    if (kind === 'stop') return h`<svg viewBox='0 0 16 16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13' rx='3'/></svg>`;
-    return h`<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg>`;
+    var paths = {del:'M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3',add:'M12 5v14M5 12h14',grip:'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01'};
+    return h`<svg viewBox='0 0 24 24' aria-hidden='true'><path d=${paths[kind]}/></svg>`;
   }
-  function noFocus(e) { e.preventDefault(); }
   A.Gutter = function Gutter(props) {
-    var page = props.page, st = U.useState(null), id = st[0], setId = st[1];
-    var armedState = U.useState(null), armed = armedState[0], setArmed = armedState[1];
-    var menuState = U.useState(null), menu = menuState[0], setMenu = menuState[1];
-    var ref = U.useRef(null), menuRef = U.useRef(null), plusRef = U.useRef(null), timer = U.useRef(null), menuLive = U.useRef(null);
-    menuLive.current = menu;
-    function disarm() { clearTimeout(timer.current); setArmed(null); }
-    U.useEffect(function () { setId(null); setMenu(null); disarm(); }, [page.id]);
-    U.useEffect(function () { if (armed && armed !== id) disarm(); }, [id]);
-    U.useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+    var page = props.page, ids = U.useState(null), id = ids[0], setId = ids[1];
+    var menus = U.useState(null), menu = menus[0], setMenu = menus[1];
+    var arms = U.useState(false), armed = arms[0], setArmed = arms[1];
+    var ref = U.useRef(null), pop = U.useRef(null), plus = U.useRef(null), timer = U.useRef(null), live = U.useRef({});
+    live.current = { id:id, menu:menu };
+    var block = page.blocks.find(function (item) { return item.id === id; });
+    function place() {
+      var box = ref.current, row = A.dom.byId(live.current.id || '');
+      if (!box || !row) return;
+      var cs = getComputedStyle(row), todo = row.classList.contains('todo');
+      var list = row.classList.contains('bul') || row.classList.contains('num');
+      var origin = row.offsetLeft - (todo ? (row.classList.contains('active') ? 20 : 26) : list ? 26 : 0);
+      var gap = A.tree.descendants(page, row.getAttribute('data-id')).length ? 28 : 6;
+      box.style.left = Math.max(8, origin - box.offsetWidth - gap) + 'px';
+      box.style.top = Math.round(row.offsetTop + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.lineHeight) || 23) / 2 - 11) + 'px';
+    }
+    U.useLayoutEffect(place);
     U.useEffect(function () {
-      var pg = ref.current && ref.current.parentNode, main = pg && pg.closest('main'); if (!main) return;
-      function move(e) {
-        if (A.drag.active || menuLive.current || (ref.current && ref.current.contains(e.target))) return;
-        if (ref.current && ref.current.contains(document.activeElement)) return;
-        setId(rowOf(e));
-      }
-      function leave() { if (!A.drag.active && !menuLive.current && !(ref.current && ref.current.contains(document.activeElement))) setId(null); }
-      function key(e) { if (e.target && e.target.closest && e.target.closest('#blocks')) setId(null); }
-      main.addEventListener('mousemove', move); main.addEventListener('mouseleave', leave); main.addEventListener('keydown', key);
-      return function () { main.removeEventListener('mousemove', move); main.removeEventListener('mouseleave', leave); main.removeEventListener('keydown', key); };
-    }, []);
-    U.useLayoutEffect(function () { place(ref.current, id, page); });
-    U.useEffect(function () {
-      function reposition() { place(ref.current, id, page); }
-      var host = document.getElementById('blocks');
-      var observer = host && window.ResizeObserver ? new ResizeObserver(reposition) : null;
-      if (observer) observer.observe(host);
-      window.addEventListener('resize', reposition);
-      return function () { if (observer) observer.disconnect(); window.removeEventListener('resize', reposition); };
-    }, [id, page.id]);
-    U.useEffect(function () {
-      if (!menu) return;
-      function close(restore) { setMenu(null); if (restore && plusRef.current) plusRef.current.focus(); }
-      function outside(e) { if (menuRef.current && !menuRef.current.contains(e.target) && !(ref.current && ref.current.contains(e.target))) close(false); }
-      function key(e) {
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
-        if (e.key === 'Tab' && menuRef.current) {
-          var buttons = menuRef.current.querySelectorAll('button'), first = buttons[0], last = buttons[buttons.length - 1];
-          if (!first || !last) return;
-          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      var box = ref.current, main = box && box.closest('main');
+      if (!main) return;
+      function select(event) {
+        var target = event.target;
+        if (A.drag.active || live.current.menu || !target || !target.closest) return;
+        if (target.closest('.gutter,.child-menu,.timer-pop,.menu')) return;
+        var marked = target.closest('[data-for]');
+        var row = target.closest('#blocks > [data-id]');
+        if (marked) row = A.dom.byId(marked.getAttribute('data-for'));
+        if (row) { setId(row.getAttribute('data-id')); return; }
+        if (event.type === 'focusin') return;
+        var host = document.getElementById('blocks');
+        if (!host) return;
+        var bounds = host.getBoundingClientRect();
+        if (event.clientY < bounds.top || event.clientY > bounds.bottom + 8) return;
+        var rows = host.querySelectorAll(':scope > [data-id]');
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].getBoundingClientRect().bottom >= event.clientY) { setId(rows[i].getAttribute('data-id')); return; }
         }
       }
-      function dismiss() { close(false); }
-      document.addEventListener('mousedown', outside); document.addEventListener('keydown', key, true);
-      document.addEventListener('scroll', dismiss, true); window.addEventListener('resize', dismiss);
-      var first = menuRef.current && menuRef.current.querySelector('button'); if (first) first.focus();
-      return function () { document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', key, true); document.removeEventListener('scroll', dismiss, true); window.removeEventListener('resize', dismiss); };
+      function selection() {
+        if (live.current.menu || (box && box.contains(document.activeElement))) return;
+        var span = A.sel.span();
+        if (span) setId(span.z.id);
+      }
+      main.addEventListener('mousemove', select);
+      main.addEventListener('focusin', select);
+      document.addEventListener('selectionchange', selection);
+      var host = document.getElementById('blocks');
+      var observer = host && window.ResizeObserver ? new ResizeObserver(place) : null;
+      if (observer) observer.observe(host);
+      window.addEventListener('resize', place);
+      selection();
+      return function () {
+        main.removeEventListener('mousemove', select); main.removeEventListener('focusin', select);
+        document.removeEventListener('selectionchange', selection); window.removeEventListener('resize', place);
+        if (observer) observer.disconnect(); clearTimeout(timer.current);
+      };
+    }, [page.id]);
+    U.useEffect(function () { setArmed(false); clearTimeout(timer.current); }, [id]);
+    U.useEffect(function () {
+      if (!menu) return;
+      function close(event) {
+        if (event.type === 'mousedown' && ((pop.current && pop.current.contains(event.target)) || (ref.current && ref.current.contains(event.target)))) return;
+        setMenu(null);
+      }
+      function key(event) {
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setMenu(null); if (plus.current) plus.current.focus(); }
+        if (event.key !== 'Tab' || !pop.current) return;
+        var buttons = pop.current.querySelectorAll('button'), first = buttons[0], last = buttons[buttons.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+      var first = pop.current && pop.current.querySelector('button'); if (first) first.focus();
+      document.addEventListener('mousedown', close); document.addEventListener('keydown', key, true);
+      window.addEventListener('resize', close);
+      return function () { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', key, true); window.removeEventListener('resize', close); };
     }, [menu]);
-    var b = id ? page.blocks.find(function (x) { return x.id === id; }) : null;
-    function onDel() {
-      if (!b) return;
-      if (armed !== b.id) { disarm(); setArmed(b.id); timer.current = setTimeout(function () { setArmed(null); }, 3000); return; }
-      disarm(); setMenu(null); var i = page.blocks.indexOf(b); if (i < 0) return;
-      setId(null); A.act.remove(page, i); A.setStatus('Block deleted. Cmd+Z brings it back.');
+    function prevent(event) { event.preventDefault(); }
+    function choose(inside) {
+      var parent = page.blocks.find(function (item) { return item.id === menu.id; });
+      setMenu(null); if (parent) A.insertNestedChoice(page, parent, inside);
     }
-    function onGrip(e) {
-      if (!b) return;
-      var bid = b.id, obj = A.isObj(b.type), box = ref.current;
-      A.drag.start(e, page, bid, function () {
-        if (obj) { A.act.focus(bid); return; }
-        var r = box ? box.getBoundingClientRect() : { left: 8, bottom: 8 };
-        A.menu.openCtx(bid, r.left, r.bottom + 4);
-      });
+    function remove() {
+      if (!block) return;
+      if (!armed) { setArmed(true); timer.current = setTimeout(function () { setArmed(false); }, 3000); return; }
+      A.act.remove(page, page.blocks.indexOf(block)); setId(null); setArmed(false);
+      A.setStatus('Block deleted. Cmd+Z brings it back.');
     }
-    function onAdd(e) {
-      if (!b) return;
-      if (b.type !== 'todo') { addAfter(page, b.id); return; }
-      if (menu) { setMenu(null); return; }
-      A.menu.close();
-      var r = e.currentTarget.getBoundingClientRect();
-      setMenu({ id: b.id, left: Math.max(8, Math.min(r.left, innerWidth - 208)), top: Math.max(8, Math.min(r.bottom + 4, innerHeight - 128)) });
+    function change() {
+      if (!block) return;
+      if (A.isObj(block.type)) { A.act.focus(block.id); return; }
+      var box = ref.current; if (!box) return;
+      var rect = box.getBoundingClientRect(); A.menu.openCtx(block.id, rect.left, rect.bottom + 4);
     }
-    function choose(type) {
-      var parent = menu && page.blocks.find(function (x) { return x.id === menu.id; }); setMenu(null);
-      if (!parent) return;
-      if (type === 'below') addAfter(page, parent.id); else A.tree.add(page, parent, type);
-    }
-    var timerTitle = b && b.startedAt ? 'Stop timer' : 'Start timer';
     return h`<${U.Fragment}>
-      <div ref=${ref} class=${'gutter' + (b ? ' on' : '')} role='group' aria-label='Block actions'>
-        <button type='button' class=${'g-btn g-del' + (b && armed === b.id ? ' armed' : '')} title=${b && armed === b.id ? 'Click again to delete' : 'Delete block'} aria-label=${b && armed === b.id ? 'Confirm delete block' : 'Delete block'} onMouseDown=${noFocus} onClick=${onDel}>${icon('del')}</button>
-        <button ref=${plusRef} type='button' class='g-btn' title=${b && b.type === 'todo' ? 'Add block, subtask or image' : 'Add a block below'} aria-label=${b && b.type === 'todo' ? 'Add block, subtask or image' : 'Add a block below'} aria-expanded=${menu ? 'true' : 'false'} onMouseDown=${noFocus} onClick=${onAdd}>${icon('add')}</button>
-        <button type='button' class='g-btn g-grip' data-cursor='grab' title='Drag to move. Click to change type.' aria-label='Move block or change type' onMouseDown=${onGrip} onKeyDown=${function (e) { if ((e.key === 'Enter' || e.key === ' ') && b) { e.preventDefault(); if (A.isObj(b.type)) A.act.focus(b.id); else { var r = e.currentTarget.getBoundingClientRect(); A.menu.openCtx(b.id, r.left, r.bottom + 4); } } }}>${icon('grip')}</button>
-        ${b && b.type === 'todo' ? h`<button type='button' class=${'g-btn g-timer' + (b.startedAt ? ' running' : '')} title=${timerTitle} aria-label=${timerTitle + ': ' + ((b.text || '').trim() || 'To-do')} onMouseDown=${noFocus} onClick=${function () { A.timer.toggle(page, b); }}>${icon(b.startedAt ? 'stop' : 'play')}</button>` : null}
+      <div ref=${ref} class=${'gutter' + (block ? ' on' : '')} role='group' aria-label='Block actions'>
+        <button type='button' class=${'g-btn g-del' + (armed ? ' armed' : '')} disabled=${!block} aria-label=${armed ? 'Confirm delete block' : 'Delete block'} title='Delete block' onMouseDown=${prevent} onClick=${remove}>${icon('del')}</button>
+        <button ref=${plus} type='button' class='g-btn' disabled=${!block} aria-label='Add block' title='Add block' aria-expanded=${!!menu} onMouseDown=${prevent} onClick=${function (event) {
+          if (!block) return;
+          if (menu) { setMenu(null); return; }
+          A.menu.close(); var r = event.currentTarget.getBoundingClientRect();
+          setMenu({id:block.id,left:Math.max(8,Math.min(r.left,innerWidth-208)),top:Math.max(8,Math.min(r.bottom+4,innerHeight-104))});
+        }}>${icon('add')}</button>
+        <button type='button' class='g-btn g-grip' disabled=${!block} data-cursor='grab' aria-label='Move block or change type' title='Drag to move. Click to change type.' onMouseDown=${function (event) { if (block) A.drag.start(event, page, block.id, change); }} onKeyDown=${function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); change(); } }}>${icon('grip')}</button>
+        ${block && block.type === 'todo' ? h`<button type='button' class=${'g-btn g-timer' + (block.startedAt ? ' running' : '')} aria-label=${block.startedAt ? 'Stop timer' : 'Start timer'} title=${block.startedAt ? 'Stop timer' : 'Start timer'} onMouseDown=${prevent} onClick=${function () { A.timer.toggle(page, block); }}><svg viewBox='0 0 16 16' aria-hidden='true'>${block.startedAt ? h`<rect x='2' y='2' width='12' height='12' rx='3'/>` : h`<path d='M4 2l9 6-9 6z'/>`}</svg></button>` : null}
       </div>
       <div class='drop-line' aria-hidden='true'></div>
-      ${menu ? h`<div ref=${menuRef} class='child-menu row-add-menu' role='dialog' aria-label='Add to this to-do' style=${{ top: menu.top + 'px', left: menu.left + 'px' }}><button type='button' onClick=${function () { choose('below'); }}>Add block below</button><button type='button' onClick=${function () { choose('todo'); }}>Add subtask inside</button><button type='button' onClick=${function () { choose('img'); }}>Add image inside</button></div>` : null}
+      ${menu ? h`<div ref=${pop} class='child-menu row-add-menu' role='dialog' aria-label='Add block' style=${{left:menu.left+'px',top:menu.top+'px'}}>${block && A.tree.canContain(block) ? h`<button type='button' onClick=${function () { choose(true); }}>Block inside</button>` : null}<button type='button' onClick=${function () { choose(false); }}>Block after</button></div>` : null}
     <//>`;
   };
 })();

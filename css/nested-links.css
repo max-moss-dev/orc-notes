@@ -1,0 +1,18 @@
+/* Nested block disclosures use the same lane for every supported parent. */
+.child-controls{z-index:3}
+.row-add-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.link-block{margin-bottom:6px;min-width:0;border-radius:var(--r-s);padding:4px 0}
+.link-block-row{display:flex;align-items:center;gap:8px;min-width:0;min-height:30px}
+.link-block-row>svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;color:var(--fg-muted);pointer-events:none}
+.link-block-row>a{color:var(--fg);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;min-width:0;flex:1;cursor:pointer}
+.link-block-row>a:hover{color:var(--todo-act-fg)}
+.link-block-row>.btn{flex:none;cursor:pointer}
+.link-empty{color:var(--fg-muted);flex:1;min-width:0;overflow-wrap:anywhere}
+.link-edit{display:grid;gap:8px;margin-top:8px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-m);max-width:440px}
+.link-edit label{display:grid;gap:4px;font-size:12px;color:var(--fg-muted);min-width:0}
+.link-edit input{width:100%;min-width:0;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:var(--r-s);background:var(--bg);color:var(--fg);font-size:13px}
+.link-edit p{margin:0;color:var(--bad);font-size:12px}
+.link-edit-actions{display:flex;gap:8px;flex-wrap:wrap}
+.link-edit button{cursor:pointer}
+.link-block:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:420px){.link-block-row{flex-wrap:wrap}.link-block-row>a{flex-basis:calc(100% - 32px)}}
