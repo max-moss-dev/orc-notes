@@ -27,19 +27,24 @@ window.App = window.App || {};
       window.addEventListener('resize', place);
       return function () { if (observer) observer.disconnect(); window.removeEventListener('resize', place); };
     }, [b.id, props.page.id]);
-    return U.html`<span ref=${ref} class=${'priority-badge' + (b.priority === 1 ? ' next' : '')} title=${b.priority === 1 ? 'Priority 1 · Next task' : 'Priority ' + b.priority} aria-label=${'Priority ' + b.priority + (b.priority === 1 ? ', next task' : '')}>${b.priority}</span>`;
+    var descriptions = {running:'Running task', next:'Next task', waiting:'Earlier unfinished task'};
+    var label = 'Priority ' + b.priority + (props.state ? ' · ' + descriptions[props.state] : '');
+    return U.html`<span ref=${ref} class=${'priority-badge' + (props.state ? ' ' + props.state : '')} title=${label} aria-label=${label}>${b.priority}</span>`;
   }
   A.Marks = function MarksWithPriorities(props) {
-    var page = props.page;
+    var page = props.page, states = A.priorities.states(page);
     U.useLayoutEffect(function () {
       A.tree.visible(page).forEach(function (b) {
         var row = A.dom.byId(b.id); if (!row) return;
-        var assigned = b.type === 'todo' && !b.checked && !!A.priorities.number(b);
+        var assigned = b.type === 'todo' && !b.checked && A.priorities.number(b) !== null;
         row.classList.toggle('has-priority', assigned);
-        row.classList.toggle('priority-next', assigned && b.priority === 1);
+        row.classList.toggle('priority-next', assigned && states[b.id] === 'next');
+        row.classList.toggle('priority-waiting', assigned && states[b.id] === 'waiting');
         if (!assigned) row.style.removeProperty('--priority-reserve');
       });
     });
-    return U.html`<${U.Fragment}><${Original} ...${props}/>${A.tree.visible(page).filter(function (b) { return b.type === 'todo' && !b.checked && A.priorities.number(b); }).map(function (b) { return U.html`<${PriorityBadge} key=${b.id} page=${page} b=${b}/>`; })}<//>`;
+    return U.html`<${U.Fragment}><${Original} ...${props}/>${A.tree.visible(page).filter(function (b) {
+      return b.type === 'todo' && !b.checked && A.priorities.number(b) !== null;
+    }).map(function (b) { return U.html`<${PriorityBadge} key=${b.id} page=${page} b=${b} state=${states[b.id]}/>`; })}<//>`;
   };
 })();
