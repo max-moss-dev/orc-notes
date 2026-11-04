@@ -1,8 +1,7 @@
 window.App = window.App || {};
 (function () {
   var A = App;
-  /* The existing add menu focuses its first choice and handles Tab and Escape.
-     Arrow keys and Home/End navigate the same native buttons. */
+  /* Navigate the existing add menu without changing its choices or focus handling. */
   document.addEventListener('keydown', function (event) {
     var target = event.target;
     var menu = target && target.closest ? target.closest('.row-add-menu') : null;
@@ -18,18 +17,43 @@ window.App = window.App || {};
     buttons[next].focus();
   }, true);
 
-  /* Parent eligibility depends on block type, including empty text blocks. */
-  document.addEventListener('dblclick', function (event) {
-    if (!A.store.loaded || event.button !== 0) return;
+  function parentAt(event) {
+    if (!A.store.loaded || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
     var target = event.target;
-    if (!target || !target.closest || target.closest('a,button,input,textarea,select,form,.image-resize')) return;
+    if (target && target.nodeType === 3) target = target.parentElement;
+    if (!target || !target.closest || target.closest('a,button,input,textarea,select,form,.image-resize')) return null;
     var row = target.closest('#blocks > [data-id]');
     var page = A.act.active();
-    if (!row || !page) return;
+    if (!row || !page) return null;
     var block = page.blocks.find(function (item) { return item.id === row.getAttribute('data-id'); });
-    if (!block || !A.tree.descendants(page, block.id).length) return;
+    if (!block || !A.tree.descendants(page, block.id).length) return null;
+    return {page:page,block:block};
+  }
+
+  function clearSelection() {
+    var selection = window.getSelection();
+    if (selection && selection.rangeCount) selection.removeAllRanges();
+    if (A.updateCurLine) A.updateCurLine();
+    if (A.updateImageSel) A.updateImageSel();
+  }
+
+  /* Cancel the second press before WebKit selects a word or trailing row space. */
+  document.addEventListener('mousedown', function (event) {
+    if (event.detail < 2 || !parentAt(event)) return;
     event.preventDefault();
-    try { A.tree.toggle(page, block); }
-    catch (error) { A.setStatus('Could not toggle nested blocks: ' + error.message, true); }
-  });
+    clearSelection();
+  }, true);
+
+  document.addEventListener('dblclick', function (event) {
+    var parent = parentAt(event);
+    if (!parent) return;
+    event.preventDefault();
+    clearSelection();
+    try {
+      A.tree.toggle(parent.page, parent.block);
+      clearSelection();
+    } catch (error) {
+      A.setStatus('Could not toggle nested blocks: ' + error.message, true);
+    }
+  }, true);
 })();
