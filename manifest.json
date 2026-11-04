@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notes with nested blocks, editable and automatically detected links, task time limits and Dynamic Island timer status.",
+  "details" : "Notes with nested blocks, editable links, task timers and selection highlights confined to text.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",

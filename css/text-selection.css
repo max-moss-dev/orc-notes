@@ -1,0 +1,5 @@
+:root{--text-selection-bg:hsla(212,75%,48%,.30)}
+@media(prefers-color-scheme:dark){:root{--text-selection-bg:hsla(211,80%,65%,.38)}}
+/* Block boundaries, empty lines and trailing row space remain unpainted. */
+#blocks::selection,#blocks *::selection{background:transparent}
+#blocks .selection-text::selection,#blocks .selection-text *::selection{background:var(--text-selection-bg)}
