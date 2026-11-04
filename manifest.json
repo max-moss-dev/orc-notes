@@ -53,23 +53,12 @@
       "type" : "choice"
     },
     {
-      "default" : 8,
-      "group" : "Dynamic Island",
-      "id" : "islandSwitchSeconds",
-      "max" : 60,
-      "min" : 2,
-      "note" : "Retained preference; use the total-time and overtime durations below.",
-      "step" : 1,
-      "title" : "Legacy switch interval",
-      "type" : "number"
-    },
-    {
       "default" : 25,
       "group" : "Dynamic Island",
       "id" : "islandTotalSeconds",
       "max" : 120,
       "min" : 2,
-      "note" : "Seconds total time stays visible before showing overtime.",
+      "note" : "Alternate mode only: seconds total time stays visible before showing overtime.",
       "step" : 1,
       "title" : "Show total time for",
       "type" : "number"
@@ -80,7 +69,7 @@
       "id" : "islandOvertimeSeconds",
       "max" : 60,
       "min" : 1,
-      "note" : "Seconds overtime stays visible before returning to total time.",
+      "note" : "Alternate mode only: seconds overtime stays visible before returning to total time.",
       "step" : 1,
       "title" : "Show overtime for",
       "type" : "number"
