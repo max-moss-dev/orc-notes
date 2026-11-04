@@ -1,10 +1,8 @@
-:root{--info-highlight-bg:hsl(215,80%,91%);--info-highlight-fg:hsl(215,75%,23%);--info-highlight-border:hsl(215,65%,44%)}
-@media(prefers-color-scheme:dark){:root{--info-highlight-bg:hsl(215,43%,29%);--info-highlight-fg:hsl(215,100%,96%);--info-highlight-border:hsl(215,82%,70%)}}
 .priority-badge{pointer-events:auto}
 .notes-info{position:fixed;z-index:15;bottom:8px;left:252px;right:16px;display:flex;align-items:center;gap:8px;min-height:28px;pointer-events:none;color:var(--fg-muted);font-size:12px;line-height:1.35}
 .notes-info[hidden]{display:none}
-.notes-info-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border:1px solid var(--border);border-radius:50%;background:var(--bg);color:var(--fg-muted);font:600 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;pointer-events:auto}
-.notes-info-mark.is-new{background:var(--info-highlight-bg);border-color:var(--info-highlight-border);color:var(--info-highlight-fg)}
+/* The marker always uses the same neutral appearance, including on first use. */
+.notes-info-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border:1px solid var(--border);border-radius:50%;background:var(--bg);color:var(--fg-muted);font:600 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;pointer-events:none}
 .notes-info-mark[hidden]{display:none}
 .notes-info-text{min-width:0;overflow-wrap:anywhere;padding:3px 7px;border-radius:var(--r-s);background:var(--bg)}
 .notes-info-text:empty{display:none}
