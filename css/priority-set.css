@@ -1,0 +1,8 @@
+.priority-set-dialog{width:300px;max-width:calc(100vw - 16px)}
+.priority-set-dialog h2{font-size:15px;margin:0}
+.priority-set-dialog p{margin:8px 0;color:var(--fg-muted);font-size:12px}
+.priority-set-dialog form{display:grid;gap:8px}
+.priority-set-dialog label{display:grid;gap:4px;font-size:12px;color:var(--fg-muted)}
+.priority-set-dialog input{width:100%;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:var(--r-s);background:var(--surface);color:var(--fg);font-size:13px}
+.priority-set-dialog .priority-error{color:var(--bad)}
+.priority-set-actions{display:flex;gap:6px;flex-wrap:wrap}

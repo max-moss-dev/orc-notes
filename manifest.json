@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notes with nested blocks, editable links, task timers, configurable warnings, Island displays and numbered task priorities with clear active and next task emphasis.",
+  "details" : "Notes with nested blocks, editable links, task timers, configurable warnings, Island displays and numbered task priorities.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -397,6 +397,14 @@
   ],
   "targets" : [
     "mac"
+  ],
+  "tests" : [
+    {
+      "id" : "priority-position",
+      "kind" : "dom",
+      "script" : "const a = {id:'test-a',type:'todo',priority:1}, b = {id:'test-b',type:'todo',priority:2}, c = {id:'test-c',type:'todo'}, p = {blocks:[a,b,c]}; const touch = App.act.touch; try { App.act.touch = function () {}; App.priorities.set(p,c,2); assert(a.priority === 1 && c.priority === 2 && b.priority === 3, 'Insertion did not shift priorities'); App.priorities.set(p,b,1); assert(b.priority === 1 && a.priority === 2 && c.priority === 3, 'Moving did not reorder priorities'); let rejected = false; try { App.priorities.set(p,c,0); } catch (e) { rejected = true; } assert(rejected && c.priority === 3, 'Invalid priority changed the queue'); } finally { App.act.touch = touch; }",
+      "title" : "Insert and move tasks between priority positions"
+    }
   ],
   "tools" : [
     {
