@@ -404,6 +404,30 @@
       "kind" : "dom",
       "script" : "const a = {id:'test-a',type:'todo',priority:1}, b = {id:'test-b',type:'todo',priority:2}, c = {id:'test-c',type:'todo'}, p = {blocks:[a,b,c]}; const touch = App.act.touch; try { App.act.touch = function () {}; App.priorities.set(p,c,2); assert(a.priority === 1 && c.priority === 2 && b.priority === 3, 'Insertion did not shift priorities'); App.priorities.set(p,b,1); assert(b.priority === 1 && a.priority === 2 && c.priority === 3, 'Moving did not reorder priorities'); let rejected = false; try { App.priorities.set(p,c,0); } catch (e) { rejected = true; } assert(rejected && c.priority === 3, 'Invalid priority changed the queue'); } finally { App.act.touch = touch; }",
       "title" : "Insert and move tasks between priority positions"
+    },
+    {
+      "id" : "custom-task-tooltip",
+      "kind" : "dom",
+      "script" : "const button = document.createElement('button'); button.className = 'g-timer'; button.title = 'Start timer'; document.body.appendChild(button); const badge = document.createElement('span'); badge.className = 'priority-badge'; badge.setAttribute('aria-label', 'Priority 2 · Next task'); document.body.appendChild(badge); try { const line = $('.notes-info'), info = $('.notes-info-text'); assert(line && style(line).position === 'fixed', 'Info line is not fixed'); button.dispatchEvent(new FocusEvent('focus')); assert(info && info.textContent === 'Start timer', 'Timer description did not appear'); assert(!button.hasAttribute('title'), 'Native tooltip was not suppressed'); button.dispatchEvent(new FocusEvent('blur')); assert(!info.textContent && button.title === 'Start timer', 'Description did not clear or restore title'); badge.dispatchEvent(new FocusEvent('focus')); assert(info.textContent === 'Priority 2 · Next task', 'Priority description did not appear'); badge.dispatchEvent(new FocusEvent('blur')); assert(!info.textContent, 'Priority description did not clear'); } finally { button.dispatchEvent(new FocusEvent('blur')); badge.dispatchEvent(new FocusEvent('blur')); button.remove(); badge.remove(); }",
+      "title" : "Task and priority descriptions appear in the fixed info line"
+    },
+    {
+      "id" : "info-highlight-dismissal",
+      "kind" : "dom",
+      "script" : "const mark = $('.notes-info-mark'); assert(mark && mark.textContent === '?', 'Info marker is missing'); const values = {}; const storage = {getItem:function(k){return values[k] || null;},setItem:function(k,v){values[k]=String(v);}}; const first = App.infoMarker.createPersistence(storage); assert(!first.seen(), 'Fresh installation is already acknowledged'); first.acknowledge(); assert(first.seen() && values['notes-info-seen'] === '1', 'Dismissal was not saved'); const reloaded = App.infoMarker.createPersistence(storage); assert(reloaded.seen(), 'Reload highlighted the marker again'); reloaded.acknowledge(); assert(App.infoMarker.createPersistence(storage).seen(), 'Repeated acknowledgement reset dismissal'); if (localStorage.getItem('notes-info-seen') === '1') assert(!mark.classList.contains('is-new'), 'Previously dismissed marker is highlighted');",
+      "title" : "Info highlight dismissal survives reload without changing user preferences"
+    },
+    {
+      "id" : "priority-hover-info",
+      "kind" : "dom",
+      "script" : "const badge = document.createElement('span'); badge.className = 'priority-badge'; badge.textContent = '2'; badge.setAttribute('aria-label', 'Priority 2 · Next task'); badge.style.left = '8px'; badge.style.top = '8px'; badge.style.zIndex = '100'; document.body.appendChild(badge); try { const rect = badge.getBoundingClientRect(); assert(style(badge).pointerEvents !== 'none', 'Priority badge cannot receive pointer events'); assert(document.elementFromPoint(rect.left + rect.width \/ 2, rect.top + rect.height \/ 2) === badge, 'Priority badge is not hit-testable'); badge.dispatchEvent(new PointerEvent('pointerover', {bubbles:true})); assert($('.notes-info-text').textContent === 'Priority 2 · Next task', 'Priority description did not appear on hover'); badge.dispatchEvent(new PointerEvent('pointerout', {bubbles:true, relatedTarget:document.body})); assert(!$('.notes-info-text').textContent, 'Priority description did not clear'); } finally { badge.dispatchEvent(new FocusEvent('blur')); badge.remove(); }",
+      "title" : "Hovering over a priority badge shows its description"
+    },
+    {
+      "id" : "info-empty-marker",
+      "kind" : "dom",
+      "script" : "const button = document.createElement('button'); button.className = 'g-timer'; button.title = 'Start timer'; document.body.appendChild(button); try { button.dispatchEvent(new FocusEvent('focus')); const line = $('.notes-info'), mark = $('.notes-info-mark'); assert($('.notes-info-text').textContent === 'Start timer', 'Description missing'); assert(!line.hidden && style(line).display !== 'none', 'Description line is hidden'); assert(!mark.hidden && style(mark).display !== 'none', 'Question mark is missing beside description'); assert(mark.tagName === 'SPAN' && !mark.hasAttribute('tabindex') && !mark.hasAttribute('role'), 'Question mark behaves as a button'); assert(style(mark).cursor !== 'pointer', 'Question mark has a button cursor'); button.dispatchEvent(new FocusEvent('blur')); assert(!$('.notes-info-text').textContent, 'Description did not clear'); assert(line.hidden && style(line).display === 'none', 'Empty info line remains visible'); assert(mark.hidden, 'Question mark remains visible without text'); } finally { button.dispatchEvent(new FocusEvent('blur')); button.remove(); }",
+      "title" : "Empty info line is hidden; descriptions include a noninteractive question mark"
     }
   ],
   "tools" : [
