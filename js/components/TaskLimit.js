@@ -8,18 +8,35 @@ window.App = window.App || {};
     var ms = U.useState(''), minutes = ms[0], setMinutes = ms[1];
     var es = U.useState(''), error = es[0], setError = es[1];
     var ps = U.useState({top:8,left:8}), position = ps[0], setPosition = ps[1];
-    var ref = U.useRef(null), input = U.useRef(null), button = U.useRef(null);
+    var ref = U.useRef(null), input = U.useRef(null), button = U.useRef(null), previous = U.useRef(null);
     var max = A.limits.get(b), running = !!b.startedAt;
     function close(restore) {
       setOpen(false);
-      if (restore && button.current) button.current.focus({preventScroll:true});
+      if (!restore) return;
+      var target = button.current || previous.current;
+      if (target && target.isConnected) target.focus({preventScroll:true});
     }
-    U.useEffect(function () { if (!running) setOpen(false); }, [running]);
+    function showAt(left, top) {
+      previous.current = document.activeElement;
+      setPosition({left:Math.max(8,Math.min(left,innerWidth - 308)),top:Math.max(8,Math.min(top + 6,innerHeight - 340))});
+      var limit = A.limits.get(b), totalMinutes = limit / 60000, wholeHours = Math.floor(totalMinutes / 60);
+      setHours(limit ? String(wholeHours) : '');
+      setMinutes(limit ? String(Math.round((totalMinutes - wholeHours * 60) * 1000000) / 1000000) : '');
+      setError(''); setOpen(true);
+    }
     U.useEffect(function () {
-      if (!open || !running) return;
+      function request(event) {
+        var data = event.detail || {};
+        if (data.pageId === page.id && data.blockId === b.id) showAt(data.left, data.top);
+      }
+      window.addEventListener('notes:set-task-limit', request);
+      return function () { window.removeEventListener('notes:set-task-limit', request); };
+    }, [page.id,b.id]);
+    U.useEffect(function () {
+      if (!open) return;
       if (input.current) { input.current.focus(); input.current.select(); }
       function outside(e) {
-        if (ref.current && !ref.current.contains(e.target) && button.current && !button.current.contains(e.target)) close(false);
+        if (ref.current && !ref.current.contains(e.target) && !(button.current && button.current.contains(e.target))) close(false);
       }
       function key(e) {
         if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(true); return; }
@@ -30,25 +47,22 @@ window.App = window.App || {};
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
       function dismiss() { close(false); }
+      function scroll(e) { if (!ref.current || !ref.current.contains(e.target)) dismiss(); }
       document.addEventListener('mousedown', outside);
       document.addEventListener('keydown', key, true);
-      document.addEventListener('scroll', dismiss, true);
+      document.addEventListener('scroll', scroll, true);
       window.addEventListener('resize', dismiss);
       return function () {
         document.removeEventListener('mousedown', outside);
         document.removeEventListener('keydown', key, true);
-        document.removeEventListener('scroll', dismiss, true);
+        document.removeEventListener('scroll', scroll, true);
         window.removeEventListener('resize', dismiss);
       };
-    }, [open, running]);
+    }, [open]);
     function show(e) {
       if (open) { close(false); return; }
       var r = e.currentTarget.getBoundingClientRect();
-      setPosition({left:Math.max(8,Math.min(r.right - 300,innerWidth - 308)),top:Math.max(8,Math.min(r.bottom + 6,innerHeight - 340))});
-      var totalMinutes = max / 60000, wholeHours = Math.floor(totalMinutes / 60);
-      setHours(max ? String(wholeHours) : '');
-      setMinutes(max ? String(Math.round((totalMinutes - wholeHours * 60) * 1000000) / 1000000) : '');
-      setError(''); setOpen(true);
+      showAt(r.right - 300,r.bottom);
     }
     function save(e) {
       e.preventDefault();
@@ -61,12 +75,11 @@ window.App = window.App || {};
         close(true); A.setStatus('Task time limit saved.');
       } catch (err) { setError(err.message); }
     }
-    if (!running) return null;
     return h`<${U.Fragment}>
-      <button ref=${button} type='button' class='task-limit-button' aria-label=${max ? 'Edit task time limit: ' + A.timer.format(max,false) : 'Set task time limit'} aria-haspopup='dialog' aria-expanded=${String(open)} title=${'Time limit · ' + A.limits.warningText()} onMouseDown=${function(e){e.preventDefault();}} onClick=${show}>${max ? A.timer.format(max,false) + ' limit' : 'Set limit'}</button>
+      ${running ? h`<button ref=${button} type='button' class='task-limit-button' aria-label=${max ? 'Edit task time limit: ' + A.timer.format(max,false) : 'Set task time limit'} aria-haspopup='dialog' aria-expanded=${String(open)} title=${'Time limit · ' + A.limits.warningText()} onMouseDown=${function(e){e.preventDefault();}} onClick=${show}>${max ? A.timer.format(max,false) + ' limit' : 'Set limit'}</button>` : null}
       ${open ? h`<section ref=${ref} class='timer-pop limit-dialog' role='dialog' aria-modal='true' aria-label='Task time limit' style=${{top:position.top+'px',left:position.left+'px'}}>
         <div class='timer-pop-head'><h2>Task time limit</h2><button type='button' class='timer-pop-close' aria-label='Close time limit' onClick=${function(){close(true);}}>×</button></div>
-        <p>Applies to all tracked sessions for this task. ${A.limits.warningText()} The timer keeps running. Change the warning in Settings → App settings → Notes.</p>
+        <p>Applies to all tracked sessions for this task. ${A.limits.warningText()} Change the warning in Settings → App settings → Notes.</p>
         <form class='timer-edit' onSubmit=${save}>
           <div class='limit-duration-fields'>
             <label>Hours<input ref=${input} type='number' min='0' max='8760' step='1' inputmode='numeric' value=${hours} onInput=${function(e){setHours(e.target.value);setError('');}} /></label>
@@ -80,8 +93,7 @@ window.App = window.App || {};
   };
   A.TodoTimer = function TodoTimerWithLimit(props) {
     var node = Original(props);
-    var children = node.props.children;
-    node.props.children = [children, h`<${A.TaskLimit} key='task-limit' page=${props.page} b=${props.b} />`];
+    node.props.children = [node.props.children, h`<${A.TaskLimit} key='task-limit' page=${props.page} b=${props.b} />`];
     return node;
   };
 })();
