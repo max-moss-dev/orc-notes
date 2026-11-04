@@ -63,10 +63,10 @@ window.App = window.App || {};
     }
     if (!running) return null;
     return h`<${U.Fragment}>
-      <button ref=${button} type='button' class='task-limit-button' aria-label=${max ? 'Edit task time limit: ' + A.timer.format(max,false) : 'Set task time limit'} aria-haspopup='dialog' aria-expanded=${String(open)} title='Time limit · Orange at 80% · Red at 100%' onMouseDown=${function(e){e.preventDefault();}} onClick=${show}>${max ? A.timer.format(max,false) + ' limit' : 'Set limit'}</button>
+      <button ref=${button} type='button' class='task-limit-button' aria-label=${max ? 'Edit task time limit: ' + A.timer.format(max,false) : 'Set task time limit'} aria-haspopup='dialog' aria-expanded=${String(open)} title=${'Time limit · ' + A.limits.warningText()} onMouseDown=${function(e){e.preventDefault();}} onClick=${show}>${max ? A.timer.format(max,false) + ' limit' : 'Set limit'}</button>
       ${open ? h`<section ref=${ref} class='timer-pop limit-dialog' role='dialog' aria-modal='true' aria-label='Task time limit' style=${{top:position.top+'px',left:position.left+'px'}}>
         <div class='timer-pop-head'><h2>Task time limit</h2><button type='button' class='timer-pop-close' aria-label='Close time limit' onClick=${function(){close(true);}}>×</button></div>
-        <p>Applies to all tracked sessions for this task. Orange at 80%; red at 100%. The timer keeps running.</p>
+        <p>Applies to all tracked sessions for this task. ${A.limits.warningText()} The timer keeps running. Change the warning in Settings → App settings → Notes.</p>
         <form class='timer-edit' onSubmit=${save}>
           <div class='limit-duration-fields'>
             <label>Hours<input ref=${input} type='number' min='0' max='8760' step='1' inputmode='numeric' value=${hours} onInput=${function(e){setHours(e.target.value);setError('');}} /></label>
