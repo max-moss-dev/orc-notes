@@ -20,6 +20,14 @@
   "schemaVersion" : 1,
   "shortcuts" : [
     {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "A"
+      ],
+      "title" : "Select focused row content; otherwise select all rows"
+    },
+    {
       "group" : "Pages",
       "keys" : [
         "⌘",
@@ -200,7 +208,7 @@
       "keys" : [
         "⏎"
       ],
-      "title" : "Add next block; line break in code, quote or callout"
+      "title" : "Add next block; exit empty subblock; line break in code, quote or callout"
     },
     {
       "group" : "Blocks",
@@ -208,7 +216,7 @@
         "⇧",
         "⏎"
       ],
-      "title" : "Insert nested block and choose type; line break in code"
+      "title" : "Exit nested block; otherwise insert nested block or line break in code"
     },
     {
       "group" : "Blocks",
