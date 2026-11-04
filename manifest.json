@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : true
   },
-  "details" : "Notes with nested blocks, editable links, task timers and configurable time-limit warnings.",
+  "details" : "Notes with nested blocks, editable links, task timers, configurable warnings and timed Island displays.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -29,6 +29,69 @@
       "step" : 1,
       "title" : "Warning before limit",
       "type" : "number"
+    },
+    {
+      "default" : "alternate",
+      "group" : "Dynamic Island",
+      "id" : "islandOverLimitDisplay",
+      "note" : "Controls minimized Island after the limit. Expanded view always shows both times.",
+      "options" : [
+        {
+          "title" : "Alternate total time and overtime",
+          "value" : "alternate"
+        },
+        {
+          "title" : "Total elapsed time",
+          "value" : "total"
+        },
+        {
+          "title" : "Overtime",
+          "value" : "overtime"
+        }
+      ],
+      "title" : "Over-limit time display",
+      "type" : "choice"
+    },
+    {
+      "default" : 8,
+      "group" : "Dynamic Island",
+      "id" : "islandSwitchSeconds",
+      "max" : 60,
+      "min" : 2,
+      "note" : "Retained preference; use the total-time and overtime durations below.",
+      "step" : 1,
+      "title" : "Legacy switch interval",
+      "type" : "number"
+    },
+    {
+      "default" : 25,
+      "group" : "Dynamic Island",
+      "id" : "islandTotalSeconds",
+      "max" : 120,
+      "min" : 2,
+      "note" : "Seconds total time stays visible before showing overtime.",
+      "step" : 1,
+      "title" : "Show total time for",
+      "type" : "number"
+    },
+    {
+      "default" : 5,
+      "group" : "Dynamic Island",
+      "id" : "islandOvertimeSeconds",
+      "max" : 60,
+      "min" : 1,
+      "note" : "Seconds overtime stays visible before returning to total time.",
+      "step" : 1,
+      "title" : "Show overtime for",
+      "type" : "number"
+    },
+    {
+      "default" : true,
+      "group" : "Dynamic Island",
+      "id" : "islandShowProgress",
+      "note" : "Show task-limit progress alongside the time.",
+      "title" : "Show progress circle",
+      "type" : "toggle"
     }
   ],
   "shortcuts" : [

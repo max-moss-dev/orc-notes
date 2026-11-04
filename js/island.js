@@ -2,37 +2,52 @@ window.App = window.App || {};
 (function () {
   const island = window.orc?.island;
   if (!island) return;
-  var A = App, last = '', shown = false, active = true;
+  var A = App, settings = window.orc.settings;
+  var last = '', shown = false, active = true;
   var pending = false, dirty = false, failed = false;
   var alternatingTask = '', alternatingSince = 0;
+  function preference(id, fallback) {
+    var value = settings ? settings.get(id) : null;
+    return value == null ? fallback : value;
+  }
+  function duration(id, fallback, min, max) {
+    var n = Number(preference(id, fallback));
+    return (isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback) * 1000;
+  }
   function current() {
     if (!A.store.loaded) return null;
     for (var i = 0; i < A.store.pages.length; i++) {
       var page = A.store.pages[i];
       var block = page.blocks.find(function (b) { return b.type === 'todo' && !!b.startedAt; });
-      if (block) return {page:page,block:block};
+      if (block) return {page:page, block:block};
     }
     return null;
   }
   function report(error) {
     if (failed) return;
-    failed = true; A.setStatus('Dynamic Island: ' + (error.message || String(error)),true);
+    failed = true;
+    A.setStatus('Dynamic Island: ' + (error.message || String(error)), true);
   }
   function statusFor(item) {
-    var now = Date.now();
-    var d = A.limits.info(item.block, now), page = item.page.title.trim() || 'Untitled';
-    var elapsed = A.timer.format(d.elapsed,true);
-    var overtime = Math.max(0,d.elapsed-d.limit);
-    var over = '+' + A.timer.format(overtime,true);
+    var now = Date.now(), d = A.limits.info(item.block, now);
+    var page = item.page.title.trim() || 'Untitled';
+    var elapsed = A.timer.format(d.elapsed, true);
+    var over = '+' + A.timer.format(Math.max(0, d.elapsed - d.limit), true);
     var trailing = elapsed;
     if (d.state === 'over') {
-      var taskKey = item.page.id + ':' + item.block.id + ':' + item.block.startedAt + ':' + d.limit;
+      var mode = preference('islandOverLimitDisplay', 'alternate');
+      var totalDuration = duration('islandTotalSeconds', 25, 2, 120);
+      var overtimeDuration = duration('islandOvertimeSeconds', 5, 1, 60);
+      var taskKey = [item.page.id, item.block.id, item.block.startedAt, d.limit, mode, totalDuration, overtimeDuration].join(':');
       if (alternatingTask !== taskKey) {
         alternatingTask = taskKey;
         alternatingSince = now;
       }
-      // Show overtime first, then alternate with total elapsed time every four seconds.
-      trailing = Math.floor(Math.max(0,now-alternatingSince)/4000) % 2 === 0 ? over : elapsed;
+      if (mode === 'overtime') trailing = over;
+      else if (mode !== 'total') {
+        var phase = Math.max(0, now - alternatingSince) % (totalDuration + overtimeDuration);
+        trailing = phase < totalDuration ? elapsed : over;
+      }
     } else {
       alternatingTask = ''; alternatingSince = 0;
     }
@@ -41,18 +56,21 @@ window.App = window.App || {};
       subtitle += d.state === 'over'
         ? ' · Over limit: ' + over
         : d.state === 'near'
-          ? ' · Near limit: ' + A.timer.format(d.limit-d.elapsed,true) + ' left'
-          : ' · Limit: ' + A.timer.format(d.limit,false);
+          ? ' · Near limit: ' + A.timer.format(d.limit - d.elapsed, true) + ' left'
+          : ' · Limit: ' + A.timer.format(d.limit, false);
     }
     subtitle += ' · ' + page;
     var status = {
-      title:(item.block.text || '').trim() || 'To-do', subtitle:subtitle,
+      title:(item.block.text || '').trim() || 'To-do',
+      subtitle:subtitle,
       icon:d.state === 'over' ? 'exclamationmark.circle.fill' : d.state === 'near' ? 'exclamationmark.triangle.fill' : 'checklist',
       tint:d.state === 'over' ? '#E34D43' : d.state === 'near' ? '#E8952F' : '#FFFFFF',
-      trailing:trailing.slice(0,12),
+      trailing:trailing.slice(0, 12),
       actions:[{id:'stop',title:'Stop timer',icon:'stop.fill'},{id:'show',title:'Open to-do',icon:'note.text',open:true}]
     };
-    if (d.limit) status.progress = Math.max(0,Math.min(1,d.ratio));
+    if (d.limit && preference('islandShowProgress', true) !== false) {
+      status.progress = Math.max(0, Math.min(1, d.ratio));
+    }
     return status;
   }
   async function sync() {
@@ -70,27 +88,37 @@ window.App = window.App || {};
     } catch (error) { report(error); }
     finally {
       pending = false;
-      if (!active) { try { await island.end(); } catch (error) { console.error(error); } }
-      else if (dirty) { dirty = false; sync(); }
+      if (!active) {
+        try { await island.end(); } catch (error) { console.error(error); }
+      } else if (dirty) { dirty = false; sync(); }
     }
   }
-  island.on('action',function(event) {
-    var item = current(); if (!item) { sync(); return; }
+  island.on('action', function (event) {
+    var item = current();
+    if (!item) { sync(); return; }
     try {
-      if (event.id === 'stop') { A.timer.toggle(item.page,item.block); A.flush(); A.setStatus('Timer stopped.'); }
-      else if (event.id === 'show') { A.act.select(item.page.id); A.act.focus(item.block.id,'end'); }
+      if (event.id === 'stop') {
+        A.timer.toggle(item.page, item.block); A.flush(); A.setStatus('Timer stopped.');
+      } else if (event.id === 'show') {
+        A.act.select(item.page.id); A.act.focus(item.block.id, 'end');
+      }
       sync();
     } catch (error) { report(error); }
   });
+  if (settings && settings.on) settings.on(function (id) {
+    if (['islandOverLimitDisplay','islandTotalSeconds','islandOvertimeSeconds','islandShowProgress','taskWarningMinutes'].indexOf(id) === -1) return;
+    sync();
+  });
   A.subscribe(sync);
-  var timer = setInterval(sync,1000);
-  window.addEventListener('pagehide',function() {
+  var timer = setInterval(sync, 1000);
+  window.addEventListener('pagehide', function () {
     active = false; clearInterval(timer); A.unsubscribe(sync);
-    try { Promise.resolve(island.end()).catch(function(error){console.error(error);}); } catch(error){console.error(error);}
+    try { Promise.resolve(island.end()).catch(function (error) { console.error(error); }); }
+    catch (error) { console.error(error); }
     last = ''; shown = false; alternatingTask = ''; alternatingSince = 0;
   });
-  window.addEventListener('pageshow',function() {
+  window.addEventListener('pageshow', function () {
     if (active) return;
-    active = true; A.subscribe(sync); timer = setInterval(sync,1000); sync();
+    active = true; A.subscribe(sync); timer = setInterval(sync, 1000); sync();
   });
 })();
