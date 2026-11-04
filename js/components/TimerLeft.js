@@ -1,7 +1,13 @@
 window.App = window.App || {};
 (function () {
   var A = App, U = window.OrcUI, h = U.html, Original = A.Marks;
-
+  A.rowControlPosition = function (row) {
+    var cs = getComputedStyle(row), todo = row.classList.contains('todo');
+    var list = row.classList.contains('bul') || row.classList.contains('num');
+    var origin = row.offsetLeft - (todo ? (row.classList.contains('active') ? 20 : 26) : list ? 26 : 0);
+    var line = parseFloat(cs.lineHeight) || 23;
+    return {origin:origin, top:Math.round(row.offsetTop + (parseFloat(cs.paddingTop) || 0) + line / 2 - 11)};
+  };
   function RunningStop(props) {
     var page = props.page, b = props.b, ref = U.useRef(null);
     function place() {
@@ -9,12 +15,10 @@ window.App = window.App || {};
       if (!button) return;
       button.hidden = !row;
       if (!row) return;
-      var cs = getComputedStyle(row), line = parseFloat(cs.lineHeight) || 23;
+      var position = A.rowControlPosition(row);
       var children = A.tree && A.tree.descendants(page, b.id).length;
-      var origin = row.offsetLeft - 20;
-      var gap = children ? 28 : 6;
-      var left = (origin - gap - 28) + 'px';
-      var top = Math.round(row.offsetTop + (parseFloat(cs.paddingTop) || 0) + line / 2 - 11) + 'px';
+      var left = (position.origin - (children ? 56 : 26)) + 'px';
+      var top = position.top + 'px';
       if (button.style.left !== left) button.style.left = left;
       if (button.style.top !== top) button.style.top = top;
     }
@@ -37,7 +41,7 @@ window.App = window.App || {};
       }
     }}><svg viewBox='0 0 16 16' aria-hidden='true'><rect x='1.5' y='1.5' width='13' height='13' rx='3'/></svg></button>`;
   }
-
+  A.RunningStop = RunningStop;
   A.Marks = function MarksWithRunningStop(props) {
     var visible = A.tree ? A.tree.visible(props.page) : props.page.blocks;
     return h`<${U.Fragment}><${Original} ...${props} />${visible.filter(function (b) {
