@@ -1,7 +1,12 @@
-:root{--priority-bg:hsl(215,75%,95%);--priority-border:hsl(215,55%,70%);--priority-fg:hsl(215,65%,30%)}
-@media(prefers-color-scheme:dark){:root{--priority-bg:hsl(215,28%,23%);--priority-border:hsl(215,40%,51%);--priority-fg:hsl(215,80%,85%)}}
+:root{--priority-bg:hsl(165,22%,95%);--priority-border:hsl(165,20%,62%);--priority-fg:hsl(165,45%,25%)}
+@media(prefers-color-scheme:dark){:root{--priority-bg:hsl(165,14%,16%);--priority-border:hsl(165,20%,35%);--priority-fg:hsl(165,40%,78%)}}
 #blocks>.block.todo.has-priority{padding-right:var(--priority-reserve,150px)}
-#blocks>.block.todo.priority-next:not(.active){background:var(--priority-bg);box-shadow:inset 0 0 0 1px var(--priority-border)}
+/* Match the running row's text origin and checkbox enclosure without changing its height. */
+#blocks>.block.todo.priority-next:not(.active){isolation:isolate;background:transparent;box-shadow:none;margin-left:20px;padding-left:6px}
+#blocks>.block.todo.priority-next:not(.active)[data-depth]{margin-left:calc(var(--nest-offset) + 20px)}
+#blocks>.block.todo.priority-next:not(.active).empty::before{left:6px}
+#blocks>.block.todo.priority-next:not(.active)::after{content:'';position:absolute;inset:0 0 0 -26px;z-index:-1;border-radius:var(--r-s);background:var(--priority-bg);box-shadow:inset 0 0 0 1px var(--priority-border);pointer-events:none}
+/* Running tasks retain their stronger blue or time-limit warning highlight. */
 .priority-badge{position:absolute;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 6px;border-radius:var(--r-s);background:var(--surface);color:var(--fg);font-size:12px;font-weight:600;line-height:20px;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap;user-select:none;-webkit-user-select:none}
 .priority-badge.next{background:var(--priority-bg);color:var(--priority-fg);box-shadow:inset 0 0 0 1px var(--priority-border)}
 .priority-badge[hidden]{display:none}
