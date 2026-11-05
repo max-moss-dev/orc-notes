@@ -1,12 +1,12 @@
 window.App = window.App || {};
 (function () {
   var orc=window.orc,surfaces=App.islandTransport,island=orc&&orc.island;
-  var task=document.getElementById('task'),page=document.getElementById('page'),remaining=document.getElementById('remaining'),elapsed=document.getElementById('elapsed');
+  var task=document.getElementById('task'),page=document.getElementById('page'),remaining=document.getElementById('remaining'),elapsed=document.getElementById('elapsed'),limitTime=document.getElementById('limit-time');
   var form=document.getElementById('limit-form'),hours=document.getElementById('hours'),minutes=document.getElementById('minutes'),error=document.getElementById('error');
   var save=document.getElementById('save'),remove=document.getElementById('remove'),stop=document.getElementById('stop'),open=document.getElementById('open');
   var edit=document.getElementById('edit-limit'),cancel=document.getElementById('cancel-limit'),editLabel=document.getElementById('edit-limit-label');
   var progress=document.getElementById('limit-progress'),progressFill=document.getElementById('limit-progress-fill'),actions=document.querySelector('.actions');
-  if(!task||!page||!remaining||!elapsed||!form||!hours||!minutes||!error||!save||!remove||!stop||!open||!edit||!cancel||!editLabel||!progress||!progressFill||!actions)return;
+  if(!task||!page||!remaining||!elapsed||!limitTime||!form||!hours||!minutes||!error||!save||!remove||!stop||!open||!edit||!cancel||!editLabel||!progress||!progressFill||!actions)return;
   var current=null,editing=false,pending=false,expanded=false,requested=false;
   var requestTimer=null,sizeFrame=null,lastHeight=0,unsubscribe=null,generation=0;
   function post(data){return surfaces.post(data,'main');}
@@ -38,6 +38,12 @@ window.App = window.App || {};
     progress.setAttribute('aria-valuenow',String(Math.round(info.ratio*100)));
     progress.setAttribute('aria-valuetext',current?current.remaining+' · '+current.elapsed:'No running task');
   }
+  function paintTime(){
+    var view=App.expandedIslandTime(current);
+    setText(remaining,view.value);setText(elapsed,view.caption);setText(limitTime,view.limit);
+    limitTime.hidden=!view.limit;
+    remaining.setAttribute('aria-label',current?'Total time: '+view.value:'No running task');
+  }
   function enable(){
     var on=!!current;actions.hidden=!on;
     edit.disabled=!on||pending;setText(editLabel,current&&current.limit?'Edit limit':'Set limit');
@@ -66,13 +72,9 @@ window.App = window.App || {};
     if(data.type!=='state')return;
     var oldKey=current&&current.key;current=data.task||null;
     if(oldKey!==(current&&current.key)){var shouldOpen=requested;clearPending();closeEditor(false);requested=shouldOpen;}
-    paintProgress();
-    if(!current){setText(task,'No running task');setText(page,'');setText(remaining,'');setText(elapsed,'');fill(0);enable();resize();return;}
+    paintProgress();paintTime();
+    if(!current){setText(task,'No running task');setText(page,'');fill(0);enable();resize();return;}
     setText(task,current.title);setText(page,current.page);
-    var display=current.display||current.elapsed.replace(/^Total time:\s*/,'');
-    setText(remaining,display);
-    remaining.setAttribute('aria-label',(current.displayKind==='left'?'Time left: ':current.displayKind==='over'?'Overtime: ':'Total time: ')+display);
-    setText(elapsed,current.displayKind==='total'||!current.displayKind?'Total time':current.elapsed);
     if(expanded&&!editing&&!pending)fill(current.limit);enable();
     if(requested){requested=false;showEditor(true);}resize();
   }

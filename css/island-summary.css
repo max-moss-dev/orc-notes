@@ -1,9 +1,12 @@
-/* Keep the timer and its caption together across every display mode. */
+/* Keep elapsed time and its caption together, with limit time beneath. */
 .heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 .heading>.task-summary{min-width:0}
 .heading>.time-summary{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;max-width:180px;text-align:right}
-.time-summary>#elapsed{margin:0;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.time-summary>#remaining{margin:0}
+.time-summary>#remaining{margin:0;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.time-summary>#elapsed,.time-summary>#limit-time{margin:0}
+.time-summary>#limit-time{color:var(--status);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .task-icon svg{stroke-width:1.75}
+#limit-form{border-top:0;padding-top:0}
+#stop svg{fill:currentColor;stroke:none}
 @media(max-width:400px){.heading{gap:8px}.heading>.time-summary{max-width:144px}}
 @media(max-width:320px){.heading{grid-template-columns:auto minmax(0,1fr)}.heading>.time-summary{grid-column:2;justify-self:end;max-width:100%}}
