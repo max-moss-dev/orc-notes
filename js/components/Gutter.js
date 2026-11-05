@@ -24,7 +24,9 @@ window.App = window.App || {};
     }
     U.useLayoutEffect(place);
     U.useEffect(function () {
-      var box = ref.current, main = box && box.closest('main');
+      var box = ref.current;
+      /* A page can also mount the toolbar outside a main element. */
+      var main = box && (box.closest('main') || box.closest('.page'));
       if (!main) return;
       function select(event) {
         var target = event.target;
@@ -35,7 +37,7 @@ window.App = window.App || {};
         if (marked) row = A.dom.byId(marked.getAttribute('data-for'));
         if (row) { setId(row.getAttribute('data-id')); return; }
         if (event.type === 'focusin') return;
-        var host = document.getElementById('blocks');
+        var host = main.querySelector('#blocks');
         if (!host) return;
         var bounds = host.getBoundingClientRect();
         if (event.clientY < bounds.top || event.clientY > bounds.bottom + 8) return;
@@ -47,12 +49,12 @@ window.App = window.App || {};
       function selection() {
         if (live.current.menu || (box && box.contains(document.activeElement))) return;
         var span = A.sel.span();
-        if (span) setId(span.z.id);
+        if (span && page.blocks.some(function (item) { return item.id === span.z.id; })) setId(span.z.id);
       }
       main.addEventListener('mousemove', select);
       main.addEventListener('focusin', select);
       document.addEventListener('selectionchange', selection);
-      var host = document.getElementById('blocks');
+      var host = main.querySelector('#blocks');
       var observer = host && window.ResizeObserver ? new ResizeObserver(place) : null;
       if (observer) observer.observe(host);
       window.addEventListener('resize', place);

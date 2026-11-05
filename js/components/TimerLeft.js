@@ -8,6 +8,15 @@ window.App = window.App || {};
     var line = parseFloat(cs.lineHeight) || 23;
     return {origin:origin, top:Math.round(row.offsetTop + (parseFloat(cs.paddingTop) || 0) + line / 2 - 11)};
   };
+  A.timerLanePosition = function (page, row) {
+    var position = A.rowControlPosition(row);
+    var children = A.tree && A.tree.descendants(page, row.getAttribute('data-id')).length;
+    /* Gutter has three action buttons, the timer button, and right padding.
+       Apply its left-edge clamp before locating the fourth button. */
+    var buttonWidth = 22, padding = 6, gap = children ? 28 : 6;
+    var toolbarWidth = buttonWidth * 4 + padding;
+    return {left:Math.max(8, position.origin - toolbarWidth - gap) + buttonWidth * 3, top:position.top};
+  };
   function RunningStop(props) {
     var page = props.page, b = props.b, ref = U.useRef(null);
     function place() {
@@ -15,10 +24,8 @@ window.App = window.App || {};
       if (!button) return;
       button.hidden = !row;
       if (!row) return;
-      var position = A.rowControlPosition(row);
-      var children = A.tree && A.tree.descendants(page, b.id).length;
-      var left = (position.origin - (children ? 56 : 26)) + 'px';
-      var top = position.top + 'px';
+      var position = A.timerLanePosition(page, row);
+      var left = position.left + 'px', top = position.top + 'px';
       if (button.style.left !== left) button.style.left = left;
       if (button.style.top !== top) button.style.top = top;
     }

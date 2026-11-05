@@ -46,15 +46,37 @@ window.App = window.App || {};
     curHoverId = id;
     if (curHoverId) { var next = document.querySelector('.todo-bar[data-for=' + JSON.stringify(curHoverId) + ']'); if (next) next.classList.add('hover'); }
   }
-  function hoverRowOf(target) {
-    if (!target || target.nodeType !== 1) return null;
-    var blk = target.closest ? target.closest('.block.todo') : null;
-    if (blk) return blk.getAttribute('data-id');
-    var mark = target.closest ? target.closest('[data-for]') : null;
-    if (mark) { var id = mark.getAttribute('data-for'); if (document.querySelector('.block.todo[data-id=' + JSON.stringify(id) + ']')) return id; }
+  function hoverRowOf(target, x, y) {
+    if (target && target.nodeType === 3) target = target.parentElement;
+    if (!target || !target.closest) return null;
+    var row = target.closest('.block.todo');
+    if (row) return row.getAttribute('data-id');
+    var mark = target.closest('[data-for]');
+    if (mark) {
+      var id = mark.getAttribute('data-for');
+      var markedRow = A.dom.byId(id);
+      if (markedRow && markedRow.matches('.block.todo')) return id;
+    }
+    var page = target.closest('.page');
+    if (!page || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+    if (target.closest('.menu,.child-menu,.timer-pop,.icon-pop,.link-edit')) return null;
+    var rows = page.querySelectorAll('#blocks > [data-id]');
+    var gutter = page.querySelector('.gutter.on');
+    var gutterRect = gutter && gutter.getBoundingClientRect();
+    for (var i = 0; i < rows.length; i++) {
+      row = rows[i];
+      if (!row.matches('.block.todo')) continue;
+      var rect = row.getBoundingClientRect();
+      if (!rect.width || !rect.height || y < rect.top || y >= rect.bottom) continue;
+      /* Include the checkbox and the painted highlight outside the text box.
+         Extend through the shared action lane only on its current row. */
+      var left = rect.left - 32;
+      if (gutterRect && gutterRect.height && gutterRect.bottom > rect.top && gutterRect.top < rect.bottom) left = Math.min(left, gutterRect.left);
+      if (x >= left && x <= rect.right) return row.getAttribute('data-id');
+    }
     return null;
   }
-  document.addEventListener('mousemove', function (e) { setHover(A.drag && A.drag.active ? null : hoverRowOf(e.target)); });
+  document.addEventListener('mousemove', function (e) { setHover(A.drag && A.drag.active ? null : hoverRowOf(e.target, e.clientX, e.clientY)); });
   document.addEventListener('mouseleave', function () { setHover(null); });
-  A.timer = { totalMs: totalMs, format: format, toggle: toggle, stopBlock: stopBlock, stopAll: stopAll, getHoverId: function () { return curHoverId; }, setHover: setHover };
+  A.timer = { totalMs: totalMs, format: format, toggle: toggle, stopBlock: stopBlock, stopAll: stopAll, getHoverId: function () { return curHoverId; }, setHover: setHover, hoverRowOf: hoverRowOf };
 })();
