@@ -1,0 +1,15 @@
+.timer-day{border-top:1px solid var(--border)}
+.timer-day>summary{display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 0;list-style:none;cursor:pointer;border-radius:var(--r-s)}
+.timer-day>summary::-webkit-details-marker{display:none}
+.timer-day>summary::marker{content:''}
+.timer-day>summary:hover{background:var(--surface)}
+.timer-day>summary:active{background:var(--surface-2)}
+.timer-day>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.timer-day-chevron{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;pointer-events:none}
+.timer-day[open]>summary .timer-day-chevron{transform:rotate(90deg)}
+.timer-day-label{min-width:0;flex:1;overflow-wrap:anywhere;font-weight:500}
+.timer-day-total{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.timer-day-body>.timer-session{margin-left:20px}
+.timer-day-body>.timer-session:first-child{border-top:0}
+.timer-day-body .timer-session-head{flex-wrap:wrap}
+.timer-day-note{margin:0 0 8px 20px;color:var(--fg-muted);font-size:12px}

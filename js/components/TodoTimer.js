@@ -74,7 +74,7 @@ window.App = window.App || {};
       ${open ? h`<div ref=${popRef} class='timer-pop' role='dialog' aria-label='Timer and work intervals' style=${{top:position.top+'px',left:position.left+'px'}}>
         <div class='timer-pop-head'><span>Work intervals</span><button type='button' class='timer-pop-close' aria-label='Close' onClick=${function () { setOpen(false); }}>×</button></div>
         <div class='timer-pop-summary'>${count+' '+(count===1?'session':'sessions')}${spent>0&&!sessions.length?' · Earlier time has no interval details':''}</div>
-        ${running ? h`<div class='timer-session'><strong>In progress</strong><span>Started: ${dates.timeValue(b.startedAt)}</span></div>` : null}
+        ${running ? h`<${A.CurrentInterval} b=${b}/>` : null}
         ${sessions.map(function (s,i) { return {session:s,index:i}; }).reverse().map(function (item) { var s=item.session,i=item.index; return h`<div class='timer-session' key=${i}>
           <div class='timer-session-head'><strong>${A.timer.format(Math.max(1000,s.end-s.start),false)}</strong><div class='timer-edit-actions' style=${{marginTop:0}}><button type='button' class='btn' onClick=${function () { edit(i,s); }}>Edit</button><button type='button' class=${'btn danger'+(deleteArmed===i?' armed':'')} aria-label=${deleteArmed===i?'Confirm remove interval':'Remove interval'} onClick=${function () { removeInterval(i); }}>${deleteArmed===i?'Confirm remove':'Remove'}</button>${deleteArmed===i?h`<button type='button' class='btn' onClick=${function () { setDeleteArmed(null); }}>Cancel</button>`:null}</div></div>
           ${editing===i ? h`<form class='timer-edit' onSubmit=${saveEdit}>
