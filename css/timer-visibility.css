@@ -1,4 +1,4 @@
-/* Keep stable controls mounted so hover never changes their hit areas. */
-.marks .todo-bar:not(.running):not(.hover):not(:focus-within)>.todo-time,
-.marks .todo-bar:not(.running):not(.hover):not(:focus-within)>.task-limit-button{visibility:hidden;pointer-events:none}
+/* Running and paused tasks keep their timer controls visible. */
+.marks .todo-bar:not(.running):not(.paused):not(.hover):not(:focus-within)>.todo-time,
+.marks .todo-bar:not(.running):not(.paused):not(.hover):not(:focus-within)>.task-limit-button{visibility:hidden;pointer-events:none}
 .marks .todo-bar.limit-open>.task-limit-button{visibility:visible;pointer-events:auto}

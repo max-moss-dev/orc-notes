@@ -1,0 +1,6 @@
+/* Keep action names available to assistive technology without expanding the buttons. */
+.actions button,.form-actions button{position:relative;flex:0 0 32px;width:32px;min-width:32px;height:32px;padding:0;gap:0;border-radius:10px}
+.actions button>span,.form-actions button>span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.actions button svg,.form-actions button svg{width:16px;height:16px;flex:none}
+.actions,.form-actions{gap:8px;flex-wrap:wrap}
+@media(pointer:coarse){.actions button,.form-actions button{flex-basis:44px;width:44px;min-width:44px;height:44px}}

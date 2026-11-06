@@ -7,7 +7,7 @@
     "runtime" : "node",
     "servesUI" : false
   },
-  "details" : "Notes with nested blocks, editable links, task timers, configurable warnings, Island displays and numbered task priorities.",
+  "details" : "Notes with nested blocks, editable links, task timers, pause history, configurable warnings, Island displays and numbered task priorities.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -501,6 +501,25 @@
       "kind" : "dom",
       "script" : "const fixture=document.createElement('div'),host=document.createElement('div'),row=document.createElement('div'),marks=document.createElement('div'),check=document.createElement('input'),bar=document.createElement('div'),pill=document.createElement('button'),badge=document.createElement('span');fixture.className='page';fixture.style.cssText='position:fixed;left:-2000px;top:0;width:600px;margin:0;padding:0;visibility:hidden';host.id='blocks';row.style.cssText='position:absolute;left:180px;top:40px;width:320px';row.textContent='Padding test';marks.className='marks';check.type='checkbox';check.dataset.k='todo';check.style.top='44px';bar.className='todo-bar';bar.style.top='40px';pill.className='todo-time';pill.textContent='4:33:19';bar.appendChild(pill);badge.className='priority-badge';badge.textContent='1';host.appendChild(row);marks.append(check,bar);fixture.append(host,marks,badge);document.body.appendChild(fixture);const center=el=>{const r=el.getBoundingClientRect();return r.top+r.height\/2;};try{for(const state of ['',' active',' priority-next',' priority-waiting']){row.className='block todo'+state;const cs=getComputedStyle(row),r=row.getBoundingClientRect();assert(parseFloat(cs.paddingTop)===2&&parseFloat(cs.paddingBottom)===2,'Task padding must be 2px on both sides');assert(r.height===28,'Single-line task height is '+r.height);const target=r.top+14;badge.style.top=(row.offsetTop+parseFloat(cs.paddingTop)+parseFloat(cs.lineHeight)\/2-10)+'px';assert(Math.abs(center(check)-target)<=0.5,'Checkbox is off center');assert(Math.abs(center(pill)-target)<=0.5,'Timer pill is off center');assert(Math.abs(center(badge)-target)<=0.5,'Priority badge is off center');const position=App.rowControlPosition(row);assert(Math.abs(position.top+11-row.offsetTop-14)<=0.5,'Action controls are off center');assert(getComputedStyle(bar).transform==='none','Timer bar creates a containing block for fixed dialogs');}}finally{fixture.remove();}",
       "title" : "Task rows have two pixels of vertical padding with centered controls"
+    },
+    {
+      "id" : "task-pause-lifecycle",
+      "kind" : "dom",
+      "script" : "const S=App.store,oldPages=S.pages,touch=App.act.touch;const now=Date.now(),b={id:'pause-lifecycle-fixture',type:'todo',text:'Pause fixture',startedAt:now-60000,spent:120000},p={id:'pause-fixture-page',title:'Fixture',blocks:[b]};try{S.pages=[p];App.act.touch=function(page){assert(page===p,'Unexpected page changed');};App.taskPauses.pause(p,b);assert(!b.startedAt&&b.pausedAt,'Task did not enter paused state');assert(b.sessions.length===1&&b.pauses.length===1&&!b.pauses[0].end,'Work or pause log missing');const work=b.spent;assert(work>=180000&&work<182000,'Pause did not finish work interval');assert(App.timer.totalMs(b,now+3600000)===work,'Pause accumulated work time');assert(App.taskPauses.current().block===b,'Paused task disappeared from current task');const status=App.islandTaskStatus({page:p,block:b});assert(status.trailing==='Paused'&&status.actions.some(x=>x.id==='resume'),'Island cannot resume paused task');assert(status.title==='Pause fixture','Island lost paused task identity');App.timer.toggle(p,b);assert(b.startedAt&&!b.pausedAt&&b.pauses[0].end,'Resume did not close pause');assert(b.spent===work,'Resume added pause time to work');App.taskPauses.pause(p,b);assert(b.pauses.length===2,'Second pause was not recorded');App.taskPauses.stop(p,b);assert(!b.startedAt&&!b.pausedAt&&b.pauses.every(x=>x.end),'Stopping left pause open');assert(App.taskPauses.current()===null,'Stopped task remains in Island');const restored=JSON.parse(JSON.stringify(b));assert(restored.pauses.length===2&&restored.sessions.length===2,'Pause and work data do not survive serialization');const dayTotal=App.intervalDays.group(b.sessions).reduce((sum,d)=>sum+d.total,0);assert(dayTotal===b.spent-120000,'Daily totals contain pause time');}finally{S.pages=oldPages;App.act.touch=touch;}",
+      "title" : "Pause freezes work time, logs pauses separately and keeps the task available in Island"
+    },
+    {
+      "id" : "pause-history-controls",
+      "kind" : "dom",
+      "script" : "const U=OrcUI,mount=document.createElement('div');mount.className='marks';document.body.appendChild(mount);const now=Date.now(),b={id:'pause-ui-fixture',type:'todo',text:'Paused fixture',spent:60000,pausedAt:now-10000,pauses:[{start:now-90000,end:now-80000},{start:now-10000,end:0}],sessions:[]},p={id:'pause-ui-page',blocks:[b]};try{U.render(U.h(App.TodoTimer,{page:p,b:b}),mount);await wait(50);const bar=mount.querySelector('.todo-bar'),resume=mount.querySelector('[aria-label=\"Resume task\"]');assert(bar.classList.contains('paused')&&resume,'Paused task has no Resume control');assert(mount.querySelector('[aria-label=\"Stop paused task\"]'),'Paused task has no Stop control');assert(style(mount.querySelector('.todo-time')).visibility==='visible','Paused timer is hidden');mount.querySelector('.todo-time').click();await wait(50);const history=mount.querySelector('.pause-history');assert(history&&history.open,'Current pause history is missing or collapsed');assert(history.querySelectorAll('.pause-entry').length===2,'Pause intervals missing');assert(!history.querySelector('.timer-session'),'Pauses were mixed with work intervals');const value=history.querySelector('[data-pause-start]');assert(value&&value.textContent,'Current pause duration missing');const previous=value.textContent;await wait(1100);assert(value.textContent!==previous,'Current pause duration did not update');history.open=false;history.dispatchEvent(new Event('toggle'));assert(!history.open,'Pause history cannot collapse');}finally{U.render(null,mount);mount.remove();}",
+      "title" : "Paused task exposes Resume and a separate collapsible pause history"
+    },
+    {
+      "id" : "island-pause-control",
+      "kind" : "dom",
+      "script" : "assert(window.orc.environment.surface==='island','Requires real Island');const b=$('#pause-task'),label=$('#pause-task-label'),icon=$('#pause-task-icon');assert(b&&label&&icon,'Island pause controls missing');assert(['Pause','Resume'].includes(label.textContent),'Incorrect pause label');assert(parseFloat(style(b).height)>=32,'Pause hit area too small');if($('.actions').hidden)assert(b.disabled,'Idle pause control is enabled');await wait(1100);assert($('#pause-task')===b&&$('#pause-task-icon')===icon,'State refresh replaced pause controls');assert(document.documentElement.scrollWidth<=innerWidth,'Island pause actions overflow horizontally');",
+      "title" : "Island has a stable native Pause or Resume control",
+      "zone" : "island"
     }
   ],
   "tools" : [
@@ -510,12 +529,12 @@
       "parameters" : "{}"
     },
     {
-      "description" : "Search page titles, text and table cells. Returns matching pages with the matching blocks.",
+      "description" : "Search page titles, text and table cells. Returns matching pages with matching blocks.",
       "name" : "searchNotes",
       "parameters" : "{query: string}"
     },
     {
-      "description" : "Read one page with all its blocks (tables include rows). Defaults to the open page.",
+      "description" : "Read one page with all its blocks. Defaults to the open page.",
       "name" : "getPage",
       "parameters" : "{pageId?: string}"
     },
@@ -525,7 +544,7 @@
       "parameters" : "{pageId: string}"
     },
     {
-      "description" : "Create a page and open it. Block types: p, h1, h2, h3, todo, bul, num, quote, callout, code, hr, table (with rows).",
+      "description" : "Create a page and open it. Block types: p, h1, h2, h3, todo, bul, num, quote, callout, code, hr, table.",
       "name" : "createPage",
       "parameters" : "{title: string, blocks?: [{type, text?, checked?, rows?: string[][]}]}"
     },
@@ -535,7 +554,7 @@
       "parameters" : "{pageId?: string, title: string}"
     },
     {
-      "description" : "Insert blocks into a page, at the end or after a given block. Types: p, h1, h2, h3, todo, bul, num, quote, callout, code, hr, table (with rows).",
+      "description" : "Insert blocks at the end or after a given block.",
       "name" : "addBlocks",
       "parameters" : "{pageId?: string, afterBlockId?: string, blocks: [{type, text?, checked?, rows?: string[][]}]}"
     },
@@ -555,7 +574,7 @@
       "parameters" : "{pageId?: string, blockId: string}"
     },
     {
-      "description" : "Add an image block from a public image URL or from base64 data.",
+      "description" : "Add an image block from a public image URL or base64 data.",
       "name" : "addImage",
       "parameters" : "{pageId?: string, afterBlockId?: string, url?: string, base64?: string}"
     },
@@ -565,14 +584,34 @@
       "parameters" : "{pageId: string, confirm: true}"
     },
     {
-      "description" : "Set the language of a code block for syntax highlighting: text, js, ts, py, html, css, json, sh, sql, md, rust, go, c (aliases like python or bash work).",
+      "description" : "Set a code block's syntax highlighting language.",
       "name" : "setCodeLanguage",
       "parameters" : "{pageId?: string, blockId: string, lang: string}"
     },
     {
-      "description" : "Set the icon of a callout block: idea, info, warning, check, star, zap, flag, pin, bookmark, heart, bell, quote, lock, fire, sparkles, note.",
+      "description" : "Set the icon of a callout block.",
       "name" : "setCalloutIcon",
       "parameters" : "{pageId?: string, blockId: string, icon: string}"
+    },
+    {
+      "description" : "Read a task's running, paused or stopped state, work time, pause time and latest 20 pause intervals.",
+      "name" : "getTaskTimer",
+      "parameters" : "{pageId?: string, blockId: string}"
+    },
+    {
+      "description" : "Pause a running task, freeze work time and log a separate pause. Keep the task in Island.",
+      "name" : "pauseTask",
+      "parameters" : "{pageId?: string, blockId: string}"
+    },
+    {
+      "description" : "Resume a paused task and close its pause interval.",
+      "name" : "resumeTask",
+      "parameters" : "{pageId?: string, blockId: string}"
+    },
+    {
+      "description" : "Stop a running or paused task and close any current pause.",
+      "name" : "stopTaskTimer",
+      "parameters" : "{pageId?: string, blockId: string}"
     }
   ]
 }
