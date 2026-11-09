@@ -36,7 +36,9 @@ window.App = window.App || {};
       var parent = block.parentId || '', inserted = [];
       lines.forEach(function (line, i) {
         var parsed = !urls[i] && A.md.parse(line);
-        var next = urls[i] ? A.blk('link', urls[i] + '\n') : parsed ? A.blk(parsed.type, parsed.text, parsed.checked) : A.blk('p', line);
+        var pid = urls[i] && A.productive && A.productive.taskId ? A.productive.taskId(urls[i]) : null;
+        var next = pid ? A.blk('todo', 'Loading Productive task…') : urls[i] ? A.blk('link', urls[i] + '\n') : parsed ? A.blk(parsed.type, parsed.text, parsed.checked) : A.blk('p', line);
+        if (pid) next.productive = { id: pid, status: 'Loading…', url: urls[i] };
         if (parent) next.parentId = parent;
         inserted.push(next);
       });
@@ -48,6 +50,7 @@ window.App = window.App || {};
         var first = inserted.shift();
         if (block.type === 'todo' && A.timer) A.timer.stopBlock(block);
         block.type = first.type; block.text = first.text; block.checked = first.checked;
+        if (first.productive) block.productive = first.productive;
         block.rev = (block.rev || 0) + 1;
       }
       var focus = inserted.length ? inserted[inserted.length - 1] : block;
@@ -60,6 +63,7 @@ window.App = window.App || {};
       A.store.focus = {id:focus.id,pos:suffix ? 'start' : 'end'};
       if (selection) selection.removeAllRanges();
       A.act.touch(page);
+      page.blocks.forEach(function (b) { if (b.productive && b.productive.status === 'Loading…') A.productive.attach(page, b).catch(function () {}); });
     } catch (error) { A.setStatus('Could not paste links: ' + error.message, true); }
   }
 })();

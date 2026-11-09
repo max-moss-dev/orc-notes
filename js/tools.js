@@ -116,6 +116,10 @@ window.App = window.App || {};
         return { blockId: nb.id, image: A.api.imageUrl(id) };
       });
     },
+    syncProductive: function () {
+      if (!A.productive || !A.productive.available) throw new Error('Productive needs a newer Orc with Connectors');
+      return A.productive.sync().then(function (r) { if (!r) throw new Error(A.productive.error || 'Sync failed'); return r; });
+    },
     deletePage: function (a) {
       var p = page(a);
       if (a.confirm !== true) throw new Error('Pass confirm: true after the user asked to delete this page');

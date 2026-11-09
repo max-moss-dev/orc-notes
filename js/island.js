@@ -24,6 +24,8 @@ window.App = window.App || {};
     var display=displayFor(item,d,now),trailing=display.text;
     if(trailing.length>12)trailing=trailing.replace(/ left$/,'');
     var subtitle=d.limit?(d.state==='over'?'Over limit: '+over:'Time left: '+remaining)+' · Total time: '+elapsed:'Total time: '+elapsed;
+    var logged=A.productive&&A.productive.logged?A.productive.logged(item.block,now):null;
+    if(logged!=null)subtitle+=' · Productive today: '+A.productive.format(logged);
     if(paused)subtitle='Paused: '+A.timer.format(now-item.block.pausedAt,true)+' · '+subtitle;
     var status={playing:!paused,title:(item.block.text||'').trim()||'To-do',subtitle:subtitle+' · '+page,icon:paused?'pause.fill':d.state==='over'?'exclamationmark.circle.fill':d.state==='near'?'exclamationmark.triangle.fill':'checklist',tint:paused?'#AAAAAA':d.state==='over'?'#E34D43':d.state==='near'?'#E8952F':'#FFFFFF',trailing:trailing.slice(0,12),actions:[{id:paused?'resume':'pause',title:paused?'Resume task':'Pause task',icon:paused?'play.fill':'pause.fill'},{id:'stop',title:'Stop timer',icon:'stop.fill'},{id:'show',title:'Open to-do',icon:'note.text',open:true}]};
     if(d.limit&&preference('islandShowProgress',true)!==false)status.progress=Math.max(0,Math.min(1,d.ratio));
@@ -37,7 +39,8 @@ window.App = window.App || {};
       var now=Date.now(),d=A.limits.info(item.block,now),display=displayFor(item,d,now);
       data={key:taskKey(item),title:(item.block.text||'').trim()||'To-do',page:item.page.title.trim()||'Untitled',limit:d.limit,remaining:d.limit?(d.state==='over'?'+'+A.timer.format(d.elapsed-d.limit,true)+' over':A.timer.format(d.limit-d.elapsed,true)+' left'):'No limit',elapsed:'Total time: '+A.timer.format(d.elapsed,true),display:display.text,displayKind:display.kind,paused:!!item.block.pausedAt,pausedAt:Number(item.block.pausedAt)||0};
     }
-    var message={source:'notes-main',type:'state',task:data},key=JSON.stringify(message);
+    var live=!data&&A.productive&&A.productive.view?A.productive.view():null;
+    var message={source:'notes-main',type:'state',task:data,productive:live},key=JSON.stringify(message);
     if(!force&&key===lastPageState)return;
     pagePending=true;
     try{await post(message);lastPageState=key;}finally{pagePending=false;}
@@ -53,12 +56,12 @@ window.App = window.App || {};
       var key=status?JSON.stringify(status):'';
       if(key!==last||(!status&&shown)){
         if(status){await island.update(status);shown=true;}
-        else if(shown){await island.end();shown=false;}
+        else if(shown){await island.end('main');shown=false;}
         last=key;
       }
       failed=false;
     }catch(error){report(error);}
-    finally{pending=false;if(!active)nativeCall(function(){return island.end();}).catch(report);else if(dirty){dirty=false;sync();}}
+    finally{pending=false;if(!active)nativeCall(function(){return island.end('main');}).catch(report);else if(dirty){dirty=false;sync();}}
   }
   function openTask(item){A.act.select(item.page.id);A.act.focus(item.block.id,'end');}
   function change(item,type){
@@ -81,6 +84,9 @@ window.App = window.App || {};
     if(!data||data.source!=='notes-island')return;
     nativeCall(async function(){
       if(data.type==='ready'){await sendState(true);return;}
+      var pr=A.productive,prMap={'productive-stop':'stopLive','productive-pause':'pauseLive','productive-resume':'resumeLive','productive-open':'openTask'};
+      if(data.type==='productive-limit'){if(pr&&pr.setLimit)await pr.setLimit(data.minutes);await post({source:'notes-main',type:'result',error:''});await sendState(true);return;}
+      if(prMap[data.type]){if(pr&&pr[prMap[data.type]])await pr[prMap[data.type]]();await post({source:'notes-main',type:'result',error:''});await sendState(true);return;}
       var item=current(),error='';
       try{
         if(!item||data.key!==taskKey(item))throw new Error('The current task changed. Try again.');

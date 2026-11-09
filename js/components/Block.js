@@ -15,6 +15,6 @@ window.App = window.App || {};
     var active = b.type === 'todo' && !!b.startedAt;
     var cls = 'block ' + b.type + (b.type === 'todo' && b.checked ? ' done' : '') + (active ? ' active' : '') + (b.text ? '' : ' empty') + (solo ? ' show' : '');
     var ph = filtering ? 'Type to filter…' : (PH[b.type] || '');
-    return h`<div ref=${ref} class=${cls} contenteditable='true' spellcheck=${b.type === 'code' ? 'false' : 'true'} data-id=${b.id} data-ph=${ph}></div>`;
+    return h`<div ref=${ref} class=${cls} contenteditable='true' spellcheck=${b.type === 'code' ? 'false' : 'true'} data-id=${b.id} data-ph=${ph} data-meta=${b.productive && A.productive ? A.productive.line(b.productive) : null} data-late=${b.productive && A.productive && A.productive.late(b.productive) ? '1' : null}></div>`;
   };
 })();

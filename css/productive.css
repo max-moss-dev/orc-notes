@@ -1,0 +1,6 @@
+.productive-sync[disabled]{opacity:.6;cursor:default}
+.block[data-meta]::after{content:attr(data-meta);display:block;margin-top:2px;font-size:11.5px;line-height:1.35;color:#8B7CF6;font-weight:400;user-select:none;pointer-events:auto;cursor:pointer;white-space:normal}
+.block[data-meta][data-late]::after{color:#E34D43}
+.block.done[data-meta]::after{opacity:.6}
+
+.block[data-meta]:hover::after{text-decoration:underline}

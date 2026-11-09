@@ -7,6 +7,13 @@
     "runtime" : "node",
     "servesUI" : false
   },
+  "connections" : [
+    {
+      "access" : "write",
+      "id" : "productive",
+      "reason" : "Notes imports your open Productive tasks, runs a Productive timer while you track a task and shows timers started in Productive in the island."
+    }
+  ],
   "details" : "Notes with nested blocks, editable links, task timers, pause history, configurable warnings, Island task switching and numbered task priorities.",
   "entry" : "index.html",
   "icon" : "note.text",
@@ -14,7 +21,7 @@
   "kind" : "runtimeWeb",
   "name" : "Notes",
   "permissions" : [
-
+    "openURL"
   ],
   "projectPath" : "",
   "schemaVersion" : 1,
@@ -550,6 +557,11 @@
     }
   ],
   "tools" : [
+    {
+      "description" : "Import open Productive tasks assigned to the user into the Productive page (one heading per project). Returns counts and the page id.",
+      "name" : "syncProductive",
+      "parameters" : "{}"
+    },
     {
       "description" : "List all note pages (id, title, block count, updated time).",
       "name" : "listPages",
