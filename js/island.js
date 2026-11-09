@@ -25,7 +25,7 @@ window.App = window.App || {};
     if(trailing.length>12)trailing=trailing.replace(/ left$/,'');
     var subtitle=d.limit?(d.state==='over'?'Over limit: '+over:'Time left: '+remaining)+' · Total time: '+elapsed:'Total time: '+elapsed;
     if(paused)subtitle='Paused: '+A.timer.format(now-item.block.pausedAt,true)+' · '+subtitle;
-    var status={title:(item.block.text||'').trim()||'To-do',subtitle:subtitle+' · '+page,icon:paused?'pause.fill':d.state==='over'?'exclamationmark.circle.fill':d.state==='near'?'exclamationmark.triangle.fill':'checklist',tint:paused?'#AAAAAA':d.state==='over'?'#E34D43':d.state==='near'?'#E8952F':'#FFFFFF',trailing:trailing.slice(0,12),actions:[{id:paused?'resume':'pause',title:paused?'Resume task':'Pause task',icon:paused?'play.fill':'pause.fill'},{id:'stop',title:'Stop timer',icon:'stop.fill'},{id:'show',title:'Open to-do',icon:'note.text',open:true}]};
+    var status={playing:!paused,title:(item.block.text||'').trim()||'To-do',subtitle:subtitle+' · '+page,icon:paused?'pause.fill':d.state==='over'?'exclamationmark.circle.fill':d.state==='near'?'exclamationmark.triangle.fill':'checklist',tint:paused?'#AAAAAA':d.state==='over'?'#E34D43':d.state==='near'?'#E8952F':'#FFFFFF',trailing:trailing.slice(0,12),actions:[{id:paused?'resume':'pause',title:paused?'Resume task':'Pause task',icon:paused?'play.fill':'pause.fill'},{id:'stop',title:'Stop timer',icon:'stop.fill'},{id:'show',title:'Open to-do',icon:'note.text',open:true}]};
     if(d.limit&&preference('islandShowProgress',true)!==false)status.progress=Math.max(0,Math.min(1,d.ratio));
     return status;
   }
