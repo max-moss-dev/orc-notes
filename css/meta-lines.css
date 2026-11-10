@@ -1,0 +1,7 @@
+/* The Productive / schedule line under a to-do is drawn on ::after. Running, paused and priority highlights also used ::after and hid it.
+   On rows that have a line, the highlight moves to ::before and the line returns to ::after. */
+#blocks>.block.todo[data-meta]:is(.active,.task-paused,.priority-next,.priority-waiting)::before{content:'';position:absolute;top:0;right:0;bottom:0;left:-32px;z-index:-1;border-radius:var(--r-s);pointer-events:none;display:block}
+#blocks>.block.todo[data-meta].active::before{left:-26px;background:var(--running-fill);box-shadow:inset 0 0 0 2px var(--running-border)}
+#blocks>.block.todo[data-meta].priority-next:not(.active)::before,#blocks>.block.todo[data-meta].priority-waiting:not(.active)::before{background:var(--pending-fill);box-shadow:inset 0 0 0 1px var(--pending-border)}
+#blocks>.block.todo[data-meta].task-paused::before{background:var(--surface);border:1px dashed var(--fg-muted)}
+#blocks>.block.todo[data-meta][data-meta]:is(.active,.task-paused,.priority-next,.priority-waiting)::after{content:attr(data-meta);display:block;position:static;inset:auto;z-index:auto;background:none;border:0;box-shadow:none;border-radius:0;margin-top:2px;font-weight:400;pointer-events:auto}
