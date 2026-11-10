@@ -21,11 +21,43 @@
   "kind" : "runtimeWeb",
   "name" : "Notes",
   "permissions" : [
+    "imageGeneration",
+    "notifications",
     "openURL"
   ],
   "projectPath" : "",
   "schemaVersion" : 1,
   "settings" : [
+    {
+      "default" : 10,
+      "group" : "Scheduled tasks",
+      "id" : "scheduleLeadMinutes",
+      "max" : 10080,
+      "min" : 0,
+      "note" : "Minutes before a scheduled to-do starts that it waits in the notch. Each to-do can set its own in Schedule.",
+      "step" : 1,
+      "title" : "Show in the notch before",
+      "type" : "number"
+    },
+    {
+      "default" : true,
+      "group" : "Scheduled tasks",
+      "id" : "scheduleNotify",
+      "note" : "Send a notification for scheduled to-dos. Each to-do can turn it on or off in Schedule.",
+      "title" : "Notify about scheduled to-dos",
+      "type" : "toggle"
+    },
+    {
+      "default" : 10,
+      "group" : "Scheduled tasks",
+      "id" : "scheduleNotifyMinutes",
+      "max" : 10080,
+      "min" : 0,
+      "note" : "Minutes before a scheduled to-do starts that the notification goes out.",
+      "step" : 1,
+      "title" : "Notify before",
+      "type" : "number"
+    },
     {
       "default" : 5,
       "group" : "Task timers",

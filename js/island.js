@@ -27,8 +27,10 @@ window.App = window.App || {};
     var logged=A.productive&&A.productive.logged?A.productive.logged(item.block,now):null;
     if(logged!=null)subtitle+=' · Productive today: '+A.productive.format(logged);
     if(paused)subtitle='Paused: '+A.timer.format(now-item.block.pausedAt,true)+' · '+subtitle;
-    var status={playing:!paused,title:(item.block.text||'').trim()||'To-do',subtitle:subtitle+' · '+page,icon:paused?'pause.fill':d.state==='over'?'exclamationmark.circle.fill':d.state==='near'?'exclamationmark.triangle.fill':'checklist',tint:paused?'#AAAAAA':d.state==='over'?'#E34D43':d.state==='near'?'#E8952F':'#FFFFFF',trailing:trailing.slice(0,12),actions:[{id:paused?'resume':'pause',title:paused?'Resume task':'Pause task',icon:paused?'play.fill':'pause.fill'},{id:'stop',title:'Stop timer',icon:'stop.fill'},{id:'show',title:'Open to-do',icon:'note.text',open:true}]};
+    var status={playing:!paused,title:(item.block.text||'').trim()||'To-do',subtitle:subtitle+' · '+page,icon:paused?'pause.fill':d.state==='over'?'exclamationmark.circle.fill':d.state==='near'?'exclamationmark.triangle.fill':(item.block.todoIcon&&item.block.todoIcon.sf)||'checklist',tint:paused?'#AAAAAA':d.state==='over'?'#E34D43':d.state==='near'?'#E8952F':'#FFFFFF',trailing:trailing.slice(0,12),actions:[{id:paused?'resume':'pause',title:paused?'Resume task':'Pause task',icon:paused?'play.fill':'pause.fill'},{id:'stop',title:'Stop timer',icon:'stop.fill'},{id:'show',title:'Open to-do',icon:'note.text',open:true}]};
     if(d.limit&&preference('islandShowProgress',true)!==false)status.progress=Math.max(0,Math.min(1,d.ratio));
+    /* A generated to-do icon shows as the mark left of the camera while nothing warns. */
+    if(item.block.todoIcon&&item.block.todoIcon.image&&!paused&&!d.state)status.image=item.block.todoIcon.image;
     return status;
   }
   A.islandTaskStatus=statusFor;
@@ -101,6 +103,6 @@ window.App = window.App || {};
   if(settings&&settings.on)nativeCall(function(){return settings.on(function(id){if(['islandOverLimitDisplay','islandTotalSeconds','islandOvertimeSeconds','islandShowProgress','taskWarningMinutes'].indexOf(id)!==-1)sync();});}).catch(report);
   A.subscribe(sync);
   var timer=setInterval(sync,1000);
-  window.addEventListener('pagehide',function(){active=false;clearInterval(timer);A.unsubscribe(sync);nativeCall(function(){return island.end();}).catch(report);last='';lastPageState='';shown=false;alternatingTask='';alternatingSince=0;});
+  window.addEventListener('pagehide',function(){active=false;clearInterval(timer);A.unsubscribe(sync);nativeCall(function(){return island.end('main');}).catch(report);last='';lastPageState='';shown=false;alternatingTask='';alternatingSince=0;});
   window.addEventListener('pageshow',function(){if(active)return;active=true;A.subscribe(sync);timer=setInterval(sync,1000);sync();});
 })();
