@@ -37,6 +37,15 @@
 .icon-picker .own:hover .own-act{display:block}
 .icon-picker .own.busy{opacity:.45}
 .icon-picker input[type=text]{width:100%}
+.icon-picker .icon-styles{display:flex;gap:6px;margin:8px 0 2px}
+.icon-picker .icon-style{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line,rgba(128,128,128,.3));background:transparent;color:var(--fg);font:inherit;font-size:12px;cursor:pointer}
+.icon-picker .icon-style:hover{background:var(--hover,rgba(128,128,128,.16))}
+.icon-picker .icon-style.on{border-color:var(--fg);background:var(--hover,rgba(128,128,128,.16))}
+.icon-picker .icon-style i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.6)}
+.icon-picker .s-white i{background:#fff}
+.icon-picker .s-black i{background:#000}
+.icon-picker .s-colour i{background:conic-gradient(#f5a623,#e94e77,#4a90e2,#50e3c2,#f5a623)}
+.icon-picker .s-3d i{background:radial-gradient(circle at 35% 30%,#fff,#9aa4b2 60%,#4b5563)}
 .icon-ref{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--fg-muted)}
 .icon-ref img{width:36px;height:36px;object-fit:cover;border-radius:6px}
 .icon-ref .btn{margin-left:auto}

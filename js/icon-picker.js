@@ -68,11 +68,22 @@ window.App = window.App || {};
       img.src = dataURL;
     });
   }
+  /* Looks for generated icons. White is the default: it matches the built-in line icons on the dark page. */
+  var STYLES = [
+    { k: 'white', label: 'White', text: 'A single minimal icon in pure white (#FFFFFF) only, no other colours: clean rounded line strokes or simple solid white shapes, like a system symbol.' },
+    { k: 'black', label: 'Black', text: 'A single minimal icon in pure black (#000000) only, no other colours: clean rounded line strokes or simple solid black shapes, like a system symbol.' },
+    { k: 'colour', label: 'Colour', text: 'A single app-style icon with flat colours and rounded shapes.' },
+    { k: '3d', label: '3D', text: 'A single soft 3D icon with smooth rounded forms, gentle lighting and pleasant colours.' }
+  ];
+  var STYLE_KEY = 'notes.icons.style';
+  function styleOf(k) { return STYLES.find(function (x) { return x.k === k; }) || STYLES[0]; }
+  function lastStyle() { try { return styleOf(localStorage.getItem(STYLE_KEY)).k; } catch (e) { return STYLES[0].k; } }
+  function keepStyle(k) { try { localStorage.setItem(STYLE_KEY, k); } catch (e) {} }
   var busyCount = 0;
-  function generate(prompt, reference) {
+  function generate(prompt, reference, style) {
     if (!orc.ai || !orc.ai.generateImage) return Promise.reject(new Error('Image generation needs a newer Orc.'));
-    var text = 'A single app-style icon for: ' + prompt + '. One bold, simple, centered symbol with flat colours, rounded shapes, no text, no frame, transparent background.'
-      + (reference ? ' Use the attached image as the reference for the subject and style.' : '');
+    var text = styleOf(style).text + ' It shows: ' + prompt + '. One bold, simple, centered symbol, no text, no frame, no background, transparent background.'
+      + (reference ? ' Use the attached image as the reference for the subject' + (style === 'colour' || style === '3d' ? ' and style.' : ', but keep the colour rule above.') : '');
     var options = { prompt: text, transparent: true };
     if (reference) options.images = [reference];
     busyCount++;
@@ -96,6 +107,7 @@ window.App = window.App || {};
     var t = target(props.target);
     var ps = U.useState(t ? t.label : ''), prompt = ps[0], setPrompt = ps[1];
     var rs = U.useState(null), reference = rs[0], setReference = rs[1];
+    var ss = U.useState(lastStyle()), style = ss[0], setStyle = ss[1];
     var bs = U.useState(''), busy = bs[0], setBusy = bs[1];
     var es = U.useState(''), error = es[0], setError = es[1];
     var vs = U.useState(0), version = vs[0], setVersion = vs[1];
@@ -132,8 +144,8 @@ window.App = window.App || {};
       if (busyCount) { setError('An icon is already being generated.'); return; }
       if (!prompt.trim() && !reference) { setError('Describe the icon or paste an image.'); return; }
       setBusy('new'); setError(''); A.setStatus('Generating an icon…');
-      generate(prompt.trim() || 'the attached image', reference).then(function (image) {
-        var item = { id: 'g-' + Date.now().toString(36), image: image, prompt: prompt.trim(), reference: !!reference };
+      generate(prompt.trim() || 'the attached image', reference, style).then(function (image) {
+        var item = { id: 'g-' + Date.now().toString(36), image: image, prompt: prompt.trim(), reference: !!reference, style: style };
         saveLibrary(library().concat([item]));
         A.setStatus('Icon generated and added to your icons.');
         pick(item);
@@ -143,7 +155,7 @@ window.App = window.App || {};
       e.stopPropagation();
       if (busyCount) { setError('An icon is already being generated.'); return; }
       setBusy(item.id); setError(''); A.setStatus('Generating a new version…');
-      generate(item.prompt || prompt.trim() || 'an icon', reference).then(function (image) {
+      generate(item.prompt || prompt.trim() || 'an icon', reference, item.style || style).then(function (image) {
         saveLibrary(library().map(function (x) { return x.id === item.id ? Object.assign({}, x, { image: image }) : x; }));
         replaceEverywhere(item.id, { custom: item.id, image: image });
         A.setStatus('Icon replaced everywhere it is used.'); setVersion(version + 1);
@@ -176,6 +188,10 @@ window.App = window.App || {};
       <form class='timer-edit' onSubmit=${make}>
         <label>Generate an icon<input type='text' value=${prompt} disabled=${working} placeholder='What the icon shows · paste an image as a reference' onPaste=${onPaste}
           onInput=${function (e) { setPrompt(e.target.value); setError(''); }} /></label>
+        <div class='icon-styles' role='radiogroup' aria-label='Icon style'>${STYLES.map(function (x) {
+          return h`<button key=${x.k} type='button' role='radio' aria-checked=${style === x.k ? 'true' : 'false'} class=${'icon-style s-' + x.k + (style === x.k ? ' on' : '')} disabled=${working}
+            onMouseDown=${prevent} onClick=${function () { setStyle(x.k); keepStyle(x.k); }}><i aria-hidden='true'></i>${x.label}</button>`;
+        })}</div>
         ${reference ? h`<div class='icon-ref'><img src=${reference} alt='Reference image' /><span>Reference image</span><button type='button' class='btn' disabled=${working} onClick=${function () { setReference(null); }}>Remove</button></div>` : h`<div class='icon-hint'>Paste (⌘V) or drop an image to use it as a reference.</div>`}
         ${working ? h`<div class='todo-extra-busy' role='status'>Generating… this takes up to a minute and a half.</div>` : null}
         ${error ? h`<div class='timer-error' role='alert'>${error}</div>` : null}

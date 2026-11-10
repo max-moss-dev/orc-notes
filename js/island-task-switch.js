@@ -5,9 +5,11 @@ window.App = window.App || {};
   function tasks() {
     var list = [];
     A.store.pages.forEach(function (page) {
+      var states = A.priorities ? A.priorities.states(page) : {};
       page.blocks.forEach(function (block) {
         if (block.type !== 'todo' || block.checked) return;
-        list.push({id:JSON.stringify([page.id,block.id]),pageId:page.id,blockId:block.id,title:(block.text || '').trim() || 'To-do',page:page.title.trim() || 'Untitled',state:block.startedAt ? 'running' : block.pausedAt ? 'paused' : 'stopped'});
+        var priority = A.priorities ? A.priorities.number(block) : null;
+        list.push({id:JSON.stringify([page.id,block.id]),pageId:page.id,blockId:block.id,title:(block.text || '').trim() || 'To-do',page:page.title.trim() || 'Untitled',state:block.startedAt ? 'running' : block.pausedAt ? 'paused' : 'stopped',priority:priority === null ? 0 : priority,next:states[block.id] === 'next'});
       });
     });
     return list;

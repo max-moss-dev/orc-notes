@@ -14,7 +14,7 @@
       "reason" : "Notes imports your open Productive tasks, runs a Productive timer while you track a task and shows timers started in Productive in the island."
     }
   ],
-  "details" : "Notes with nested blocks, editable links, task timers, pause history, configurable warnings, Island task switching and numbered task priorities.",
+  "details" : "Notes with nested blocks, editable links, task timers, pause history, configurable warnings, Island task switching, an idle Island task list and numbered task priorities.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
