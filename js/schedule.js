@@ -2,10 +2,11 @@ window.App = window.App || {};
 /* Scheduled to-dos. Loaded by the main page and by island.html.
    - The main page publishes every scheduled, open to-do to localStorage ('notes.schedule.items').
    - One page runs the reminders: the island page while the island is on (it stays loaded without the Notes tab),
-     otherwise the main page. Shown, snoozed, dismissed and notified state lives in localStorage too, so the two pages
+     otherwise the main page. Snoozed, dismissed, rung and notified state lives in localStorage too, so the two pages
      never repeat each other.
-   - Within the lead time (10 minutes by default) a to-do waits in the notch with Start and "In 5 min"; a notification
-     goes out at its own lead time. Both are set per to-do in the Schedule dialog; defaults are app settings. */
+   - Within the lead time (10 minutes by default) the to-do shows in the notch as "Next" with a countdown. At its start
+     it turns into an alarm: the island opens and glows, the to-do's sound rings for up to a minute, and a notification
+     goes out (useful when the island is off). Start, "In 5 min", Silence and the close button answer it. */
 (function () {
   var A = App, orc = window.orc || {}, settings = orc.settings, island = orc.island;
   var ITEMS = 'notes.schedule.items', STATE = 'notes.schedule.state', BEAT = 'notes.schedule.islandBeat';
@@ -28,8 +29,8 @@ window.App = window.App || {};
     if (!s || !isFinite(Number(s.at)) || !Number(s.at)) return null;
     var lead = s.lead == null ? setting('scheduleLeadMinutes', 10) : Number(s.lead);
     var notify = s.notify == null ? setting('scheduleNotify', true) !== false : !!s.notify;
-    var notifyLead = s.notifyLead == null ? setting('scheduleNotifyMinutes', 10) : Number(s.notifyLead);
-    return { at: Number(s.at), lead: Math.max(0, lead || 0), notify: notify, notifyLead: Math.max(0, notifyLead || 0) };
+    var sound = s.sound || setting('scheduleSound', 'chime') || 'chime';
+    return { at: Number(s.at), lead: Math.max(0, lead || 0), notify: notify, sound: sound };
   }
   function clock(at) { var d = new Date(at); return two(d.getHours()) + ':' + two(d.getMinutes()); }
   /* "Today 14:30", "Tomorrow 9:00", "Mon 12 Nov 9:00". */
@@ -58,7 +59,7 @@ window.App = window.App || {};
           var s = of(b); if (!s) return;
           var icon = b.todoIcon || null;
           list.push({ key: b.id + ':' + s.at, blockId: b.id, pageId: page.id, page: (page.title || '').trim() || 'Untitled',
-            text: (b.text || '').trim() || 'To-do', at: s.at, lead: s.lead, notify: s.notify, notifyLead: s.notifyLead,
+            text: (b.text || '').trim() || 'To-do', at: s.at, lead: s.lead, notify: s.notify, sound: s.sound,
             running: !!b.startedAt, sf: icon && icon.sf || '', image: icon && icon.image || '' });
         });
       });
@@ -76,33 +77,60 @@ window.App = window.App || {};
     var beat = Number(localStorage.getItem(BEAT)) || 0;
     return Date.now() - beat > 20000;
   }
-  var shown = {};
+  var shown = {}, ringing = null;
+  /* Before the start: "Next" with a countdown. At the start: an alarm that opens the island and rings. */
   function content(item, now) {
-    var started = now >= item.at;
-    var c = { id: 'soon-' + item.blockId, level: 'attention', title: item.text,
-      subtitle: (started ? 'Was due at ' : 'Starts at ') + clock(item.at) + ' · ' + item.page,
-      icon: item.sf || 'calendar.badge.clock', tint: started ? '#E34D43' : '#E8952F',
-      actions: [{ id: 'schedule-start', title: 'Start', icon: 'play.fill', open: true },
-                { id: 'schedule-snooze', title: 'In 5 min', icon: 'clock.arrow.circlepath' }] };
-    if (!started) c.endsAt = item.at; else c.trailing = 'Now';
+    var due = now >= item.at;
+    var c = { id: 'soon-' + item.blockId, title: item.text, icon: item.sf || (due ? 'alarm.fill' : 'calendar.badge.clock') };
+    if (!due) {
+      c.subtitle = 'Next at ' + clock(item.at) + ' · ' + item.page;
+      c.endsAt = item.at; c.tint = '#8B7CF6';
+      c.actions = [{ id: 'schedule-start', title: 'Start now', icon: 'play.fill', open: true }];
+    } else {
+      c.level = 'attention'; c.alarm = true; c.tint = '#E34D43'; c.trailing = 'Now';
+      c.subtitle = 'Starts now · ' + clock(item.at) + ' · ' + item.page;
+      c.actions = [{ id: 'schedule-start', title: 'Start', icon: 'play.fill', open: true },
+                   { id: 'schedule-snooze', title: 'In 5 min', icon: 'clock.arrow.circlepath' },
+                   { id: 'schedule-silence', title: 'Silence', icon: 'speaker.slash.fill' }];
+    }
     if (item.image) c.image = item.image;
     return c;
   }
+  function stopRinging(key) {
+    if (!ringing || (key && ringing.key !== key)) return;
+    ringing.stop(); ringing = null;
+  }
+  function ring(item) {
+    if (ringing && ringing.key === item.key) return;
+    stopRinging();
+    if (!A.sounds) return;
+    ringing = { key: item.key, stop: A.sounds.play(item.sound, { loop: true, limit: 60 }) };
+  }
   function tick() {
-    if (!leader()) return;
-    var now = Date.now(), items = read(ITEMS, []), state = read(STATE, { sent: {}, snooze: {}, dismissed: {} }), changed = false, want = {};
+    if (!leader()) { stopRinging(); return; }
+    var now = Date.now(), items = read(ITEMS, []), state = read(STATE, {}), changed = false, want = {}, alarm = null;
+    ['sent', 'snooze', 'dismissed', 'rang'].forEach(function (k) { if (!state[k]) state[k] = {}; });
     items.forEach(function (item) {
-      var key = item.key, open = !item.running && now < item.at + GRACE;
-      if (!open) return;
-      if (item.notify && !state.sent[key] && now >= item.at - item.notifyLead * 60000) {
-        state.sent[key] = now; changed = true;
-        if (orc.notify) Promise.resolve(orc.notify({ title: item.text, body: (now >= item.at ? 'Due now' : 'Starts in ' + inMinutes(item.at - now) + ' at ' + clock(item.at)) + ' · ' + item.page })).catch(function () {});
-      }
+      var key = item.key;
+      if (item.running || now >= item.at + GRACE) return;
       if (state.dismissed[key] || (state.snooze[key] && now < state.snooze[key])) return;
-      if (now >= item.at - item.lead * 60000) want['soon-' + item.blockId] = content(item, now);
+      var due = now >= item.at;
+      if (!due && now < item.at - item.lead * 60000) return;
+      want['soon-' + item.blockId] = content(item, now);
+      if (!due) return;
+      if (!alarm) alarm = item;
+      /* Without the island the notification is the only alarm, so it goes out at the start, once. */
+      if (item.notify && !state.sent[key]) {
+        state.sent[key] = now; changed = true;
+        if (orc.notify) Promise.resolve(orc.notify({ title: item.text, body: 'Starts now · ' + clock(item.at) + ' · ' + item.page })).catch(function () {});
+      }
     });
-    /* Forget state for to-dos long gone. */
-    Object.keys(state.sent).forEach(function (k) { var at = Number(k.split(':')[1]); if (at && now - at > 86400000) { delete state.sent[k]; delete state.snooze[k]; delete state.dismissed[k]; changed = true; } });
+    if (alarm && !state.rang[alarm.key]) { state.rang[alarm.key] = now; changed = true; ring(alarm); }
+    if (!alarm || (ringing && ringing.key !== alarm.key)) stopRinging();
+    Object.keys(state.rang).forEach(function (k) {
+      var at = Number(k.split(':')[1]);
+      if (at && now - at > 86400000) { ['sent', 'snooze', 'dismissed', 'rang'].forEach(function (s) { delete state[s][k]; }); changed = true; }
+    });
     if (changed) write(STATE, state);
     if (!island) return;
     Object.keys(want).forEach(function (id) {
@@ -125,17 +153,22 @@ window.App = window.App || {};
   }
   function remember(kind, key, value) {
     if (!key) return;
-    var state = read(STATE, { sent: {}, snooze: {}, dismissed: {} });
-    state[kind][key] = value; write(STATE, state); tick();
+    var state = read(STATE, {});
+    ['sent', 'snooze', 'dismissed', 'rang'].forEach(function (k) { if (!state[k]) state[k] = {}; });
+    state[kind][key] = value;
+    /* A snoozed alarm rings again when it comes back. */
+    if (kind === 'snooze') delete state.rang[key];
+    write(STATE, state); stopRinging(key); tick();
   }
   if (island && island.on) Promise.resolve(island.on('action', function (event) {
     var activity = event && event.activity;
     if (!activity || String(activity).indexOf('soon-') !== 0) return;
     var key = keyFor(activity);
     if (event.id === 'schedule-snooze') remember('snooze', key, Date.now() + SNOOZE);
+    else if (event.id === 'schedule-silence') stopRinging(key);
     else if (event.id === 'dismiss') remember('dismissed', key, 1);
     /* Start is left as a request, so a Notes tab that is still loading picks it up too. */
-    else if (event.id === 'schedule-start') { write(START, { blockId: String(activity).slice(5), at: Date.now() }); takeStart(); }
+    else if (event.id === 'schedule-start') { stopRinging(key); write(START, { blockId: String(activity).slice(5), at: Date.now() }); takeStart(); }
   })).catch(function () {});
 
   function takeStart() {

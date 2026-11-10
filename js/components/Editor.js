@@ -33,6 +33,7 @@ window.App = window.App || {};
         <button type='button' class=${'btn page-delete' + (armed ? ' armed' : ' icon')} title=${armed ? 'Click again to delete page' : 'Delete page'} aria-label=${armed ? 'Confirm delete page' : 'Delete page'} onClick=${onDel} onKeyDown=${function (e) { if (e.key === 'Escape' && armed) { setArmed(false); clearTimeout(timer.current); } }} onBlur=${function () { if (armed) { setArmed(false); clearTimeout(timer.current); } }}>${armed ? 'Confirm delete' : h`<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/></svg>`}</button>
       </div>
       <div class='page'>
+        ${A.PageIcon ? h`<${A.PageIcon} page=${p} />` : null}
         <div key=${titleKey} ref=${titleRef} id='title' class='title' contenteditable='true' role='textbox' aria-label='Page title' data-ph='Untitled' onInput=${onTitleInput} onKeyDown=${onTitleKey}></div>
         <div id='blocks' ref=${hostRef} contenteditable='true' spellcheck='true' role='textbox' aria-multiline='true' aria-label='Page content' onKeyDown=${A.keys.onKeyDown} onInput=${A.keys.onInput} onContextMenu=${onContext}>
           ${visible.map(function (b) { var C = viewFor(b.type); return h`<${C} key=${b.id + ':' + (A.isObj(b.type) ? b.type : 'text')} page=${p} b=${b} index=${p.blocks.indexOf(b)} />`; })}

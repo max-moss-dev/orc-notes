@@ -19,7 +19,7 @@ window.App = window.App || {};
   /* The line under a to-do: its schedule, then the Productive details. */
   A.rowMeta = function (b) {
     var out = [], s = b.type === 'todo' && A.schedule ? A.schedule.of(b) : null;
-    if (s) out.push('⏰ ' + A.schedule.when(s.at) + (s.notify ? ' · 🔔' : ''));
+    if (s) out.push('Scheduled ' + A.schedule.when(s.at) + (A.sounds && s.sound !== 'none' ? ' · alarm ' + A.sounds.name(s.sound) : ''));
     var p = b.productive && A.productive && A.productive.line ? A.productive.line(b.productive) : '';
     if (p) out.push(p);
     return out.length ? out.join('  ·  ') : null;
@@ -49,13 +49,15 @@ window.App = window.App || {};
     window.dispatchEvent(new CustomEvent('notes:todo-extra', { detail: { type: type, blockId: b.id, left: r.left, top: r.bottom } }));
   }
   /* The context menu's own element; other wrappers return it inside a fragment next to their dialogs. */
-  function menuNode(node, depth) {
+  function byClass(node, name, depth) {
     if (!node || typeof node !== 'object' || (depth || 0) > 6) return null;
-    if (Array.isArray(node)) { for (var i = 0; i < node.length; i++) { var f = menuNode(node[i], (depth || 0) + 1); if (f) return f; } return null; }
+    if (Array.isArray(node)) { for (var i = 0; i < node.length; i++) { var f = byClass(node[i], name, (depth || 0) + 1); if (f) return f; } return null; }
     var props = node.props || {};
-    if (typeof props.class === 'string' && props.class.indexOf('context-menu') !== -1) return node;
-    return menuNode(props.children, (depth || 0) + 1);
+    if (typeof props.class === 'string' && (' ' + props.class + ' ').indexOf(' ' + name + ' ') !== -1) return node;
+    return byClass(props.children, name, (depth || 0) + 1);
   }
+  function menuNode(node) { return byClass(node, 'context-menu'); }
+  A.findByClass = byClass;
   A.SlashMenu = function ContextMenuWithExtras() {
     var node = Menu(), menu = S.menu, page = A.act.active();
     var b = node && menu && menu.ctx && page && page.blocks.find(function (x) { return x.id === menu.id; });
@@ -89,7 +91,22 @@ window.App = window.App || {};
     var ts = U.useState(timeValue(start)), time = ts[0], setTime = ts[1];
     var ls = U.useState(s.lead == null ? '' : String(s.lead)), lead = ls[0], setLead = ls[1];
     var ns = U.useState(s.notify == null ? setting('scheduleNotify', true) !== false : !!s.notify), notify = ns[0], setNotify = ns[1];
-    var nl = U.useState(s.notifyLead == null ? '' : String(s.notifyLead)), notifyLead = nl[0], setNotifyLead = nl[1];
+    var defSound = setting('scheduleSound', 'chime') || 'chime';
+    var ss = U.useState(s.sound || ''), sound = ss[0], setSound = ss[1];
+    var vs = U.useState(0), version = vs[0], setVersion = vs[1];
+    var stopPreview = U.useRef(null), fileRef = U.useRef(null);
+    U.useEffect(function () { return function () { if (stopPreview.current) stopPreview.current(); }; }, []);
+    function preview() {
+      if (stopPreview.current) { stopPreview.current(); stopPreview.current = null; return; }
+      var stop = A.sounds.play(sound || defSound, { loop: false });
+      stopPreview.current = stop; setTimeout(function () { if (stopPreview.current === stop) stopPreview.current = null; }, 3000);
+    }
+    function addSound(e) {
+      var file = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!file) return;
+      A.sounds.add(file).then(function (id) { setSound(id); setVersion(version + 1); A.setStatus('Sound added: ' + A.sounds.name(id) + '.'); })
+        .catch(function (err) { setError(err.message); A.setStatus('Sound not added: ' + err.message, true); });
+    }
     var es = U.useState(''), error = es[0], setError = es[1];
     var ref = U.useRef(null);
     useDismiss(ref, true, props.close);
@@ -108,12 +125,12 @@ window.App = window.App || {};
         var next = { at: at };
         var l = minutes(lead, 'Notch time'); if (l !== undefined) next.lead = l;
         if (notify !== (setting('scheduleNotify', true) !== false)) next.notify = notify;
-        var n = minutes(notifyLead, 'Notification time'); if (n !== undefined) next.notifyLead = n;
+        if (sound) next.sound = sound;
         b.schedule = next; A.act.touch(found.page);
         A.setStatus('Scheduled for ' + A.schedule.when(at) + '.'); props.close();
       } catch (err) { setError(err.message); }
     }
-    var defLead = setting('scheduleLeadMinutes', 10), defNotify = setting('scheduleNotifyMinutes', 10);
+    var defLead = setting('scheduleLeadMinutes', 10);
     return h`<section ref=${ref} class='timer-pop limit-dialog todo-extra-dialog' role='dialog' aria-label='Schedule to-do' style=${{ top: props.top + 'px', left: props.left + 'px' }}>
       <div class='timer-pop-head'><h2>Schedule</h2><button type='button' class='timer-pop-close' aria-label='Close' onClick=${props.close}>×</button></div>
       <form class='timer-edit' onSubmit=${save}>
@@ -122,63 +139,17 @@ window.App = window.App || {};
           <label>Time<input type='time' required value=${time} onInput=${function (e) { setTime(e.target.value); setError(''); }} /></label>
         </div>
         <label class='todo-extra-row'>Show in the notch<input type='number' min='0' max='10080' step='1' placeholder=${String(defLead)} value=${lead} onInput=${function (e) { setLead(e.target.value); }} /><span>min before</span></label>
-        <label class='todo-extra-row'><input type='checkbox' checked=${notify} onChange=${function (e) { setNotify(e.target.checked); }} />Notify<input type='number' min='0' max='10080' step='1' disabled=${!notify} placeholder=${String(defNotify)} value=${notifyLead} onInput=${function (e) { setNotifyLead(e.target.value); }} /><span>min before</span></label>
+        <label class='todo-extra-row'>Alarm sound<select value=${sound} onChange=${function (e) { setSound(e.target.value); }}>
+          <option value=''>${'Default (' + A.sounds.name(defSound) + ')'}</option>
+          ${A.sounds.list().map(function (x) { return h`<option key=${x.id} value=${x.id}>${x.name}</option>`; })}
+        </select><button type='button' class='btn todo-extra-play' title='Play the sound' aria-label='Play the sound' onClick=${preview}>▶</button></label>
+        <div class='todo-extra-row'><button type='button' class='btn' onClick=${function () { if (fileRef.current) fileRef.current.click(); }}>Add your own sound…</button><span>mp3, m4a, wav · up to 1.5 MB</span>
+          <input ref=${fileRef} type='file' accept='audio/*,.mp3,.m4a,.wav,.aac,.ogg,.aiff' hidden onChange=${addSound} /></div>
+        ${sound && sound.indexOf('c-') === 0 ? h`<div class='todo-extra-row'><button type='button' class='btn' onClick=${function () { A.sounds.remove(sound); setSound(''); setVersion(version + 1); A.setStatus('Sound removed.'); }}>Remove “${A.sounds.name(sound)}”</button></div>` : null}
+        <label class='todo-extra-row'><input type='checkbox' checked=${notify} onChange=${function (e) { setNotify(e.target.checked); }} />Also send a notification when it starts</label>
         <p>Empty fields use the defaults in Settings → App settings → Notes.</p>
         ${error ? h`<div class='timer-error' role='alert'>${error}</div>` : null}
         <div class='timer-edit-actions'><button type='submit' class='btn'>Save</button>${b.schedule ? h`<button type='button' class='btn' onClick=${function () { delete b.schedule; A.act.touch(found.page); A.setStatus('Schedule removed.'); props.close(); }}>Remove</button>` : null}<button type='button' class='btn' onClick=${props.close}>Cancel</button></div>
-      </form>
-    </section>`;
-  }
-
-  var generating = false;
-  function shrink(dataURL, size) {
-    return new Promise(function (resolve, reject) {
-      var img = new Image();
-      img.onload = function () {
-        var c = document.createElement('canvas'); c.width = size; c.height = size;
-        var ctx = c.getContext('2d'), k = Math.min(size / img.width, size / img.height), w = img.width * k, hh = img.height * k;
-        ctx.drawImage(img, (size - w) / 2, (size - hh) / 2, w, hh);
-        resolve(c.toDataURL('image/png'));
-      };
-      img.onerror = function () { reject(new Error('The generated image could not be read.')); };
-      img.src = dataURL;
-    });
-  }
-  function IconDialog(props) {
-    var found = find(props.blockId), b = found && found.block;
-    var ps = U.useState(b ? (b.text || '').trim() : ''), prompt = ps[0], setPrompt = ps[1];
-    var bs = U.useState(false), busy = bs[0], setBusy = bs[1];
-    var es = U.useState(''), error = es[0], setError = es[1];
-    var ref = U.useRef(null);
-    useDismiss(ref, !busy, props.close);
-    if (!b) return null;
-    var cur = b.todoIcon || {};
-    function choose(icon) { b.todoIcon = icon; A.act.touch(found.page); props.close(); }
-    function generate(e) {
-      e.preventDefault();
-      if (generating) { setError('An icon is already being generated.'); return; }
-      if (!orc.ai || !orc.ai.generateImage) { setError('Image generation needs a newer Orc.'); return; }
-      if (!prompt.trim()) { setError('Describe the icon.'); return; }
-      generating = true; setBusy(true); setError('');
-      Promise.resolve(orc.ai.generateImage({ prompt: 'A single app-style icon for: ' + prompt.trim() + '. One bold, simple, centered symbol with flat colours, rounded shapes, no text, no frame, transparent background.', transparent: true }))
-        .then(function (r) { return shrink(r.dataURL, 64); })
-        .then(function (url) { b.todoIcon = { image: url, prompt: prompt.trim() }; A.act.touch(found.page); A.setStatus('Icon generated.'); props.close(); })
-        .catch(function (err) { setError(err.message || String(err)); })
-        .finally(function () { generating = false; setBusy(false); });
-    }
-    return h`<section ref=${ref} class='timer-pop limit-dialog todo-extra-dialog' role='dialog' aria-label='To-do icon' style=${{ top: props.top + 'px', left: props.left + 'px' }}>
-      <div class='timer-pop-head'><h2>Icon</h2><button type='button' class='timer-pop-close' aria-label='Close' disabled=${busy} onClick=${props.close}>×</button></div>
-      <div class='icon-pop todo-icon-grid' role='menu' aria-label='Icons'>
-        ${A.ICONS.map(function (i) {
-          return h`<button key=${i.k} type='button' role='menuitem' class=${'ip' + (cur.k === i.k ? ' on' : '')} title=${i.label} aria-label=${i.label} disabled=${busy}
-            onMouseDown=${prevent} onClick=${function () { choose({ k: i.k, sf: SF[i.k] || 'checklist' }); }}>${A.iconSvg(i.k)}</button>`;
-        })}
-      </div>
-      <form class='timer-edit' onSubmit=${generate}>
-        <label>Generate an icon<input type='text' value=${prompt} disabled=${busy} placeholder='What the icon shows' onInput=${function (e) { setPrompt(e.target.value); setError(''); }} /></label>
-        ${busy ? h`<div class='todo-extra-busy' role='status'>Generating… this takes up to a minute and a half.</div>` : null}
-        ${error ? h`<div class='timer-error' role='alert'>${error}</div>` : null}
-        <div class='timer-edit-actions'><button type='submit' class='btn' disabled=${busy}>${busy ? 'Generating…' : 'Generate'}</button>${b.todoIcon ? h`<button type='button' class='btn' disabled=${busy} onClick=${function () { delete b.todoIcon; A.act.touch(found.page); props.close(); }}>Remove icon</button>` : null}</div>
       </form>
     </section>`;
   }
@@ -188,6 +159,7 @@ window.App = window.App || {};
     U.useEffect(function () {
       function show(e) {
         var d = e.detail || {};
+        if (d.type === 'icon') { window.dispatchEvent(new CustomEvent('notes:icon-pick', { detail: { kind: 'todo', id: d.blockId, left: d.left, top: d.top } })); return; }
         setOpen({ type: d.type, blockId: d.blockId, left: Math.max(8, Math.min(d.left || 8, innerWidth - 328)), top: Math.max(8, Math.min((d.top || 8) + 6, innerHeight - 380)) });
       }
       window.addEventListener('notes:todo-extra', show);
@@ -195,7 +167,7 @@ window.App = window.App || {};
     }, []);
     if (!open) return null;
     var close = function () { setOpen(null); };
-    return open.type === 'schedule' ? h`<${ScheduleDialog} key=${'s' + open.blockId} ...${open} close=${close} />` : h`<${IconDialog} key=${'i' + open.blockId} ...${open} close=${close} />`;
+    return h`<${ScheduleDialog} key=${'s' + open.blockId} ...${open} close=${close} />`;
   }
   var root = document.createElement('div'); root.className = 'todo-extra-root';
   document.body.appendChild(root);
@@ -213,25 +185,28 @@ window.App = window.App || {};
 
   /* ---------- The icon beside a to-do ---------- */
   var Marks = A.Marks;
+  /* Placed from the row's position on screen, so it does not matter which element ends up holding the icons. */
   function placeIcons() {
-    document.querySelectorAll('.marks>.todo-icon[data-for]').forEach(function (m) {
-      var row = A.dom.byId(m.getAttribute('data-for'));
-      if (!row) { m.style.visibility = 'hidden'; return; }
-      var left = row.offsetLeft + (parseFloat(getComputedStyle(row).paddingLeft) || 0);
-      m.style.visibility = ''; m.style.left = left + 'px'; m.style.top = (row.offsetTop + (parseFloat(getComputedStyle(row).paddingTop) || 0) + 2) + 'px';
+    document.querySelectorAll('.todo-icon[data-icon-for]').forEach(function (m) {
+      var row = A.dom.byId(m.getAttribute('data-icon-for')), parent = m.offsetParent;
+      if (!row || !parent) { m.style.visibility = 'hidden'; return; }
+      var r = row.getBoundingClientRect(), p = parent.getBoundingClientRect(), cs = getComputedStyle(row);
+      var left = r.left - p.left + parent.scrollLeft + (parseFloat(cs.paddingLeft) || 0) - 1;
+      var top = r.top - p.top + parent.scrollTop + (parseFloat(cs.paddingTop) || 0) + ((parseFloat(cs.lineHeight) || 22) - 18) / 2;
+      m.style.visibility = ''; m.style.left = left + 'px'; m.style.top = top + 'px';
     });
   }
   function TodoIcons(props) {
     U.useLayoutEffect(function () { placeIcons(); var f = requestAnimationFrame(placeIcons); return function () { cancelAnimationFrame(f); }; });
     return props.page.blocks.filter(function (b) { return b.type === 'todo' && b.todoIcon; }).map(function (b) {
       var icon = b.todoIcon;
-      return h`<button key=${b.id + ':ticon'} type='button' class='todo-icon' data-k='ticon' data-for=${b.id} title='Change icon' aria-label='Change to-do icon'
-        onMouseDown=${prevent} onClick=${function (e) { ask('icon', b, e); }}>${icon.image ? h`<img src=${icon.image} alt='' />` : A.iconSvg(icon.k)}</button>`;
+      return h`<button key=${b.id + ':ticon'} type='button' class='todo-icon' data-icon-for=${b.id} title='Change icon' aria-label='Change to-do icon'
+        onMouseDown=${prevent} onClick=${function (e) { A.pickIcon('todo', b.id, e.currentTarget); }}>${A.icons ? A.icons.view(icon) : null}</button>`;
     });
   }
   A.Marks = function MarksWithIcons(props) {
-    var node = Marks(props);
-    node.props.children = [node.props.children, h`<${TodoIcons} key='todo-icons' page=${props.page} />`];
+    var node = Marks(props), box = byClass(node, 'marks') || node;
+    box.props.children = [box.props.children, h`<${TodoIcons} key='todo-icons' page=${props.page} />`];
     return node;
   };
   window.addEventListener('resize', placeIcons);

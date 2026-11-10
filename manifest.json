@@ -40,23 +40,50 @@
       "type" : "number"
     },
     {
+      "default" : "chime",
+      "group" : "Scheduled tasks",
+      "id" : "scheduleSound",
+      "note" : "Rings for up to a minute when a scheduled to-do starts. Each to-do can pick its own, or one of your own files, in Schedule.",
+      "options" : [
+        {
+          "title" : "Chime",
+          "value" : "chime"
+        },
+        {
+          "title" : "Bell",
+          "value" : "bell"
+        },
+        {
+          "title" : "Digital",
+          "value" : "digital"
+        },
+        {
+          "title" : "Marimba",
+          "value" : "marimba"
+        },
+        {
+          "title" : "Rise",
+          "value" : "rise"
+        },
+        {
+          "title" : "Soft pulse",
+          "value" : "soft"
+        },
+        {
+          "title" : "No sound",
+          "value" : "none"
+        }
+      ],
+      "title" : "Alarm sound",
+      "type" : "choice"
+    },
+    {
       "default" : true,
       "group" : "Scheduled tasks",
       "id" : "scheduleNotify",
-      "note" : "Send a notification for scheduled to-dos. Each to-do can turn it on or off in Schedule.",
-      "title" : "Notify about scheduled to-dos",
+      "note" : "Also send a notification when a scheduled to-do starts (the only alarm when the island is off). Each to-do can turn it off in Schedule.",
+      "title" : "Notify when a to-do starts",
       "type" : "toggle"
-    },
-    {
-      "default" : 10,
-      "group" : "Scheduled tasks",
-      "id" : "scheduleNotifyMinutes",
-      "max" : 10080,
-      "min" : 0,
-      "note" : "Minutes before a scheduled to-do starts that the notification goes out.",
-      "step" : 1,
-      "title" : "Notify before",
-      "type" : "number"
     },
     {
       "default" : 5,

@@ -49,7 +49,7 @@ window.App = window.App || {};
           var cur = p.id === S.activeId, on = armed === p.id, title = p.title.trim() || 'Untitled';
           return h`<div key=${p.id} class=${'row' + (cur ? ' cur' : '')}>
             <button type='button' class='item' aria-current=${cur ? 'true' : 'false'} onClick=${function () { A.act.select(p.id); }}>
-              <span class='t'>${title}</span></button>
+              ${p.pageIcon && A.icons ? A.icons.view(p.pageIcon, 'side-icon') : null}<span class='t'>${title}</span></button>
             <button type='button' class=${'row-del' + (on ? ' armed' : '')}
               title=${on ? 'Click again to delete' : 'Delete page'}
               aria-label=${on ? 'Confirm delete ' + title : 'Delete page ' + title}

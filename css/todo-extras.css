@@ -1,10 +1,10 @@
 /* To-do schedule and icon (js/todo-extras.js) */
 #blocks>.block.todo.has-icon{text-indent:22px}
 #blocks>.block.todo.has-icon.empty::before{margin-left:22px}
-.marks>.todo-icon{position:absolute;width:18px;height:18px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--accent,#8B7CF6);border-radius:5px}
-.marks>.todo-icon:hover{background:var(--hover,rgba(128,128,128,.14))}
-.marks>.todo-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.marks>.todo-icon img{width:16px;height:16px;object-fit:contain;border-radius:4px}
+.todo-icon{position:absolute;width:18px;height:18px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--accent,#8B7CF6);border-radius:5px}
+.todo-icon:hover{background:var(--hover,rgba(128,128,128,.14))}
+.todo-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.todo-icon img{width:16px;height:16px;object-fit:contain;border-radius:4px}
 .todo-extra-dialog{width:320px}
 .todo-extra-dialog .todo-extra-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px}
 .todo-extra-dialog .todo-extra-row input[type=number]{width:64px}
@@ -15,3 +15,42 @@
 .todo-extra-busy{font-size:12px;color:var(--fg-muted);margin-top:6px}
 .block[data-meta]:not([data-meta-link])::after{cursor:default}
 .block.todo[data-meta]:not([data-meta-link])::after{cursor:pointer}
+/* A schedule-only line is quiet; the Productive purple is for linked tasks. */
+.block.todo[data-meta]:not([data-meta-link])::after{color:var(--fg-muted,rgba(128,128,128,.9))}
+.block.todo[data-meta][data-late]:not([data-meta-link])::after{color:#E34D43}
+.todo-extra-dialog .todo-extra-row select{flex:1;min-width:0}
+.todo-extra-dialog .todo-extra-play{min-width:30px;padding:0 8px}
+.todo-extra-dialog .todo-extra-file{flex-direction:column;align-items:flex-start;gap:4px}
+.todo-extra-dialog .todo-extra-file input{font-size:11.5px}
+
+/* Icon picker (js/icon-picker.js) */
+.icon-picker{width:340px}
+.icon-picker .icon-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:4px 0 10px;max-height:190px;overflow:auto}
+.icon-picker .ip{position:relative;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:0;background:transparent;color:var(--fg);padding:0}
+.icon-picker .ip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon-picker .ip.on,.icon-picker .ip:hover{background:var(--hover,rgba(128,128,128,.16))}
+.icon-picker .own .own-pick{width:100%;height:100%;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-picker .own img{width:22px;height:22px;object-fit:contain;border-radius:5px}
+.icon-picker .own .own-act{position:absolute;top:-5px;width:15px;height:15px;border-radius:50%;border:0;padding:0;font-size:10px;line-height:15px;color:#fff;background:rgba(60,60,60,.95);display:none;cursor:pointer}
+.icon-picker .own .own-redo{left:-4px}
+.icon-picker .own .own-del{right:-4px;background:#C9443C}
+.icon-picker .own:hover .own-act{display:block}
+.icon-picker .own.busy{opacity:.45}
+.icon-picker input[type=text]{width:100%}
+.icon-ref{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--fg-muted)}
+.icon-ref img{width:36px;height:36px;object-fit:cover;border-radius:6px}
+.icon-ref .btn{margin-left:auto}
+.icon-hint{font-size:11.5px;color:var(--fg-muted);margin-top:6px}
+/* Page icon */
+.page-icon-row{height:28px;margin-bottom:4px;display:flex;align-items:flex-end}
+.page-icon-row.has{height:52px}
+.page-icon{border:0;background:none;padding:4px;border-radius:10px;cursor:pointer;display:flex}
+.page-icon:hover{background:var(--hover,rgba(128,128,128,.14))}
+.page-icon img,.page-icon span svg{width:40px;height:40px;object-fit:contain}
+.page-icon span svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.page-icon-add{border:0;background:none;color:var(--fg-muted);font-size:12.5px;display:flex;gap:6px;align-items:center;padding:3px 6px;border-radius:6px;opacity:0;cursor:pointer;transition:opacity .15s}
+.page:hover .page-icon-add,.page-icon-add:focus-visible{opacity:1}
+.page-icon-add:hover{background:var(--hover,rgba(128,128,128,.14))}
+.side-icon{width:16px;height:16px;flex:none;margin-right:7px;object-fit:contain;display:inline-flex;vertical-align:-3px}
+span.side-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.todo-icon span{display:flex}
