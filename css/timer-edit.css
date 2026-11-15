@@ -15,3 +15,6 @@
 .timer-error{color:var(--bad);margin-top:6px}
 .g-btn.g-timer svg{width:13px;height:13px;fill:currentColor;stroke:none}
 .g-btn.g-timer.running{color:var(--accent)}
+
+/* Clear timer stays in view at the bottom of the popup while the interval list scrolls. */
+.timer-pop-actions{position:sticky;bottom:-12px;margin:8px -12px -12px;padding:8px 12px 12px;background:var(--bg);border-top:1px solid var(--border);z-index:1}

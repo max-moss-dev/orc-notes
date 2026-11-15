@@ -32,7 +32,12 @@ window.App = window.App || {};
     function togglePop(e) {
       if (open) { setOpen(false); setClearArmed(false); setDeleteArmed(null); return; }
       var r = e.currentTarget.getBoundingClientRect();
-      setPosition({left:Math.max(8,Math.min(r.right-340,window.innerWidth-348)),top:Math.max(8,Math.min(r.bottom+6,window.innerHeight-180))});
+      // Opens below the time, or above it when there is more room there, and never runs past the window: the list
+      // scrolls inside, so Clear timer at its end stays reachable however many intervals there are.
+      var left = Math.max(8,Math.min(r.right-340,window.innerWidth-348)), below = window.innerHeight-r.bottom-14, above = r.top-14;
+      setPosition(below >= 260 || below >= above
+        ? {left:left,top:r.bottom+6,maxHeight:Math.max(120,Math.min(480,below))}
+        : {left:left,bottom:window.innerHeight-r.top+6,maxHeight:Math.min(480,above)});
       setEditing(null); setError(''); setClearArmed(false); setDeleteArmed(null); setOpen(true);
     }
     function edit(i, s) {
@@ -71,7 +76,7 @@ window.App = window.App || {};
     return h`<div class=${'todo-bar'+(isHover?' hover':'')} data-k='tbar' data-for=${b.id}>
       ${showTime ? h`<button ref=${pillRef} type='button' class=${'todo-time'+(running?' on':'')} aria-label='Show timer options and work intervals' aria-expanded=${open?'true':'false'} onMouseDown=${noFocus} onClick=${togglePop}><span ref=${timeRef}>${label}</span></button>` : null}
       <button type='button' class=${'todo-btn'+(running?' stop':'')} tabindex='-1' title=${title} aria-label=${title+': '+((b.text||'').trim()||'To-do')} onMouseDown=${noFocus} onClick=${function () { A.timer.toggle(page,b); }}>${running?stopSvg():playSvg()}</button>
-      ${open ? h`<div ref=${popRef} class='timer-pop' role='dialog' aria-label='Timer and work intervals' style=${{top:position.top+'px',left:position.left+'px'}}>
+      ${open ? h`<div ref=${popRef} class='timer-pop' role='dialog' aria-label='Timer and work intervals' style=${position.bottom!=null?{bottom:position.bottom+'px',left:position.left+'px',maxHeight:position.maxHeight+'px'}:{top:position.top+'px',left:position.left+'px',maxHeight:(position.maxHeight||480)+'px'}}>
         <div class='timer-pop-head'><span>Work intervals</span><button type='button' class='timer-pop-close' aria-label='Close' onClick=${function () { setOpen(false); }}>×</button></div>
         <div class='timer-pop-summary'>${count+' '+(count===1?'session':'sessions')}${spent>0&&!sessions.length?' · Earlier time has no interval details':''}</div>
         ${running ? h`<${A.CurrentInterval} b=${b}/>` : null}
