@@ -15,12 +15,7 @@ window.App = window.App || {};
     svg.appendChild(path); return svg;
   }
   function ordered() {
-    var rows = tasks.filter(function (task) { return task.state !== 'running'; }).map(function (task, index) { return {task: task, index: index}; });
-    function rank(task) { return task.next ? 0 : task.priority > 0 ? 1 : 2; }
-    rows.sort(function (a, b) {
-      return rank(a.task) - rank(b.task) || (rank(a.task) < 2 ? a.task.priority - b.task.priority : 0) || a.index - b.index;
-    });
-    return rows.map(function (row) { return row.task; }).slice(0, 30);
+    return App.orderedIslandTasks(tasks, '').filter(task => task.state !== 'running').slice(0, 30);
   }
   function busy() { return !!pending; }
   function render() {
@@ -36,13 +31,13 @@ window.App = window.App || {};
     if (!loaded) { text(status, 'Loading tasks…'); return; }
     if (!pending && status.dataset.kind !== 'error') text(status, rows.length ? '' : 'No unfinished tasks. Add a to-do in Notes.');
     rows.forEach(function (task, i) {
-      var li = el('li'), button = el('button', 'idle-row' + (i === 0 && task.next ? ' is-next' : ''));
+      var li = el('li'), button = el('button', 'idle-row' + (i === 0 ? ' is-next' : ''));
       button.type = 'button'; button.dataset.id = task.id; button.disabled = busy();
       var main = el('span', 'idle-main');
       main.appendChild(el('span', 'idle-title', task.title));
       main.appendChild(el('span', 'idle-sub', task.page + (task.state === 'paused' ? ' · Paused' : '')));
       button.appendChild(main);
-      if (i === 0 && task.next) button.appendChild(el('span', 'idle-badge next', 'Next · ' + task.priority));
+      if (i === 0) button.appendChild(el('span', 'idle-badge next', task.priority > 0 ? 'Next · #' + task.priority : 'Next'));
       else if (task.priority > 0) button.appendChild(el('span', 'idle-badge', '#' + task.priority));
       button.appendChild(playIcon());
       button.setAttribute('aria-label', (task.state === 'paused' ? 'Resume ' : 'Start ') + task.title + (task.priority > 0 ? ', priority ' + task.priority : ''));

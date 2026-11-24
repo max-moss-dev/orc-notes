@@ -30,7 +30,15 @@ window.App = window.App || {};
         input.focus({preventScroll: true});
       }
     }
-    toggle.addEventListener('click', () => show(form.hidden));
+    toggle.addEventListener('click', () => {
+      const picker = document.getElementById('task-switch-form');
+      const cancelPicker = document.getElementById('cancel-task');
+      if (form.hidden && picker && !picker.hidden && cancelPicker) {
+        cancelPicker.click();
+        if (!picker.hidden) return;
+      }
+      show(form.hidden);
+    });
     form.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || pending) return;
       event.preventDefault();

@@ -40,14 +40,14 @@ window.App = window.App || {};
     }
 
     return h`<aside id='side' class=${S.sideOpen ? 'open' : ''}>
-      <div class='side-top'>
-        <input class='search' type='search' placeholder='Search' aria-label='Search pages' value=${S.query}
-          onInput=${function (e) { S.query = e.target.value; A.emit(); }} />
-      </div>
       <nav class='planning-nav' aria-label='Notes workspace'>
         <button type='button' aria-pressed=${S.view === 'tasks'} onClick=${function () { A.act.showView('tasks'); }}>Tasks</button>
         <button type='button' aria-pressed=${S.view === 'notes'} onClick=${function () { A.act.showView('notes'); }}>Notes</button>
       </nav>
+      <div class='side-top'>
+        <input class='search' type='search' placeholder='Search' aria-label='Search pages' value=${S.query}
+          onInput=${function (e) { S.query = e.target.value; A.emit(); }} />
+      </div>
       <div class='list'>
         ${pages.length ? pages.map(function (p) {
           var cur = S.view === 'notes' && p.id === S.activeId, on = armed === p.id, title = p.title.trim() || 'Untitled';

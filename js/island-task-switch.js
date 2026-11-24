@@ -9,7 +9,7 @@ window.App = window.App || {};
       page.blocks.forEach(function (block) {
         if (block.type !== 'todo' || block.checked) return;
         var priority = A.priorities ? A.priorities.number(block) : null;
-        list.push({id:JSON.stringify([page.id,block.id]),pageId:page.id,blockId:block.id,title:(block.text || '').trim() || 'To-do',page:page.title.trim() || 'Untitled',state:block.startedAt ? 'running' : block.pausedAt ? 'paused' : 'stopped',priority:priority === null ? 0 : priority,next:states[block.id] === 'next'});
+        list.push({id:JSON.stringify([page.id,block.id]),pageId:page.id,blockId:block.id,title:(block.text || '').trim() || 'To-do',page:page.title.trim() || 'Untitled',state:block.startedAt ? 'running' : block.pausedAt ? 'paused' : 'stopped',priority:priority === null ? 0 : priority,scheduled:Number(block.schedule?.at)||0,next:states[block.id] === 'next'});
       });
     });
     return list;

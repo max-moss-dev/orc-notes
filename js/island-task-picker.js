@@ -4,32 +4,53 @@ window.App = window.App || {};
   var previous=document.getElementById('previous-task'),next=document.getElementById('next-task');
   var status=document.getElementById('task-switch-status'),error=document.getElementById('task-switch-error'),retry=document.getElementById('retry-tasks');
   var trigger=document.getElementById('change-task'),form=document.getElementById('task-switch-form');
+  var nextPlanned=document.getElementById('next-planned-task'),nextTitle=document.getElementById('next-planned-title');
   var confirm=document.getElementById('confirm-task'),cancel=document.getElementById('cancel-task');
   if(!transport||!picker||!previous||!next||!status||!error||!retry||!trigger||!form||!confirm||!cancel)return;
   var tasks=[],current='',draft='',loaded=false,pending='',timer=null,signature='',unsubscribe=null;
   function text(el,value){if(el.textContent!==value)el.textContent=value;}
   function contains(id){return tasks.some(function(task){return task.id===id;});}
+  function planned() { return tasks.find(task => task.id !== current && task.state !== 'running'); }
   function render(){
-    var key=JSON.stringify([loaded,tasks.map(function(task){return[task.id,task.title,task.page,task.state];})]);
+    var candidate=planned();
+    if(nextPlanned&&nextTitle){
+      nextPlanned.hidden=!candidate;
+      nextPlanned.disabled=!!pending;
+      if(candidate){
+        text(nextTitle,candidate.title+' · '+candidate.page);
+        nextPlanned.title='Choose '+candidate.title;
+      }
+    }
+    var key=JSON.stringify([loaded,candidate?.id,tasks.map(function(task){return[task.id,task.title,task.page,task.state];})]);
     if(key!==signature){
       signature=key;
-      var wanted=new Set(['']),placeholder=picker.querySelector('option[value=""]');
-      if(!placeholder){placeholder=document.createElement('option');placeholder.value='';picker.insertBefore(placeholder,picker.firstChild);}
+      var placeholder=document.createElement('option');
+      placeholder.value='';
       text(placeholder,!loaded?'Loading tasks…':tasks.length?'Choose a task':'No unfinished tasks');
-      tasks.forEach(function(task,index){
-        wanted.add(task.id);
-        var option=Array.prototype.find.call(picker.options,function(item){return item.value===task.id;});
-        if(!option){option=document.createElement('option');option.value=task.id;}
-        text(option,task.title+' · '+task.page+(task.state==='paused'?' · Paused':task.state==='running'?' · Running':''));
-        var at=picker.options[index+1];if(at!==option)picker.insertBefore(option,at||null);
+      var groups = new Map();
+      tasks.forEach(function(task){
+        if(!groups.has(task.pageId)){
+          var group=document.createElement('optgroup');
+          group.label=task.page;
+          groups.set(task.pageId,group);
+        }
+        var option=document.createElement('option');
+        option.value=task.id;
+        var mark=task.id===candidate?.id?'Up next · ':task.state==='running'?'Running · ':task.state==='paused'?'Paused · ':'';
+        text(option,mark+task.title);
+        groups.get(task.pageId).appendChild(option);
       });
-      Array.prototype.slice.call(picker.options).forEach(function(option){if(!wanted.has(option.value))option.remove();});
+      picker.replaceChildren(placeholder,...groups.values());
     }
     var selected=form.hidden?current:draft;
     picker.value=contains(selected)?selected:'';
     picker.disabled=!loaded||!tasks.length||!!pending;
     previous.disabled=next.disabled=!loaded||!!pending||tasks.length<2;
-    confirm.disabled=!loaded||!!pending||!contains(draft);
+    confirm.disabled=!loaded||!!pending||!contains(draft)||draft===current;
+    var choice=tasks.find(task=>task.id===draft);
+    var label=choice?.state==='paused'?'Resume task':current?'Switch task':'Start task';
+    confirm.title=label;confirm.setAttribute('aria-label',label);
+    var caption=confirm.querySelector('span');if(caption)text(caption,label);
     cancel.disabled=!!pending;trigger.disabled=!!pending;
     form.setAttribute('aria-busy',String(!!pending));
   }
@@ -48,12 +69,14 @@ window.App = window.App || {};
     text(status,'');text(error,'');retry.hidden=true;render();
     if(restore)trigger.focus({preventScroll:true});
   }
-  function show(){
+  function show(preselect){
     if(pending)return;
-    if(!form.hidden){close(true);return;}
+    if(!form.hidden&&!preselect){close(true);return;}
+    var capture=document.getElementById('capture-form'),captureToggle=document.getElementById('capture-toggle');
+    if(capture&&!capture.hidden&&captureToggle)captureToggle.click();
     var limit=document.getElementById('limit-form'),limitCancel=document.getElementById('cancel-limit');
     if(limit&&!limit.hidden){if(!limitCancel||limitCancel.disabled)return;limitCancel.click();if(!limit.hidden)return;}
-    draft=contains(current)?current:'';
+    draft=preselect||planned()?.id||'';
     form.hidden=false;trigger.setAttribute('aria-expanded','true');
     text(status,'');text(error,'');retry.hidden=true;render();request();
     if(!picker.disabled)picker.focus({preventScroll:true});else cancel.focus({preventScroll:true});
@@ -81,7 +104,9 @@ window.App = window.App || {};
     var data=event&&event.type==='message'&&event.data;
     if(!data||data.source!=='notes-task-picker-main')return;
     if(data.type==='tasks'){
-      tasks=Array.isArray(data.tasks)?data.tasks:[];current=data.currentId||'';loaded=true;
+      current=data.currentId||'';
+      tasks=App.orderedIslandTasks(Array.isArray(data.tasks)?data.tasks:[],current);loaded=true;
+      if(!draft&&!form.hidden)draft=planned()?.id||'';
       if(draft&&!contains(draft))draft='';
       if(!pending){clearTimeout(timer);text(error,'');retry.hidden=true;}
       render();return;
@@ -92,7 +117,8 @@ window.App = window.App || {};
     if(data.error){text(status,'');fail(data.error);}else close(true);
   }
   function connect(){if(unsubscribe)unsubscribe();unsubscribe=transport.on(receive);request();}
-  trigger.addEventListener('click',show);
+  trigger.addEventListener('click',()=>show());
+  if(nextPlanned)nextPlanned.addEventListener('click',()=>show(planned()?.id));
   form.addEventListener('submit',submit);
   cancel.addEventListener('click',function(){close(true);});
   form.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();event.stopPropagation();if(!pending)close(true);}});

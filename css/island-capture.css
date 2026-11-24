@@ -10,3 +10,16 @@
 body.idle .heading { display: none; }
 body.idle .capture-bar { margin-top: 0; }
 body.idle .idle-tasks { margin-top: 6px; }
+
+.capture-bar { justify-content: flex-start; padding-top: 3px; }
+#capture-status { flex: 1; }
+.capture-bar #change-task, .capture-bar #capture-toggle { height: 29px; width: auto; padding: 0 10px; gap: 5px; color: var(--fg); background: var(--action-bg); white-space: nowrap; }
+.capture-bar #change-task:hover, .capture-bar #capture-toggle:hover { background: var(--action-hover); }
+.capture-bar #change-task > span { display: inline; position: static; clip-path: none; width: auto; height: auto; margin: 0; overflow: visible; }
+.capture-bar #change-task > svg, .capture-bar #capture-toggle > svg { width: 13px; height: 13px; }
+#next-planned-task { width: 100%; min-height: 41px; height: auto; margin-top: 9px; padding: 5px 9px; justify-content: space-between; gap: 10px; text-align: left; }
+#next-planned-task > span { min-width: 0; display: grid; gap: 3px; }
+#next-planned-task > span > small { color: var(--muted); font-size: 10px; }
+#next-planned-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+#next-planned-task > svg { color: var(--muted); flex-shrink: 0; width: 13px; }
+body.idle #next-planned-task { display: none; }

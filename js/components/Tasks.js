@@ -33,19 +33,41 @@ window.App = window.App || {};
     const {page, block, scheduled, priority, next} = item;
     const name = block.text.trim();
     const detail = [
-      title(page), block.pausedAt ? 'Paused' : null,
+      block.pausedAt ? 'Paused' : null,
       scheduled && A.schedule?.when ? A.schedule.when(scheduled) : null,
     ].filter(Boolean).join(' · ');
     return h`<li key=${block.id} class=${'planning-row' + (block.checked ? ' is-done' : '')}>
-      <input type='checkbox' checked=${!!block.checked} aria-label=${(block.checked ? 'Reopen ' : 'Complete ') + name}
-        onChange=${() => complete(item)} />
+      <label class='planning-checkbox'>
+        <input type='checkbox' checked=${!!block.checked} aria-label=${(block.checked ? 'Reopen ' : 'Complete ') + name}
+          onChange=${() => complete(item)} />
+      </label>
       <button type='button' class='planning-task' title=${name} onClick=${() => openNote(item)}>
-        <span>${name}</span><small>${detail}</small>
+        <span>${name}</span>${detail ? h`<small>${detail}</small>` : null}
       </button>
       ${!block.checked && priority != null ? h`<span class=${'planning-priority' + (next ? ' is-next' : '')}>${next ? 'Next' : '#' + priority}</span>` : null}
       ${!block.checked ? h`<button type='button' class='btn planning-start' aria-label=${(block.pausedAt ? 'Resume ' : 'Start ') + name}
         onClick=${() => A.timer.toggle(page, block)}>${block.pausedAt ? 'Resume' : 'Start'}</button>` : null}
     </li>`;
+  }
+
+  function groupedRows(items) {
+    const groups = new Map();
+    for (const item of items) {
+      const id = item.page.id;
+      if (!groups.has(id)) groups.set(id, {page: item.page, items: []});
+      groups.get(id).items.push(item);
+    }
+    return h`<div class='planning-groups'>${[...groups.values()].map(({page, items}) => {
+      const tone = [...page.id].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 3;
+      return h`<section key=${page.id} class=${'planning-group tone-' + tone} aria-label=${title(page)}>
+        <header class='planning-group-header'>
+          <svg viewBox='0 0 24 24' aria-hidden='true'><rect x='5' y='4' width='14' height='16' rx='2'/><path d='M8 9h8M8 13h6'/></svg>
+          <button type='button' onClick=${() => A.act.select(page.id)} title=${'Open ' + title(page)}>${title(page)}</button>
+          <span class='planning-group-count'>${items.length}</span>
+        </header>
+        <ul>${items.map(taskRow)}</ul>
+      </section>`;
+    })}</div>`;
   }
 
   A.Tasks = function Tasks() {
@@ -104,7 +126,7 @@ window.App = window.App || {};
 
         ${current ? h`<section class='planning-current' aria-label='Current task'>
           <div>
-            <p class='planning-state'>${running ? 'In progress' : 'Paused'}</p>
+            <p class='planning-state' data-paused=${running ? undefined : ''}>${running ? 'In progress' : 'Paused'}</p>
             <button type='button' class='planning-task' onClick=${() => openNote(current)}>
               <span>${current.block.text.trim() || 'To-do'}</span><small>${title(current.page)}</small>
             </button>
@@ -121,14 +143,14 @@ window.App = window.App || {};
 
         <section class='planning-section'>
           <h2>Up next <span>${ready.length}</span></h2>
-          ${ready.length ? h`<ul>${ready.map(taskRow)}</ul>`
+          ${ready.length ? groupedRows(ready)
             : h`<p class='planning-empty'>${search ? 'No open tasks match.' : 'No tasks queued. Add one above.'}</p>`}
         </section>
 
         ${done.length ? h`<section class='planning-section planning-completed'>
           <button type='button' class='planning-done-toggle' aria-expanded=${showDone}
             onClick=${() => setShowDone(!showDone)}>Completed <span>${done.length}</span><span aria-hidden='true'>${showDone ? '−' : '+'}</span></button>
-          ${showDone ? h`<ul>${done.map(taskRow)}</ul>` : null}
+          ${showDone ? groupedRows(done) : null}
         </section>` : null}
       </div>
     </main>`;
