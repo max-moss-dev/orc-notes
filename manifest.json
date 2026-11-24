@@ -21,6 +21,7 @@
   "kind" : "runtimeWeb",
   "name" : "Notes",
   "permissions" : [
+    "clipboard",
     "imageGeneration",
     "notifications",
     "openURL"
