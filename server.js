@@ -9,6 +9,7 @@ const IMG = path.join(DATA,'images');
 const TRASH = path.join(DATA,'images-trash');
 const BAK = path.join(DATA,'backups');
 const STATE = path.join(DATA,'notes.json');
+const TASK_CAPTURE = path.join(DATA, 'task-capture.json');
 const MAX_IMG = 15 * 1024 * 1024;
 const MAX_STATE = 20 * 1024 * 1024;
 const BAK_EVERY = 10 * 60 * 1000;
@@ -68,9 +69,44 @@ async function fetchImage(value) {
   const buf = Buffer.from(await response.arrayBuffer());
   if (buf.length > MAX_IMG) throw new Error('The image is larger than 15 MB'); return buf;
 }
+function capturedTasks() {
+  try { return JSON.parse(fs.readFileSync(TASK_CAPTURE, 'utf8')); }
+  catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+function saveCapturedTasks(tasks) {
+  const temporary = TASK_CAPTURE + '.tmp';
+  fs.writeFileSync(temporary, JSON.stringify(tasks));
+  fs.renameSync(temporary, TASK_CAPTURE);
+}
+function savedCaptureIDs(pages) {
+  return new Set(pages.flatMap(page => (Array.isArray(page?.blocks) ? page.blocks : [])
+    .map(block => block?.id).filter(id => typeof id === 'string' && id.startsWith('capture-'))));
+}
+
 async function handle(req,res) {
   const url = new URL(req.url,'http://127.0.0.1'), p = decodeURIComponent(url.pathname), method = req.method;
-  if (method !== 'GET' && method !== 'HEAD' && (!TOKEN || req.headers['x-orc-token'] !== TOKEN)) return json(res,403,{error:'The Notes backend request is not authorized.'});
+  if ((p === '/api/task-capture' || method !== 'GET' && method !== 'HEAD') && (!TOKEN || req.headers['x-orc-token'] !== TOKEN)) return json(res,403,{error:'The Notes backend request is not authorized.'});
+  if (p === '/api/task-capture' && method === 'GET') return json(res, 200, {tasks: capturedTasks()});
+  if (p === '/api/task-capture' && method === 'POST') {
+    const data = JSON.parse((await readBody(req, 4096)).toString('utf8'));
+    const id = data?.id;
+    const title = typeof data?.title === 'string' ? data.title.trim() : '';
+    if (typeof id !== 'string' || !/^[a-z0-9-]{10,80}$/.test(id) || !title || title.length > 240) {
+      return json(res, 400, {error: 'Enter a task title of up to 240 characters.'});
+    }
+    const tasks = capturedTasks();
+    if (tasks.some(task => task.id === id)) return json(res, 200, {ok: true});
+    if (fs.existsSync(STATE) && savedCaptureIDs(JSON.parse(fs.readFileSync(STATE, 'utf8')).pages || []).has('capture-' + id)) {
+      return json(res, 200, {ok: true});
+    }
+    if (tasks.length >= 500) return json(res, 409, {error: 'Open Notes to load the captured tasks before adding more.'});
+    tasks.push({id, title});
+    saveCapturedTasks(tasks);
+    return json(res, 201, {ok: true});
+  }
   if (p === '/api/state' && method === 'GET') {
     if (!fs.existsSync(STATE)) return json(res,200,{exists:false,pages:[],activeId:null});
     const data = JSON.parse(fs.readFileSync(STATE,'utf8'));
@@ -84,6 +120,12 @@ async function handle(req,res) {
     backup(force);
     const tmp = STATE + '.tmp';
     fs.writeFileSync(tmp,JSON.stringify({pages:data.pages,activeId:data.activeId})); fs.renameSync(tmp,STATE);
+    const saved = savedCaptureIDs(data.pages);
+    if (saved.size && fs.existsSync(TASK_CAPTURE)) {
+      const tasks = capturedTasks();
+      const remaining = tasks.filter(task => !saved.has('capture-' + task.id));
+      if (remaining.length !== tasks.length) saveCapturedTasks(remaining);
+    }
     return json(res,200,{ok:true});
   }
   if (p === '/api/images' && method === 'POST') return json(res,200,{id:saveImage(await readBody(req,MAX_IMG))});

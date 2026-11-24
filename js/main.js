@@ -16,7 +16,9 @@ window.App = window.App || {};
         <button class='btn' onClick=${A.init}>Try again</button></div>`;
     }
     if (!S.loaded) return h`<div class='boot'>Loading notes…</div>`;
-    return h`<div class='app'><${A.Sidebar} /><${A.Editor} /><${A.SlashMenu} /></div>`;
+    return h`<div class='app'><${A.Sidebar} />
+      ${S.view === 'tasks' ? h`<${A.Tasks} />` : h`<${A.Editor} /><${A.SlashMenu} />`}
+    </div>`;
   }
 
   function mdLine(l) { return A.md.parse(l.replace(/^\s+/, '')); }
@@ -99,7 +101,7 @@ window.App = window.App || {};
   /* One paste handler for the whole page: images anywhere, plain text in editable fields. */
   document.addEventListener('paste', function (e) {
     pasteSeen = true;
-    if (!S.loaded) return;
+    if (!S.loaded || S.view === 'tasks') return;
     var cd = e.clipboardData, file = null;
     if (cd) {
       var items = cd.items || [];
@@ -131,7 +133,7 @@ window.App = window.App || {};
   document.addEventListener('keydown', function (e) {
     if (!S.loaded) return;
     var key = (e.key || '').toLowerCase(), mod = (e.metaKey || e.ctrlKey) && !e.altKey;
-    if (mod && (key === 'z' || key === 'y') && !e.isComposing && !isField(e.target)) {
+    if (S.view === 'notes' && mod && (key === 'z' || key === 'y') && !e.isComposing && !isField(e.target)) {
       e.preventDefault();
       if (e.shiftKey || key === 'y') A.history.redo(); else A.history.undo();
       return;
@@ -149,5 +151,5 @@ window.App = window.App || {};
 
   render(h`<${Root} />`, document.getElementById('app'));
   A.registerTools();
-  A.init();
+  A.init().then(() => A.taskCapture?.sync());
 })();

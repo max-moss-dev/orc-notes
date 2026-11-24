@@ -1,7 +1,7 @@
 window.App = window.App || {};
 (function () {
-  var A = App, listeners = [], saveT = null;
-  var S = A.store = { pages: [], activeId: null, query: '', sideOpen: false, loaded: false, error: '', status: { text: '', bad: false }, focus: null, menu: null };
+  var A = App, listeners = [], saveT = null, saveChain = Promise.resolve();
+  var S = A.store = { pages: [], activeId: null, view: 'tasks', query: '', sideOpen: false, loaded: false, error: '', status: { text: '', bad: false }, focus: null, menu: null };
   A.TYPES = [
     { type: 'p', label: 'Text' }, { type: 'h1', label: 'Heading 1' }, { type: 'h2', label: 'Heading 2' }, { type: 'h3', label: 'Heading 3' },
     { type: 'todo', label: 'To-do list' }, { type: 'bul', label: 'Bulleted list' }, { type: 'num', label: 'Numbered list' },
@@ -30,9 +30,10 @@ window.App = window.App || {};
 
   function doSave() {
     saveT = null;
-    return A.api.saveState({ pages: S.pages, activeId: S.activeId }).then(function () {
+    saveChain = saveChain.then(() => A.api.saveState({ pages: S.pages, activeId: S.activeId })).then(function () {
       A.setStatus('Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     }).catch(function (e) { A.setStatus('Could not save: ' + e.message, true); });
+    return saveChain;
   }
   A.save = function () { clearTimeout(saveT); saveT = setTimeout(doSave, 400); };
   A.flush = function () { if (saveT) { clearTimeout(saveT); doSave(); } };
@@ -55,11 +56,27 @@ window.App = window.App || {};
   /* Every page change goes through here, so undo history (js/history.js) sees it. */
   act.touch = function (p) { p.updated = Date.now(); if (A.history) A.history.record(p); A.save(); A.emit(); };
   act.focus = function (id, pos) { S.focus = { id: id, pos: pos }; A.emit(); };
-  act.select = function (id) { S.activeId = id; S.sideOpen = false; A.save(); A.emit(); };
+  act.showView = function (view) {
+    S.view = view;
+    S.sideOpen = false;
+    S.menu = null;
+    A.emit();
+  };
+  act.select = function (id) { S.activeId = id; act.showView('notes'); A.save(); };
+  act.taskInbox = function () {
+    var page = S.pages.find(function (p) { return p.taskInbox; })
+      || S.pages.find(function (p) { return !p.productive && p.title.trim().toLowerCase() === 'inbox'; });
+    if (!page) {
+      page = makePage('Inbox');
+      S.pages.push(page);
+    }
+    page.taskInbox = true;
+    return page;
+  };
   /* New pages go to the end of the list, just above the New page row. */
   act.newPage = function (title, blocks) {
     var p = makePage(title, blocks);
-    S.pages.push(p); S.activeId = p.id; act.touch(p);
+    S.pages.push(p); S.activeId = p.id; S.view = 'notes'; S.sideOpen = false; act.touch(p);
     return p;
   };
   act.deletePage = function (id) {

@@ -44,9 +44,13 @@ window.App = window.App || {};
         <input class='search' type='search' placeholder='Search' aria-label='Search pages' value=${S.query}
           onInput=${function (e) { S.query = e.target.value; A.emit(); }} />
       </div>
+      <nav class='planning-nav' aria-label='Notes workspace'>
+        <button type='button' aria-pressed=${S.view === 'tasks'} onClick=${function () { A.act.showView('tasks'); }}>Tasks</button>
+        <button type='button' aria-pressed=${S.view === 'notes'} onClick=${function () { A.act.showView('notes'); }}>Notes</button>
+      </nav>
       <div class='list'>
         ${pages.length ? pages.map(function (p) {
-          var cur = p.id === S.activeId, on = armed === p.id, title = p.title.trim() || 'Untitled';
+          var cur = S.view === 'notes' && p.id === S.activeId, on = armed === p.id, title = p.title.trim() || 'Untitled';
           return h`<div key=${p.id} class=${'row' + (cur ? ' cur' : '')}>
             <button type='button' class='item' aria-current=${cur ? 'true' : 'false'} onClick=${function () { A.act.select(p.id); }}>
               ${p.pageIcon && A.icons ? A.icons.view(p.pageIcon, 'side-icon') : null}<span class='t'>${title}</span></button>

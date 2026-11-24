@@ -1,0 +1,136 @@
+window.App = window.App || {};
+(function () {
+  const A = App, S = A.store;
+  const {html: h, useState, useEffect} = window.OrcUI;
+
+  function title(page) { return page.title.trim() || 'Untitled'; }
+
+  function rows() {
+    return S.pages.flatMap(page => {
+      const priorities = A.priorities ? A.priorities.states(page) : {};
+      return page.blocks.filter(block => block.type === 'todo' && (block.text || '').trim()).map(block => ({
+        page, block, priority: A.priorities?.number(block),
+        next: priorities[block.id] === 'next',
+        scheduled: Number(block.schedule?.at) || 0,
+      }));
+    }).sort((a, b) => Number(b.next) - Number(a.next)
+      || (a.priority ?? Infinity) - (b.priority ?? Infinity)
+      || (a.scheduled || Infinity) - (b.scheduled || Infinity));
+  }
+
+  function openNote({page, block}) {
+    A.act.select(page.id);
+    A.act.focus(block.id, 'end');
+  }
+
+  function complete({page, block}) {
+    block.checked = !block.checked;
+    if (block.checked) A.timer.stopBlock(block);
+    A.act.touch(page);
+  }
+
+  function taskRow(item) {
+    const {page, block, scheduled, priority, next} = item;
+    const name = block.text.trim();
+    const detail = [
+      title(page), block.pausedAt ? 'Paused' : null,
+      scheduled && A.schedule?.when ? A.schedule.when(scheduled) : null,
+    ].filter(Boolean).join(' · ');
+    return h`<li key=${block.id} class=${'planning-row' + (block.checked ? ' is-done' : '')}>
+      <input type='checkbox' checked=${!!block.checked} aria-label=${(block.checked ? 'Reopen ' : 'Complete ') + name}
+        onChange=${() => complete(item)} />
+      <button type='button' class='planning-task' title=${name} onClick=${() => openNote(item)}>
+        <span>${name}</span><small>${detail}</small>
+      </button>
+      ${!block.checked && priority != null ? h`<span class=${'planning-priority' + (next ? ' is-next' : '')}>${next ? 'Next' : '#' + priority}</span>` : null}
+      ${!block.checked ? h`<button type='button' class='btn planning-start' aria-label=${(block.pausedAt ? 'Resume ' : 'Start ') + name}
+        onClick=${() => A.timer.toggle(page, block)}>${block.pausedAt ? 'Resume' : 'Start'}</button>` : null}
+    </li>`;
+  }
+
+  A.Tasks = function Tasks() {
+    const [query, setQuery] = useState('');
+    const [draft, setDraft] = useState('');
+    const [target, setTarget] = useState('');
+    const [showDone, setShowDone] = useState(false);
+    const [, tick] = useState(0);
+    const current = A.taskPauses.current();
+    const running = !!current?.block.startedAt;
+    useEffect(() => {
+      if (!running) return;
+      const timer = setInterval(() => tick(n => n + 1), 1000);
+      return () => clearInterval(timer);
+    }, [running]);
+
+    const search = query.trim().toLowerCase();
+    const all = rows();
+    const visible = all.filter(({page, block}) => !search
+      || (block.text + ' ' + title(page)).toLowerCase().includes(search));
+    const ready = visible.filter(({block}) => !block.checked && current?.block !== block);
+    const done = visible.filter(({block}) => block.checked);
+    const selectedTarget = A.act.find(target)?.id || '';
+
+    function add(event) {
+      event.preventDefault();
+      const text = draft.trim();
+      if (!text) return;
+      const page = A.act.find(selectedTarget) || A.act.taskInbox();
+      const last = page.blocks[page.blocks.length - 1];
+      const beforeBlank = last && last.type === 'p' && !last.parentId && !last.text.trim();
+      A.act.insert(page, page.blocks.length - (beforeBlank ? 1 : 0), A.blk('todo', text));
+      setDraft('');
+    }
+
+    return h`<main class='planning'>
+      <div class='planning-inner'>
+        <header class='planning-header'>
+          <button type='button' class='btn toggle' aria-label='Show notes sidebar'
+            onClick=${() => { S.sideOpen = !S.sideOpen; A.emit(); }}>Pages</button>
+          <h1>Tasks</h1>
+          <input type='search' class='search' placeholder='Find a task or note' aria-label='Find a task or note'
+            value=${query} onInput=${event => setQuery(event.target.value)} />
+        </header>
+
+        <form class='planning-capture' onSubmit=${add}>
+          <input type='text' class='search' aria-label='New task' placeholder='What needs doing?' required maxlength='240'
+            value=${draft} onInput=${event => setDraft(event.target.value)} />
+          <select aria-label='Save task to note' value=${selectedTarget} onChange=${event => setTarget(event.target.value)}>
+            <option value=''>Inbox</option>
+            ${S.pages.filter(page => !page.productive && !page.taskInbox && page.title.toLowerCase().trim() !== 'inbox')
+              .map(page => h`<option key=${page.id} value=${page.id}>${title(page)}</option>`)}
+          </select>
+          <button type='submit' class='btn planning-add' disabled=${!draft.trim()}>Add task</button>
+        </form>
+
+        ${current ? h`<section class='planning-current' aria-label='Current task'>
+          <div>
+            <p class='planning-state'>${running ? 'In progress' : 'Paused'}</p>
+            <button type='button' class='planning-task' onClick=${() => openNote(current)}>
+              <span>${current.block.text.trim() || 'To-do'}</span><small>${title(current.page)}</small>
+            </button>
+          </div>
+          <div class='planning-timer'>
+            <span>${A.timer.format(A.timer.totalMs(current.block), true)}</span>
+            <button type='button' class='btn' onClick=${() => running
+              ? A.taskPauses.pause(current.page, current.block) : A.taskPauses.resume(current.page, current.block)}>
+              ${running ? 'Pause' : 'Resume'}
+            </button>
+            <button type='button' class='btn' onClick=${() => A.taskPauses.stop(current.page, current.block)}>Stop</button>
+          </div>
+        </section>` : null}
+
+        <section class='planning-section'>
+          <h2>Up next <span>${ready.length}</span></h2>
+          ${ready.length ? h`<ul>${ready.map(taskRow)}</ul>`
+            : h`<p class='planning-empty'>${search ? 'No open tasks match.' : 'No tasks queued. Add one above.'}</p>`}
+        </section>
+
+        ${done.length ? h`<section class='planning-section planning-completed'>
+          <button type='button' class='planning-done-toggle' aria-expanded=${showDone}
+            onClick=${() => setShowDone(!showDone)}>Completed <span>${done.length}</span><span aria-hidden='true'>${showDone ? '−' : '+'}</span></button>
+          ${showDone ? h`<ul>${done.map(taskRow)}</ul>` : null}
+        </section>` : null}
+      </div>
+    </main>`;
+  };
+})();
