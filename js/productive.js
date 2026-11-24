@@ -317,7 +317,7 @@ window.App = window.App || {};
       if (live && !ours) {
         var entry = inc['time_entries:' + (rel(live, 'time_entry') || {}).id], task = entry && inc['tasks:' + (rel(entry, 'task') || {}).id];
         var started = Date.parse(live.attributes.started_at), base = entry ? (Number(entry.attributes.time) || 0) * 60000 : 0;
-        content = { id: 'productive', title: task ? task.attributes.title : 'Productive timer', subtitle: 'Productive timer', icon: 'clock.fill', startedAt: started - base };
+        content = { id: 'productive', title: task ? task.attributes.title : 'Productive timer', subtitle: 'Productive timer', image: A.productiveIcon, startedAt: started - base };
         /* The task's estimate in Productive is its time limit: used = time worked on the task so far + this run. */
         var ta = task && task.attributes || {}, tid = task ? task.id : '', own = ownLimit(tid), est = own || (Number(ta.initial_estimate) || 0) * 60000;
         /* Productive's estimate counts all time on the task; a limit set here counts the time the island shows (today on the entry). */
@@ -382,7 +382,7 @@ window.App = window.App || {};
   P.paused = load(PAUSE_KEY, null);
   function setPaused(v) { if (P.paused === v) return; P.paused = v; store(PAUSE_KEY, v); }
   function pausedContent(p) {
-    return { id: 'productive', title: p.title, subtitle: 'Paused · timer stopped in Productive', icon: 'pause.fill', tint: '#AAAAAA', trailing: P.format(p.totalMs),
+    return { id: 'productive', title: p.title, subtitle: 'Paused · timer stopped in Productive', image: A.productiveIcon, tint: '#AAAAAA', trailing: P.format(p.totalMs),
       actions: [{ id: 'productive-resume', title: 'Resume timer', icon: 'play.fill' }, { id: 'productive-open', title: 'Open task', icon: 'arrow.up.right.square' },
         { id: 'productive-stop', title: 'Dismiss', icon: 'stop.fill' }] };
   }

@@ -9,6 +9,14 @@ window.App = window.App || {};
   var edit = $('edit-limit'), form = $('limit-form'), hours = $('hours'), mins = $('minutes'), removeBtn = $('remove'), cancel = $('cancel-limit'), save = $('save'), editLabel = $('edit-limit-label');
   var bar = $('limit-progress'), fill = $('limit-progress-fill');
   if (!transport || !edit || !form || !hours || !mins || !removeBtn || !cancel || !save || !task || !page || !remaining || !elapsed || !stop || !actions || !pause || !open) return;
+  var notesIcon = document.querySelector('.task-icon svg');
+  var productiveIcon = document.createElement('img');
+  productiveIcon.src = App.productiveIcon;
+  productiveIcon.alt = '';
+  productiveIcon.width = 21;
+  productiveIcon.height = 21;
+  productiveIcon.hidden = true;
+  if (notesIcon) notesIcon.after(productiveIcon);
   var view = null, noTask = true, ticker = null, pending = false;
   var keep = [edit, pause, stop, open];
   function two(n) { return n < 10 ? '0' + n : '' + n; }
@@ -42,6 +50,10 @@ window.App = window.App || {};
   }
   function layout() {
     if (!view || !noTask) return;
+    if (notesIcon) {
+      notesIcon.style.display = 'none';
+      productiveIcon.hidden = false;
+    }
     actions.hidden = false;
     Array.prototype.forEach.call(actions.querySelectorAll('button'), function (button) { button.hidden = keep.indexOf(button) < 0; button.disabled = pending; });
     set(pauseLabel, view.paused ? 'Resume' : 'Pause');
@@ -63,6 +75,10 @@ window.App = window.App || {};
     window.dispatchEvent(new Event('resize')); hours.focus({ preventScroll: true });
   }
   function restore() {
+    if (notesIcon) {
+      notesIcon.style.removeProperty('display');
+      productiveIcon.hidden = true;
+    }
     closeForm();
     if (bar) bar.hidden = true; document.body.removeAttribute('data-status');
     clearInterval(ticker); ticker = null;
