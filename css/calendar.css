@@ -1,0 +1,7 @@
+.planning-capture{flex-wrap:wrap}
+.planning-capture input[type='datetime-local']{height:34px;border:1px solid var(--border);border-radius:var(--r-s);background:var(--bg);color:var(--fg);font:inherit;font-size:13px;padding:0 8px;font-variant-numeric:tabular-nums}
+.planning-capture input[type='datetime-local']:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.planning-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-8px 0 18px}
+.planning-tools .btn{height:28px;font-size:12px}
+.planning-tools .hint{color:var(--fg-muted);font-size:12px;min-width:0;overflow-wrap:anywhere}
+.planning-tools input[type='file']{display:none}

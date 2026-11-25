@@ -1,7 +1,7 @@
 window.App = window.App || {};
 (function () {
   const A = App, S = A.store;
-  const {html: h, useState, useEffect} = window.OrcUI;
+  const {html: h, useState, useEffect, useRef} = window.OrcUI;
 
   function title(page) { return page.title.trim() || 'Untitled'; }
 
@@ -73,8 +73,11 @@ window.App = window.App || {};
   A.Tasks = function Tasks() {
     const [query, setQuery] = useState('');
     const [draft, setDraft] = useState('');
+    const [when, setWhen] = useState('');
     const [target, setTarget] = useState('');
     const [showDone, setShowDone] = useState(false);
+    const [note, setNote] = useState('');
+    const fileRef = useRef(null);
     const [, tick] = useState(0);
     const current = A.taskPauses.current();
     const running = !!current?.block.startedAt;
@@ -96,11 +99,29 @@ window.App = window.App || {};
       event.preventDefault();
       const text = draft.trim();
       if (!text) return;
+      const at = when ? new Date(when).getTime() : 0;
       const page = A.act.find(selectedTarget) || A.act.taskInbox();
       const last = page.blocks[page.blocks.length - 1];
       const beforeBlank = last && last.type === 'p' && !last.parentId && !last.text.trim();
-      A.act.insert(page, page.blocks.length - (beforeBlank ? 1 : 0), A.blk('todo', text));
-      setDraft('');
+      const block = A.blk('todo', text);
+      if (at && isFinite(at)) block.schedule = {at};
+      A.act.insert(page, page.blocks.length - (beforeBlank ? 1 : 0), block);
+      setNote(block.schedule && A.schedule?.when ? 'Reminder set for ' + A.schedule.when(at) + '.' : '');
+      setDraft(''); setWhen('');
+    }
+
+    function exportIcs() {
+      try { setNote('Exported ' + A.calendar.exportAll() + ' task(s) to notes-tasks.ics.'); }
+      catch (error) { setNote(error.message || String(error)); }
+    }
+
+    function importIcs(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      A.calendar.importFile(file).then(r => {
+        setNote(r.total ? 'Imported ' + r.added + ' event(s) to Inbox' + (r.skipped ? ', skipped ' + r.skipped + ' (past or already added).' : '.') : 'No events found in this file.');
+      }).catch(error => setNote('Could not import: ' + (error.message || error)));
     }
 
     return h`<main class='planning'>
@@ -116,6 +137,8 @@ window.App = window.App || {};
         <form class='planning-capture' onSubmit=${add}>
           <input type='text' class='search' aria-label='New task' placeholder='What needs doing?' required maxlength='240'
             value=${draft} onInput=${event => setDraft(event.target.value)} />
+          <input type='datetime-local' aria-label='Remind at (optional)' title='Time for the task (optional): a reminder appears in the notch and as a notification'
+            value=${when} onInput=${event => setWhen(event.target.value)} />
           <select aria-label='Save task to note' value=${selectedTarget} onChange=${event => setTarget(event.target.value)}>
             <option value=''>Inbox</option>
             ${S.pages.filter(page => !page.productive && !page.taskInbox && page.title.toLowerCase().trim() !== 'inbox')
@@ -123,6 +146,13 @@ window.App = window.App || {};
           </select>
           <button type='submit' class='btn planning-add' disabled=${!draft.trim()}>Add task</button>
         </form>
+
+        <div class='planning-tools'>
+          <button type='button' class='btn' onClick=${exportIcs}>Export .ics</button>
+          <button type='button' class='btn' onClick=${() => fileRef.current && fileRef.current.click()}>Import .ics</button>
+          <input ref=${fileRef} type='file' accept='.ics,text/calendar' aria-label='Import calendar file' onChange=${importIcs} />
+          <span class='hint' role='status' aria-live='polite'>${note || 'Calendar: export scheduled tasks or import events from a .ics file.'}</span>
+        </div>
 
         ${current ? h`<section class='planning-current' aria-label='Current task'>
           <div>
