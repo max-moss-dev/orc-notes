@@ -1,7 +1,7 @@
 window.App = window.App || {};
 (function () {
   var A = App, listeners = [], saveT = null, saveChain = Promise.resolve();
-  var S = A.store = { pages: [], activeId: null, view: 'tasks', query: '', sideOpen: false, loaded: false, error: '', status: { text: '', bad: false }, focus: null, menu: null };
+  var S = A.store = { pages: [], activeId: null, view: 'notes', query: '', sideOpen: false, loaded: false, error: '', status: { text: '', bad: false }, focus: null, menu: null };
   A.TYPES = [
     { type: 'p', label: 'Text' }, { type: 'h1', label: 'Heading 1' }, { type: 'h2', label: 'Heading 2' }, { type: 'h3', label: 'Heading 3' },
     { type: 'todo', label: 'To-do list' }, { type: 'bul', label: 'Bulleted list' }, { type: 'num', label: 'Numbered list' },

@@ -1,6 +1,6 @@
 window.App = window.App || {};
 /* To-do schedule and icon: the "Schedule…" and "Icon…" items of a to-do's context menu, their dialogs, the icon beside
-   the to-do and the line under it. Reminders themselves run in schedule.js. */
+   the to-do and the line under it. Reminders themselves run in schedule.js; repeating runs in repeat.js. */
 (function () {
   var A = App, S = A.store, U = window.OrcUI, h = U.html, orc = window.orc || {};
   var SF = { idea: 'lightbulb.fill', info: 'info.circle.fill', warning: 'exclamationmark.triangle.fill', check: 'checkmark.circle.fill',
@@ -19,7 +19,10 @@ window.App = window.App || {};
   /* The line under a to-do: its schedule, then the Productive details. */
   A.rowMeta = function (b) {
     var out = [], s = b.type === 'todo' && A.schedule ? A.schedule.of(b) : null;
-    if (s) out.push('Scheduled ' + A.schedule.when(s.at) + (A.sounds && s.sound !== 'none' ? ' · alarm ' + A.sounds.name(s.sound) : ''));
+    if (s) {
+      var again = A.repeat ? A.repeat.labelOf(b) : '';
+      out.push('Scheduled ' + A.schedule.when(s.at) + (again ? ' · repeats ' + again : '') + (A.sounds && s.sound !== 'none' ? ' · alarm ' + A.sounds.name(s.sound) : ''));
+    }
     var p = b.productive && A.productive && A.productive.line ? A.productive.line(b.productive) : '';
     if (p) out.push(p);
     return out.length ? out.join('  ·  ') : null;
@@ -89,6 +92,7 @@ window.App = window.App || {};
     var start = s.at ? new Date(Number(s.at)) : (function () { var d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); return d; })();
     var ds = U.useState(dateValue(start)), date = ds[0], setDate = ds[1];
     var ts = U.useState(timeValue(start)), time = ts[0], setTime = ts[1];
+    var rp = U.useState(A.repeat.days(b)), days = rp[0], setDays = rp[1];
     var ls = U.useState(s.lead == null ? '' : String(s.lead)), lead = ls[0], setLead = ls[1];
     var ns = U.useState(s.notify == null ? setting('scheduleNotify', true) !== false : !!s.notify), notify = ns[0], setNotify = ns[1];
     var defSound = setting('scheduleSound', 'chime') || 'chime';
@@ -122,12 +126,15 @@ window.App = window.App || {};
       try {
         var at = new Date(date + 'T' + time).getTime();
         if (!isFinite(at)) throw new Error('Pick a date and a time.');
+        var chosen = A.repeat.clean(days);
+        if (chosen.length) at = A.repeat.align(at, chosen, at);
         var next = { at: at };
+        if (chosen.length) next.repeat = { days: chosen };
         var l = minutes(lead, 'Notch time'); if (l !== undefined) next.lead = l;
         if (notify !== (setting('scheduleNotify', true) !== false)) next.notify = notify;
         if (sound) next.sound = sound;
         b.schedule = next; A.act.touch(found.page);
-        A.setStatus('Scheduled for ' + A.schedule.when(at) + '.'); props.close();
+        A.setStatus('Scheduled for ' + A.schedule.when(at) + (chosen.length ? ' · repeats ' + A.repeat.label(chosen) : '') + '.'); props.close();
       } catch (err) { setError(err.message); }
     }
     var defLead = setting('scheduleLeadMinutes', 10);
@@ -138,6 +145,7 @@ window.App = window.App || {};
           <label>Date<input type='date' required value=${date} onInput=${function (e) { setDate(e.target.value); setError(''); }} /></label>
           <label>Time<input type='time' required value=${time} onInput=${function (e) { setTime(e.target.value); setError(''); }} /></label>
         </div>
+        <${A.RepeatPicker} days=${days} onChange=${setDays} />
         <label class='todo-extra-row'>Show in the notch<input type='number' min='0' max='10080' step='1' placeholder=${String(defLead)} value=${lead} onInput=${function (e) { setLead(e.target.value); }} /><span>min before</span></label>
         <label class='todo-extra-row'>Alarm sound<select value=${sound} onChange=${function (e) { setSound(e.target.value); }}>
           <option value=''>${'Default (' + A.sounds.name(defSound) + ')'}</option>
@@ -147,7 +155,7 @@ window.App = window.App || {};
           <input ref=${fileRef} type='file' accept='audio/*,.mp3,.m4a,.wav,.aac,.ogg,.aiff' hidden onChange=${addSound} /></div>
         ${sound && sound.indexOf('c-') === 0 ? h`<div class='todo-extra-row'><button type='button' class='btn' onClick=${function () { A.sounds.remove(sound); setSound(''); setVersion(version + 1); A.setStatus('Sound removed.'); }}>Remove “${A.sounds.name(sound)}”</button></div>` : null}
         <label class='todo-extra-row'><input type='checkbox' checked=${notify} onChange=${function (e) { setNotify(e.target.checked); }} />Also send a notification when it starts</label>
-        <p>Empty fields use the defaults in Settings → App settings → Notes.</p>
+        <p>Empty fields use the defaults in Settings → App settings → Notes. A repeating task opens again on the next chosen day when you finish it.</p>
         ${error ? h`<div class='timer-error' role='alert'>${error}</div>` : null}
         <div class='timer-edit-actions'><button type='submit' class='btn'>Save</button>${b.schedule ? h`<button type='button' class='btn' onClick=${function () { delete b.schedule; A.act.touch(found.page); A.setStatus('Schedule removed.'); props.close(); }}>Remove</button>` : null}<button type='button' class='btn' onClick=${props.close}>Cancel</button></div>
       </form>

@@ -63,3 +63,16 @@
 .planning-current { border-color: color-mix(in srgb, var(--good) 28%, var(--border)); background: color-mix(in srgb, var(--good) 7%, var(--bg)); }
 .planning-state { color: var(--good); }
 .planning-state[data-paused] { color: var(--warn); }
+
+/* Pages come first; Tasks is a quiet entry pinned under the page list. */
+.side-label{padding:4px 20px 2px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-muted);opacity:.8}
+.side-tasks{display:flex;align-items:center;gap:8px;margin:0 8px 8px;padding:8px 10px;border:0;border-radius:var(--r-s);background:none;color:var(--fg-muted);font-size:13px;text-align:left;cursor:pointer}
+.side-tasks:hover{background:var(--surface);color:var(--fg)}
+.side-tasks.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-weight:600}
+.side-tasks svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.side-tasks .t{flex:1;min-width:0}
+.side-count{font-size:11px;font-variant-numeric:tabular-nums;color:var(--fg-muted);padding:1px 7px;border-radius:99px;background:var(--surface)}
+.side-tasks.on .side-count{background:color-mix(in srgb,var(--accent) 16%,var(--bg));color:var(--accent)}
+.side-live{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+@media (prefers-reduced-motion:no-preference){.side-live{animation:side-pulse 2s ease-in-out infinite}.side-tasks{transition:background-color .14s ease-out,color .14s ease-out}}
+@keyframes side-pulse{50%{opacity:.35}}

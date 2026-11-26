@@ -17,6 +17,11 @@ window.App = window.App || {};
       if (!q) return true;
       return (p.title + ' ' + p.blocks.map(function (b) { return b.text || ''; }).join(' ')).toLowerCase().indexOf(q) !== -1;
     });
+    var open = 0, cur0 = A.taskPauses && A.taskPauses.current ? A.taskPauses.current() : null;
+    var running = !!(cur0 && cur0.block && cur0.block.startedAt);
+    S.pages.forEach(function (p) {
+      p.blocks.forEach(function (b) { if (b.type === 'todo' && !b.checked && (b.text || '').trim()) open++; });
+    });
     function newPage() {
       var p = A.act.newPage('', null);
       A.act.focus('title', 0);
@@ -40,14 +45,11 @@ window.App = window.App || {};
     }
 
     return h`<aside id='side' class=${S.sideOpen ? 'open' : ''}>
-      <nav class='planning-nav' aria-label='Notes workspace'>
-        <button type='button' aria-pressed=${S.view === 'tasks'} onClick=${function () { A.act.showView('tasks'); }}>Tasks</button>
-        <button type='button' aria-pressed=${S.view === 'notes'} onClick=${function () { A.act.showView('notes'); }}>Notes</button>
-      </nav>
       <div class='side-top'>
         <input class='search' type='search' placeholder='Search' aria-label='Search pages' value=${S.query}
           onInput=${function (e) { S.query = e.target.value; A.emit(); }} />
       </div>
+      <div class='side-label'>Pages</div>
       <div class='list'>
         ${pages.length ? pages.map(function (p) {
           var cur = S.view === 'notes' && p.id === S.activeId, on = armed === p.id, title = p.title.trim() || 'Untitled';
@@ -68,6 +70,13 @@ window.App = window.App || {};
           </button>
         </div>
       </div>
+      <button type='button' class=${'side-tasks' + (S.view === 'tasks' ? ' on' : '')} aria-pressed=${S.view === 'tasks'}
+        title=${running ? 'Tasks (a timer is running)' : 'Tasks'} onClick=${function () { A.act.showView(S.view === 'tasks' ? 'notes' : 'tasks'); }}>
+        <svg viewBox='0 0 24 24' aria-hidden='true'><rect x='4' y='4' width='16' height='16' rx='4'/><path d='M8.5 12.5l2.5 2.5 4.5-5'/></svg>
+        <span class='t'>Tasks</span>
+        ${running ? h`<i class='side-live' aria-label='Timer running'></i>` : null}
+        ${open ? h`<span class='side-count'>${open}</span>` : null}
+      </button>
       <div class=${'side-foot' + (S.status.bad ? ' bad' : '')} aria-live='polite'>${S.status.text}</div>
     </aside>`;
   };

@@ -35,6 +35,7 @@ window.App = window.App || {};
     const detail = [
       block.pausedAt ? 'Paused' : null,
       scheduled && A.schedule?.when ? A.schedule.when(scheduled) : null,
+      A.repeat?.labelOf(block) || null,
     ].filter(Boolean).join(' · ');
     return h`<li key=${block.id} class=${'planning-row' + (block.checked ? ' is-done' : '')}>
       <label class='planning-checkbox'>
@@ -74,6 +75,7 @@ window.App = window.App || {};
     const [query, setQuery] = useState('');
     const [draft, setDraft] = useState('');
     const [when, setWhen] = useState('');
+    const [days, setDays] = useState([]);
     const [target, setTarget] = useState('');
     const [showDone, setShowDone] = useState(false);
     const [note, setNote] = useState('');
@@ -99,15 +101,21 @@ window.App = window.App || {};
       event.preventDefault();
       const text = draft.trim();
       if (!text) return;
-      const at = when ? new Date(when).getTime() : 0;
+      let at = when ? new Date(when).getTime() : 0;
+      const repeat = at && isFinite(at) ? A.repeat.clean(days) : [];
+      if (repeat.length) at = A.repeat.align(at, repeat, at);
       const page = A.act.find(selectedTarget) || A.act.taskInbox();
       const last = page.blocks[page.blocks.length - 1];
       const beforeBlank = last && last.type === 'p' && !last.parentId && !last.text.trim();
       const block = A.blk('todo', text);
-      if (at && isFinite(at)) block.schedule = {at};
+      if (at && isFinite(at)) {
+        block.schedule = {at};
+        if (repeat.length) block.schedule.repeat = {days: repeat};
+      }
       A.act.insert(page, page.blocks.length - (beforeBlank ? 1 : 0), block);
-      setNote(block.schedule && A.schedule?.when ? 'Reminder set for ' + A.schedule.when(at) + '.' : '');
-      setDraft(''); setWhen('');
+      setNote(block.schedule && A.schedule?.when
+        ? 'Reminder set for ' + A.schedule.when(at) + (repeat.length ? ' · repeats ' + A.repeat.label(repeat) : '') + '.' : '');
+      setDraft(''); setWhen(''); setDays([]);
     }
 
     function exportIcs() {
@@ -145,13 +153,14 @@ window.App = window.App || {};
               .map(page => h`<option key=${page.id} value=${page.id}>${title(page)}</option>`)}
           </select>
           <button type='submit' class='btn planning-add' disabled=${!draft.trim()}>Add task</button>
+          <${A.RepeatPicker} days=${days} disabled=${!when} onChange=${setDays} />
         </form>
 
         <div class='planning-tools'>
           <button type='button' class='btn' onClick=${exportIcs}>Export .ics</button>
           <button type='button' class='btn' onClick=${() => fileRef.current && fileRef.current.click()}>Import .ics</button>
           <input ref=${fileRef} type='file' accept='.ics,text/calendar' aria-label='Import calendar file' onChange=${importIcs} />
-          <span class='hint' role='status' aria-live='polite'>${note || 'Calendar: export scheduled tasks or import events from a .ics file.'}</span>
+          <span class='hint' role='status' aria-live='polite'>${note || 'Pick a date and time to repeat a task on chosen weekdays. Calendar: export scheduled tasks or import events from a .ics file.'}</span>
         </div>
 
         ${current ? h`<section class='planning-current' aria-label='Current task'>
