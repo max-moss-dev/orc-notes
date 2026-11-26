@@ -1,0 +1,7 @@
+/* Compensate for the active row's horizontal shift without changing its height. */
+.block.todo.active{padding-left:6px;padding-top:0;padding-bottom:0}
+.block.todo.active.empty::before{left:6px;top:0}
+
+/* Use a lighter active background in both appearances. */
+:root{--todo-act-bg:#f2f6fd}
+@media(prefers-color-scheme:dark){:root{--todo-act-bg:#29384d}}

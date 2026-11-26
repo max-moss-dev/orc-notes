@@ -1,0 +1,735 @@
+{
+  "backend" : {
+    "args" : [
+
+    ],
+    "entry" : "server.js",
+    "runtime" : "node",
+    "servesUI" : false
+  },
+  "connections" : [
+    {
+      "access" : "write",
+      "id" : "productive",
+      "reason" : "Notes imports your open Productive tasks, runs a Productive timer while you track a task and shows timers started in Productive in the island."
+    }
+  ],
+  "details" : "Page configuration with a persistent default block type, automatic default rows on Enter, and custom context menus throughout Notes.",
+  "entry" : "index.html",
+  "icon" : "note.text",
+  "id" : "notes",
+  "kind" : "runtimeWeb",
+  "name" : "Notes",
+  "permissions" : [
+    "clipboard",
+    "imageGeneration",
+    "notifications",
+    "openURL"
+  ],
+  "projectPath" : "",
+  "schemaVersion" : 1,
+  "settings" : [
+    {
+      "default" : 10,
+      "group" : "Scheduled tasks",
+      "id" : "scheduleLeadMinutes",
+      "max" : 10080,
+      "min" : 0,
+      "note" : "Minutes before a scheduled to-do starts that it waits in the notch. Each to-do can set its own in Schedule.",
+      "step" : 1,
+      "title" : "Show in the notch before",
+      "type" : "number"
+    },
+    {
+      "default" : "chime",
+      "group" : "Scheduled tasks",
+      "id" : "scheduleSound",
+      "note" : "Rings for up to a minute when a scheduled to-do starts. Each to-do can pick its own, or one of your own files, in Schedule.",
+      "options" : [
+        {
+          "title" : "Chime",
+          "value" : "chime"
+        },
+        {
+          "title" : "Bell",
+          "value" : "bell"
+        },
+        {
+          "title" : "Digital",
+          "value" : "digital"
+        },
+        {
+          "title" : "Marimba",
+          "value" : "marimba"
+        },
+        {
+          "title" : "Rise",
+          "value" : "rise"
+        },
+        {
+          "title" : "Soft pulse",
+          "value" : "soft"
+        },
+        {
+          "title" : "No sound",
+          "value" : "none"
+        }
+      ],
+      "title" : "Alarm sound",
+      "type" : "choice"
+    },
+    {
+      "default" : true,
+      "group" : "Scheduled tasks",
+      "id" : "scheduleNotify",
+      "note" : "Also send a notification when a scheduled to-do starts (the only alarm when the island is off). Each to-do can turn it off in Schedule.",
+      "title" : "Notify when a to-do starts",
+      "type" : "toggle"
+    },
+    {
+      "default" : 5,
+      "group" : "Task timers",
+      "id" : "taskWarningMinutes",
+      "max" : 120,
+      "min" : 0,
+      "note" : "Minutes before a task's time limit to show orange. Set 0 to disable orange warnings. Red starts at the limit.",
+      "step" : 1,
+      "title" : "Warning before limit",
+      "type" : "number"
+    },
+    {
+      "default" : "alternate",
+      "group" : "Dynamic Island",
+      "id" : "islandOverLimitDisplay",
+      "note" : "Uses the same display mode before and after the limit, in both Island views.",
+      "options" : [
+        {
+          "title" : "Alternate total time and time left \/ overtime",
+          "value" : "alternate"
+        },
+        {
+          "title" : "Total elapsed time",
+          "value" : "total"
+        },
+        {
+          "title" : "Time left \/ overtime",
+          "value" : "overtime"
+        }
+      ],
+      "title" : "Time display",
+      "type" : "choice"
+    },
+    {
+      "default" : 25,
+      "group" : "Dynamic Island",
+      "id" : "islandTotalSeconds",
+      "max" : 120,
+      "min" : 2,
+      "note" : "Alternate mode: seconds total time appears before time left or overtime.",
+      "step" : 1,
+      "title" : "Show total time for",
+      "type" : "number"
+    },
+    {
+      "default" : 5,
+      "group" : "Dynamic Island",
+      "id" : "islandOvertimeSeconds",
+      "max" : 60,
+      "min" : 1,
+      "note" : "Alternate mode: seconds time left or overtime appears before returning to total time.",
+      "step" : 1,
+      "title" : "Show time left \/ overtime for",
+      "type" : "number"
+    },
+    {
+      "default" : true,
+      "group" : "Dynamic Island",
+      "id" : "islandShowProgress",
+      "note" : "Show task-limit progress alongside the time.",
+      "title" : "Show progress circle",
+      "type" : "toggle"
+    }
+  ],
+  "shortcuts" : [
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "A"
+      ],
+      "title" : "Select focused row content; otherwise select all rows"
+    },
+    {
+      "group" : "Pages",
+      "keys" : [
+        "⌘",
+        "N"
+      ],
+      "title" : "New page"
+    },
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "Z"
+      ],
+      "title" : "Undo"
+    },
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "⇧",
+        "Z"
+      ],
+      "title" : "Redo"
+    },
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "Y"
+      ],
+      "title" : "Redo (alternate)"
+    },
+    {
+      "group" : "Editing",
+      "keys" : [
+        "⌘",
+        "V"
+      ],
+      "title" : "Paste text or image"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "T"
+      ],
+      "title" : "Text component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "1"
+      ],
+      "title" : "Heading 1 component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "2"
+      ],
+      "title" : "Heading 2 component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "3"
+      ],
+      "title" : "Heading 3 component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "D"
+      ],
+      "title" : "To-do component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "B"
+      ],
+      "title" : "Bulleted list component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "N"
+      ],
+      "title" : "Numbered list component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "Q"
+      ],
+      "title" : "Quote component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "A"
+      ],
+      "title" : "Callout component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "C"
+      ],
+      "title" : "Code component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "G"
+      ],
+      "title" : "Table component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "L"
+      ],
+      "title" : "Divider component"
+    },
+    {
+      "group" : "Components",
+      "keys" : [
+        "⌥",
+        "I"
+      ],
+      "title" : "Image component"
+    },
+    {
+      "group" : "Tasks",
+      "keys" : [
+        "⌘",
+        "S"
+      ],
+      "title" : "Start or stop focused to-do timer"
+    },
+    {
+      "group" : "Tasks",
+      "keys" : [
+        "Tab"
+      ],
+      "title" : "Nest to-do under previous to-do"
+    },
+    {
+      "group" : "Tasks",
+      "keys" : [
+        "⇧",
+        "Tab"
+      ],
+      "title" : "Move subtask out one level"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⌘",
+        "⏎"
+      ],
+      "title" : "Toggle to-do completion; otherwise add text below"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⏎"
+      ],
+      "title" : "Add next block; exit empty subblock; line break in code, quote or callout"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⇧",
+        "⏎"
+      ],
+      "title" : "Exit nested block; otherwise insert nested block or line break in code"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⌘",
+        "⇧",
+        "↑"
+      ],
+      "title" : "Move block up"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "⌘",
+        "⇧",
+        "↓"
+      ],
+      "title" : "Move block down"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "Backspace"
+      ],
+      "title" : "Convert block to text at its start; delete selected object"
+    },
+    {
+      "group" : "Blocks",
+      "keys" : [
+        "Delete"
+      ],
+      "title" : "Delete selected object"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "⌘",
+        "C"
+      ],
+      "title" : "Copy selected image"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "⌘",
+        "X"
+      ],
+      "title" : "Cut selected image"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "←"
+      ],
+      "title" : "Shrink focused image resize handle"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "→"
+      ],
+      "title" : "Grow focused image resize handle"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "⇧",
+        "←"
+      ],
+      "title" : "Shrink image by a larger step"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "⇧",
+        "→"
+      ],
+      "title" : "Grow image by a larger step"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "Home"
+      ],
+      "title" : "Set focused image resize handle to 10%"
+    },
+    {
+      "group" : "Images",
+      "keys" : [
+        "End"
+      ],
+      "title" : "Set focused image resize handle to 100%"
+    },
+    {
+      "group" : "Navigation",
+      "keys" : [
+        "⎋"
+      ],
+      "title" : "Close menu or dialog; cancel image resize or link editing"
+    }
+  ],
+  "skills" : [
+    {
+      "description" : "How pages and blocks work in Notes.",
+      "instructions" : "A page has a title and an ordered list of blocks. Text block types: p (text), h1, h2, h3 (headings), todo (checkbox, has checked), bul (bullet), num (numbered list; numbers count consecutive num blocks), quote, callout (has an icon, change it with setCalloutIcon), code (text may contain newlines; has a language, set it with setCodeLanguage so it is syntax highlighted). Object types: hr (divider), table (rows: array of rows, each an array of cell strings; the first row is the header) and img (image, created only with addImage). Call getPage first to get block ids and their order before updateBlock, moveBlock, deleteBlock, setCodeLanguage, setCalloutIcon or addBlocks with afterBlockId. After adding a code block with addBlocks, call setCodeLanguage with the returned block id. To edit a table, pass the full new rows to updateBlock. moveBlock takes the final 0-based index. Omit pageId to act on the page the user has open. Never call deletePage unless the user asked for it.",
+      "name" : "notes_basics"
+    }
+  ],
+  "surfaces" : [
+    {
+      "devices" : [
+        "mac"
+      ],
+      "entry" : "island.html",
+      "zone" : "island"
+    }
+  ],
+  "targets" : [
+    "mac"
+  ],
+  "tests" : [
+    {
+      "id" : "priority-position",
+      "kind" : "dom",
+      "script" : "const a={id:'test-a',type:'todo',priority:1},b={id:'test-b',type:'todo',priority:2},c={id:'test-c',type:'todo'},p={blocks:[a,b,c]};const touch=App.act.touch;try{App.act.touch=function(){};App.priorities.set(p,c,2);assert(a.priority===1&&c.priority===2&&b.priority===3,'Insertion did not shift priorities');App.priorities.set(p,b,1);assert(b.priority===1&&a.priority===2&&c.priority===3,'Moving did not reorder priorities');let rejected=false;try{App.priorities.set(p,c,0);}catch(e){rejected=true;}assert(rejected&&c.priority===3,'Invalid priority changed the queue');}finally{App.act.touch=touch;}",
+      "title" : "Insert and move tasks between priority positions"
+    },
+    {
+      "id" : "custom-task-tooltip",
+      "kind" : "dom",
+      "script" : "const button=document.createElement('button');button.className='g-timer';button.title='Start timer';document.body.appendChild(button);const badge=document.createElement('span');badge.className='priority-badge';badge.setAttribute('aria-label','Priority 2 · Next task');document.body.appendChild(badge);try{const line=$('.notes-info'),info=$('.notes-info-text');assert(line&&style(line).position==='fixed','Info line is not fixed');button.dispatchEvent(new FocusEvent('focus'));assert(info&&info.textContent==='Start timer','Timer description did not appear');assert(!button.hasAttribute('title'),'Native tooltip was not suppressed');button.dispatchEvent(new FocusEvent('blur'));assert(!info.textContent&&button.title==='Start timer','Description did not clear or restore title');badge.dispatchEvent(new FocusEvent('focus'));assert(info.textContent==='Priority 2 · Next task','Priority description did not appear');badge.dispatchEvent(new FocusEvent('blur'));assert(!info.textContent,'Priority description did not clear');}finally{button.dispatchEvent(new FocusEvent('blur'));badge.dispatchEvent(new FocusEvent('blur'));button.remove();badge.remove();}",
+      "title" : "Task and priority descriptions appear in the fixed info line"
+    },
+    {
+      "id" : "info-highlight-dismissal",
+      "kind" : "dom",
+      "script" : "const mark=$('.notes-info-mark');assert(mark&&mark.textContent==='?','Info marker is missing');const values={};const storage={getItem:function(k){return values[k]||null;},setItem:function(k,v){values[k]=String(v);}};const first=App.infoMarker.createPersistence(storage);assert(!first.seen(),'Fresh installation is already acknowledged');first.acknowledge();assert(first.seen()&&values['notes-info-seen']==='1','Dismissal was not saved');const reloaded=App.infoMarker.createPersistence(storage);assert(reloaded.seen(),'Reload highlighted the marker again');reloaded.acknowledge();assert(App.infoMarker.createPersistence(storage).seen(),'Repeated acknowledgement reset dismissal');if(localStorage.getItem('notes-info-seen')==='1')assert(!mark.classList.contains('is-new'),'Previously dismissed marker is highlighted');",
+      "title" : "Info highlight dismissal survives reload without changing user preferences"
+    },
+    {
+      "id" : "priority-hover-info",
+      "kind" : "dom",
+      "script" : "const badge=document.createElement('span');badge.className='priority-badge';badge.textContent='2';badge.setAttribute('aria-label','Priority 2 · Next task');badge.style.left='8px';badge.style.top='8px';badge.style.zIndex='100';document.body.appendChild(badge);try{const rect=badge.getBoundingClientRect();assert(style(badge).pointerEvents!=='none','Priority badge cannot receive pointer events');assert(document.elementFromPoint(rect.left+rect.width\/2,rect.top+rect.height\/2)===badge,'Priority badge is not hit-testable');badge.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));assert($('.notes-info-text').textContent==='Priority 2 · Next task','Priority description did not appear on hover');badge.dispatchEvent(new PointerEvent('pointerout',{bubbles:true,relatedTarget:document.body}));assert(!$('.notes-info-text').textContent,'Priority description did not clear');}finally{badge.dispatchEvent(new FocusEvent('blur'));badge.remove();}",
+      "title" : "Hovering over a priority badge shows its description"
+    },
+    {
+      "id" : "info-empty-marker",
+      "kind" : "dom",
+      "script" : "const button=document.createElement('button');button.className='g-timer';button.title='Start timer';document.body.appendChild(button);try{button.dispatchEvent(new FocusEvent('focus'));const line=$('.notes-info'),mark=$('.notes-info-mark');assert($('.notes-info-text').textContent==='Start timer','Description missing');assert(!line.hidden&&style(line).display!=='none','Description line is hidden');assert(!mark.hidden&&style(mark).display!=='none','Question mark is missing beside description');assert(mark.tagName==='SPAN'&&!mark.hasAttribute('tabindex')&&!mark.hasAttribute('role'),'Question mark behaves as a button');assert(style(mark).cursor!=='pointer','Question mark has a button cursor');button.dispatchEvent(new FocusEvent('blur'));assert(!$('.notes-info-text').textContent,'Description did not clear');assert(line.hidden&&style(line).display==='none','Empty info line remains visible');assert(mark.hidden,'Question mark remains visible without text');}finally{button.dispatchEvent(new FocusEvent('blur'));button.remove();}",
+      "title" : "Empty info line is hidden; descriptions include a noninteractive question mark"
+    },
+    {
+      "id" : "task-control-spacing",
+      "kind" : "dom",
+      "script" : "const U=window.OrcUI,fixture=document.createElement('div'),host=document.createElement('div'),row=document.createElement('div'),mount=document.createElement('div'),checkbox=document.createElement('input');fixture.className='page';fixture.style.cssText='position:fixed;left:-2000px;top:0;width:600px;height:140px;margin:0;padding:0;visibility:hidden';const existing=document.getElementById('blocks');if(existing)existing.removeAttribute('id');host.id='blocks';row.className='block todo active';row.style.cssText='position:absolute;left:180px;top:32px;width:280px';row.textContent='Spacing test';checkbox.type='checkbox';checkbox.style.cssText='position:absolute;width:15px;height:15px;margin:0';host.appendChild(row);fixture.append(host,checkbox,mount);document.body.appendChild(fixture);const b={id:'spacing-parent',type:'todo',text:'Spacing test',startedAt:1},child={id:'spacing-child',type:'bul',parentId:b.id},page={id:'spacing-page',blocks:[b,child]};row.dataset.id=b.id;const byId=App.dom.byId;App.dom.byId=function(id){return id===b.id?row:byId(id);};function draw(){checkbox.style.left=(row.offsetLeft+parseFloat(getComputedStyle(row).paddingLeft)-25)+'px';U.render(U.h(U.Fragment,null,b.startedAt?U.h(App.RunningStop,{page:page,b:b}):null,U.h(App.TodoChildren,{page:page,b:b})),mount);}try{for(const state of ['active','priority-next','priority-waiting','plain']){b.startedAt=state==='active'?1:0;row.className='block todo'+(state==='plain'?'':' '+state);for(const depth of [0,1,3]){row.style.left=(180+depth*24)+'px';for(const collapsed of [false,true]){b.collapsed=collapsed;draw();const fold=mount.querySelector('.child-fold').getBoundingClientRect(),check=checkbox.getBoundingClientRect();const secondGap=check.left-fold.right;assert(secondGap>=10&&secondGap<=14,'Disclosure\/checkbox gap is '+secondGap+'px');if(state!=='plain'){const pseudo=getComputedStyle(row,'::after');assert(pseudo.content!=='none','Task highlight missing');const highlightLeft=row.getBoundingClientRect().left+parseFloat(pseudo.left);assert(highlightLeft-fold.right>=3,'Disclosure overlaps '+state+' highlight');}if(b.startedAt){const stop=mount.querySelector('.persistent-stop').getBoundingClientRect();const firstGap=fold.left-stop.right;assert(firstGap>=2&&firstGap<=6,'Stop\/disclosure gap is '+firstGap+'px');assert(Math.abs(stop.top-fold.top)<=1,'Controls are vertically misaligned');}}}}b.startedAt=1;row.className='block todo active';page.blocks=[b];draw();const stop=mount.querySelector('.persistent-stop').getBoundingClientRect(),check=checkbox.getBoundingClientRect();assert(!mount.querySelector('.child-fold'),'Leaf task has a disclosure');assert(check.left-stop.right>=12&&check.left-stop.right<=14,'Leaf task Stop does not preserve the toolbar timer lane: '+(check.left-stop.right)+'px');}finally{U.render(null,mount);App.dom.byId=byId;fixture.remove();if(existing)existing.id='blocks';}",
+      "title" : "Disclosure clears task highlights while Stop stays in its toolbar lane"
+    },
+    {
+      "id" : "task-hover-margin-actions",
+      "kind" : "dom",
+      "script" : "const fixture=document.createElement('div'),host=document.createElement('div'),row=document.createElement('div'),gutter=document.createElement('div');fixture.className='page';fixture.style.cssText='position:fixed;left:-2000px;top:0;width:600px;height:160px;margin:0;padding:0;visibility:hidden';host.id='blocks';row.dataset.id='hover-fixture-task';row.textContent='Hover regression';row.style.cssText='position:absolute;left:160px;top:40px;width:360px';host.appendChild(row);gutter.className='gutter on';gutter.style.cssText='position:absolute;left:20px;top:40px;height:22px';for(const name of ['Delete block','Add block','Move block','Start timer']){const button=document.createElement('button');button.className='g-btn';button.textContent=name;gutter.appendChild(button);}fixture.append(host,gutter);document.body.appendChild(fixture);try{for(const state of ['',' active',' priority-next',' priority-waiting']){row.className='block todo'+state;for(const depth of [0,1,3]){row.style.left=(160+depth*24)+'px';const r=row.getBoundingClientRect(),y=r.top+11;for(const offset of [-31,-25,-16,-1,1])assert(App.timer.hoverRowOf(fixture,r.left+offset,y)===row.dataset.id,'Hover failed in margin or checkbox gap: '+state+' '+offset);for(const button of gutter.children){const b=button.getBoundingClientRect();assert(App.timer.hoverRowOf(button,b.left+b.width\/2,y)===row.dataset.id,'Hover failed on '+button.textContent);}assert(App.timer.hoverRowOf(fixture,r.left-10,r.bottom+4)===null,'Hover leaked below task');assert(App.timer.hoverRowOf(fixture,r.right+4,y)===null,'Hover leaked past task');}}}finally{fixture.remove();}",
+      "title" : "Task hover includes checkbox gaps, margins and every row action"
+    },
+    {
+      "id" : "stop-play-alignment",
+      "kind" : "dom",
+      "script" : "const U=window.OrcUI,fixture=document.createElement('div'),host=document.createElement('div'),row=document.createElement('div'),mount=document.createElement('div');const existing=document.getElementById('blocks');const selection=getSelection(),ranges=[];if(selection)for(let i=0;i<selection.rangeCount;i++)ranges.push(selection.getRangeAt(i).cloneRange());const focused=document.activeElement;if(existing)existing.removeAttribute('id');fixture.className='page';fixture.style.cssText='position:fixed;left:-2000px;top:0;width:600px;height:160px;margin:0;padding:0;visibility:hidden';host.id='blocks';const b={id:'alignment-task',type:'todo',text:'Alignment',startedAt:1},child={id:'alignment-child',type:'p',parentId:b.id},page={id:'alignment-page',blocks:[b]};row.dataset.id=b.id;row.className='block todo active';row.style.cssText='position:absolute;left:180px;top:40px;width:320px';row.textContent=b.text;host.appendChild(row);fixture.append(host,mount);document.body.appendChild(fixture);try{U.render(U.h(U.Fragment,null,U.h(App.Gutter,{page:page}),U.h(App.RunningStop,{page:page,b:b})),mount);await wait(160);for(const parent of [false,true]){page.blocks=parent?[b,child]:[b];for(const left of [100,180,204,252]){row.style.left=left+'px';U.render(U.h(U.Fragment,null,U.h(App.Gutter,{page:page}),U.h(App.RunningStop,{page:page,b:b})),mount);row.dispatchEvent(new MouseEvent('mousemove',{bubbles:true}));await wait(40);const play=mount.querySelector('.g-timer'),stop=mount.querySelector('.persistent-stop');assert(play&&stop,'Timer controls missing after row hover');const p=play.getBoundingClientRect(),s=stop.getBoundingClientRect();assert(Math.abs(p.left-s.left)<=1,'Stop is horizontally displaced from Play by '+(s.left-p.left)+'px');assert(Math.abs(p.top-s.top)<=1,'Stop is vertically displaced from Play');assert(Math.abs(p.width-s.width)<=1&&Math.abs(p.height-s.height)<=1,'Play and Stop hit areas differ');const grip=mount.querySelector('.g-grip').getBoundingClientRect();assert(s.left>=grip.right-1,'Stop overlaps the drag handle');}}}finally{U.render(null,mount);fixture.remove();if(existing)existing.id='blocks';if(focused&&focused.isConnected)focused.focus({preventScroll:true});if(selection){selection.removeAllRanges();ranges.forEach(function(r){if(r.startContainer.isConnected&&r.endContainer.isConnected)selection.addRange(r);});}}",
+      "title" : "Stop occupies the same position as Play for leaf and parent tasks"
+    },
+    {
+      "id" : "local-native-backend",
+      "kind" : "dom",
+      "script" : "assert(window.orc&&window.orc.environment&&window.orc.environment.surface==='main','Test is not running on the main Notes surface');const nativeState=await window.orc.getAppState();assert(nativeState&&typeof nativeState.values==='object','Native app access failed');const saved=await App.api.loadState();assert(saved&&typeof saved.exists==='boolean'&&Array.isArray(saved.pages),'Saved notes could not be read through the backend bridge');assert(typeof App.api.loadImage==='function','Local image loader is missing');",
+      "title" : "Notes has real native access and reads existing notes through the backend bridge"
+    },
+    {
+      "id" : "island-limit-disclosure",
+      "kind" : "dom",
+      "script" : "assert(window.orc&&window.orc.environment&&window.orc.environment.surface==='island','Test must run in the real Island page');const nativeState=await window.orc.getAppState();assert(nativeState&&typeof nativeState.values==='object','Island native access failed');const form=$('#limit-form'),edit=$('#edit-limit'),hours=$('#hours'),minutes=$('#minutes'),cancel=$('#cancel-limit'),task=$('#task'),error=$('#error');assert(form&&edit&&hours&&minutes&&cancel&&task&&error,'Island controls are missing');await window.orc.surfaces.post({source:'notes-island',type:'ready'},'main');for(let i=0;i<16&&\/Connecting|connection unavailable\/i.test(task.textContent);i++)await wait(100);assert(!\/Connecting|connection unavailable\/i.test(task.textContent),'Island did not receive state from Notes: '+task.textContent);assert(edit.getAttribute('aria-expanded')===String(!form.hidden),'Limit disclosure state is inconsistent');if(edit.disabled){assert(form.hidden,'Inputs are visible without an editable running task');return;}const focused=document.activeElement,snapshot={open:!form.hidden,hours:hours.value,minutes:minutes.value,error:error.textContent};try{if(!form.hidden)cancel.click();assert(form.hidden&&style(form).display==='none','Inputs did not close');await wait(100);assert(form.hidden,'State refresh opened the inputs');edit.click();assert(!form.hidden&&edit.getAttribute('aria-expanded')==='true','Set\/Edit limit did not open the inputs');hours.value='1';minutes.value='7';minutes.dispatchEvent(new Event('input',{bubbles:true}));await wait(1100);assert(hours.value==='1'&&minutes.value==='7','Live state refresh overwrote the limit draft');cancel.click();assert(form.hidden&&edit.getAttribute('aria-expanded')==='false','Cancel left inputs visible');edit.click();form.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert(form.hidden,'Escape left inputs visible');}finally{if(!form.hidden)cancel.click();if(snapshot.open){edit.click();hours.value=snapshot.hours;minutes.value=snapshot.minutes;minutes.dispatchEvent(new Event('input',{bubbles:true}));error.textContent=snapshot.error;}if(focused&&focused.isConnected)focused.focus({preventScroll:true});}",
+      "title" : "Real Island connects to Notes and opens limit inputs only on request",
+      "zone" : "island"
+    },
+    {
+      "id" : "island-icons-progress",
+      "kind" : "dom",
+      "script" : "for(const id of ['edit-limit','stop','open','save','remove']){const b=document.getElementById(id);assert(b&&b.querySelector('svg'),id+' icon missing');assert(parseFloat(style(b).height)>=32,id+' button too small');}const icon=$('#edit-limit svg');await wait(1100);assert($('#edit-limit svg')===icon,'State refresh replaced the limit icon');assert(parseFloat(style('#remaining').fontSize)>=20,'Remaining time lacks prominence');assert($('#limit-progress')&&$('#limit-progress-fill'),'Progress line missing');const get=App.islandProgressInfo;assert(typeof get==='function','Progress calculation missing');const before=get({limit:7200000,elapsed:'Total time: 1:00:00'});assert(before.visible&&before.ratio===0.5,'Progress is not proportional to elapsed time');const over=get({limit:7200000,elapsed:'Total time: 2:12:18'});assert(over.state==='over'&&over.ratio===1,'Overtime progress is not red and capped');assert(!get({limit:0,elapsed:'Total time: 2:12:18'}).visible,'Unlimited task shows misleading progress');const raw=window.orc.settings.get('taskWarningMinutes'),lead=raw==null?5:Math.max(0,Math.min(120,Number(raw)));if(lead>0){const near=get({limit:18000000,elapsed:'Total time: 4:59:59'});assert(near.state==='near','Warning threshold does not mark near-limit progress');}const previous=document.body.getAttribute('data-status');try{document.body.setAttribute('data-status','');const normal=style('#limit-progress-fill').backgroundColor;document.body.setAttribute('data-status','near');const nearColor=style('#limit-progress-fill').backgroundColor;document.body.setAttribute('data-status','over');const overColor=style('#limit-progress-fill').backgroundColor;assert(normal!==nearColor&&nearColor!==overColor&&normal!==overColor,'Status colors do not differ');assert(contrast(overColor,style('#limit-progress').backgroundColor)>=3,'Overtime progress lacks contrast');}finally{if(previous===null)document.body.removeAttribute('data-status');else document.body.setAttribute('data-status',previous);}",
+      "title" : "Island preserves button icons and shows correctly scaled status progress",
+      "zone" : "island"
+    },
+    {
+      "id" : "island-time-alternation",
+      "kind" : "dom",
+      "script" : "const display=App.islandDisplay;assert(typeof display==='function','Display calculation missing');const data={limit:7200000,elapsed:'1:00:00',remaining:'1:00:00 left',overtime:'+0:10',mode:'alternate',totalSeconds:25,secondarySeconds:5,since:1000};for(const over of [false,true]){function at(ms){return display(Object.assign({},data,{over:over,now:1000+ms}));}assert(at(0).kind==='total'&&at(24999).kind==='total','Elapsed time must appear first for the configured duration');assert(at(25000).kind===(over?'over':'left')&&at(29999).kind===(over?'over':'left'),'Secondary duration or label is incorrect');assert(at(30000).kind==='total','Cycle did not restart');assert(display(Object.assign({},data,{over:over,mode:'total',now:27000})).kind==='total','Total mode ignored');assert(display(Object.assign({},data,{over:over,mode:'overtime',now:1000})).kind===(over?'over':'left'),'Secondary-only mode ignored');}assert(display(Object.assign({},data,{totalSeconds:8,secondarySeconds:2,now:9000})).kind==='left','Custom total duration ignored');assert(display(Object.assign({},data,{totalSeconds:8,secondarySeconds:2,now:11000})).kind==='total','Custom secondary duration ignored');assert(display(Object.assign({},data,{limit:0,now:27000})).kind==='total','Unlimited task alternates to a nonexistent limit');",
+      "title" : "Time left and overtime use the same settings and start with elapsed time"
+    },
+    {
+      "id" : "island-neutral-controls",
+      "kind" : "dom",
+      "script" : "assert(window.orc.environment.surface==='island','Requires the actual Island surface');const actions=$('.actions'),task=$('#task');assert(actions&&task,'Island content missing');if(task.textContent==='No running task'){assert(actions.hidden&&style(actions).display==='none','Idle task actions remain visible');assert($('#limit-form').hidden,'Idle limit form remains visible');}else if(!\/Connecting|unavailable\/.test(task.textContent)){assert(!actions.hidden,'Running task actions are hidden');}for(const selector of ['#save','#hours','#minutes']){const s=style(selector),c=color(s.backgroundColor);assert(Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b)<=3,'Blue or tinted control remains: '+selector);assert(contrast(s.color,s.backgroundColor)>=4.5,'Control text lacks contrast: '+selector);}const ring=color(style(document.documentElement).getPropertyValue('--accent'));assert(Math.max(ring.r,ring.g,ring.b)-Math.min(ring.r,ring.g,ring.b)<=3,'Focus accent is not neutral');assert(color(style('#limit-form').backgroundColor).a===0,'Limit form still has a heavy panel fill');assert(parseFloat(style('#limit-form').borderRadius)===0,'Limit form still has a rounded outer panel');assert(parseFloat(style('#edit-limit').fontWeight)<=500,'Action label is too heavy');assert(document.documentElement.scrollWidth<=innerWidth,'Island overflows horizontally');",
+      "title" : "Island controls use neutral compact styling and hide when idle",
+      "zone" : "island"
+    },
+    {
+      "id" : "interval-date-conversion",
+      "kind" : "dom",
+      "script" : "const d=App.intervalDates;assert(d,'Date helpers are missing');const s={start:new Date(2026,10,5,15,13,27,123).getTime(),end:new Date(2026,10,6,19,0,41,456).getTime()};assert(d.dateValue(s.start)==='2026-11-05'&&d.dateValue(s.end)==='2026-11-06','Dates were shifted by timezone');const same=d.interval(s,'2026-11-05','15:13','2026-11-06','19:00');assert(same.start===s.start&&same.end===s.end,'Unchanged fields changed timestamps');const overnight=d.interval(s,'2026-11-05','23:30','2026-11-06','00:30');assert(new Date(overnight.end).getDate()===6&&overnight.end>overnight.start,'Overnight interval failed');for(const args of [['2026-02-30','12:00','2026-03-02','13:00'],['2026-11-06','19:00','2026-11-05','15:13'],['2026-11-05','25:00','2026-11-06','19:00'],['','12:00','2026-11-06','19:00']]){let failed=false;try{d.interval(s,...args);}catch(e){failed=true;}assert(failed,'Invalid dates or times were accepted');}",
+      "title" : "Interval dates use local calendar days and validate chronological order"
+    },
+    {
+      "id" : "interval-date-editor",
+      "kind" : "dom",
+      "script" : "const U=OrcUI,mount=document.createElement('div');mount.className='marks';document.body.appendChild(mount);const focused=document.activeElement,selection=getSelection(),ranges=[];if(selection)for(let i=0;i<selection.rangeCount;i++)ranges.push(selection.getRangeAt(i).cloneRange());const session={start:new Date(2026,10,5,15,13,0,0).getTime(),end:new Date(2026,10,6,19,0,0,0).getTime()},duration=session.end-session.start,b={id:'date-editor-fixture',type:'todo',text:'Date test',spent:duration+60000,sessions:[session]},page={id:'date-editor-page',blocks:[b]};const touch=App.act.touch,status=App.setStatus;let touched=0;function button(text){return Array.from(mount.querySelectorAll('button')).find(el=>el.textContent.trim()===text);}function field(text){const label=Array.from(mount.querySelectorAll('label')).find(el=>el.firstChild&&el.firstChild.textContent.trim()===text);return label&&label.querySelector('input');}function input(el,value){assert(el,'Input missing');el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));}try{App.act.touch=function(p){assert(p===page,'Wrong page saved');touched++;};App.setStatus=function(){};U.render(U.h(App.TodoTimer,{page:page,b:b}),mount);await wait(40);mount.querySelector('.todo-time').click();await wait(40);button('Edit').click();await wait(40);assert(mount.querySelectorAll('.timer-edit input[type=date]').length===2,'Start and end date pickers are missing');assert(field('Start date').value==='2026-11-05'&&field('End date').value==='2026-11-06','Original dates did not populate');assert(style(field('Start date')).position==='static','Date picker inherited checkbox positioning');input(field('Start date'),'2026-11-07');await wait(20);input(field('End date'),'2026-11-06');await wait(20);mount.querySelector('form.timer-edit').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await wait(30);assert(mount.querySelector('.timer-error')&&touched===0&&b.spent===duration+60000,'Invalid date range changed data');input(field('Start date'),'2026-11-05');await wait(20);input(field('End date'),'2026-11-07');await wait(20);mount.querySelector('form.timer-edit').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await wait(30);assert(touched===1&&App.intervalDates.dateValue(b.sessions[0].end)==='2026-11-07','Selected date was not saved');assert(b.spent===b.sessions[0].end-b.sessions[0].start+60000,'Timer total did not preserve other tracked time');assert(!mount.querySelector('form.timer-edit'),'Editor did not close after saving');button('Edit').click();await wait(30);input(field('End date'),'2026-11-08');await wait(20);button('Cancel').click();await wait(30);assert(App.intervalDates.dateValue(b.sessions[0].end)==='2026-11-07'&&touched===1,'Cancel saved draft dates');}finally{U.render(null,mount);mount.remove();App.act.touch=touch;App.setStatus=status;if(focused&&focused.isConnected)focused.focus({preventScroll:true});if(selection){selection.removeAllRanges();ranges.forEach(r=>{if(r.startContainer.isConnected&&r.endContainer.isConnected)selection.addRange(r);});}}",
+      "title" : "Work intervals expose date pickers and save dates with correct timer totals"
+    },
+    {
+      "id" : "task-padding-centers",
+      "kind" : "dom",
+      "script" : "const fixture=document.createElement('div'),host=document.createElement('div'),row=document.createElement('div'),marks=document.createElement('div'),check=document.createElement('input'),bar=document.createElement('div'),pill=document.createElement('button'),badge=document.createElement('span');fixture.className='page';fixture.style.cssText='position:fixed;left:-2000px;top:0;width:600px;margin:0;padding:0;visibility:hidden';host.id='blocks';row.style.cssText='position:absolute;left:180px;top:40px;width:320px';row.textContent='Padding test';marks.className='marks';check.type='checkbox';check.dataset.k='todo';check.style.top='44px';bar.className='todo-bar';bar.style.top='40px';pill.className='todo-time';pill.textContent='4:33:19';bar.appendChild(pill);badge.className='priority-badge';badge.textContent='1';host.appendChild(row);marks.append(check,bar);fixture.append(host,marks,badge);document.body.appendChild(fixture);const center=el=>{const r=el.getBoundingClientRect();return r.top+r.height\/2;};try{for(const state of ['',' active',' priority-next',' priority-waiting']){row.className='block todo'+state;const cs=getComputedStyle(row),r=row.getBoundingClientRect();assert(parseFloat(cs.paddingTop)===2&&parseFloat(cs.paddingBottom)===2,'Task padding must be 2px on both sides');assert(r.height===28,'Single-line task height is '+r.height);const target=r.top+14;badge.style.top=(row.offsetTop+parseFloat(cs.paddingTop)+parseFloat(cs.lineHeight)\/2-10)+'px';assert(Math.abs(center(check)-target)<=0.5,'Checkbox is off center');assert(Math.abs(center(pill)-target)<=0.5,'Timer pill is off center');assert(Math.abs(center(badge)-target)<=0.5,'Priority badge is off center');const position=App.rowControlPosition(row);assert(Math.abs(position.top+11-row.offsetTop-14)<=0.5,'Action controls are off center');assert(getComputedStyle(bar).transform==='none','Timer bar creates a containing block for fixed dialogs');}}finally{fixture.remove();}",
+      "title" : "Task rows have two pixels of vertical padding with centered controls"
+    },
+    {
+      "id" : "task-pause-lifecycle",
+      "kind" : "dom",
+      "script" : "const S=App.store,oldPages=S.pages,touch=App.act.touch;const now=Date.now(),b={id:'pause-lifecycle-fixture',type:'todo',text:'Pause fixture',startedAt:now-60000,spent:120000},p={id:'pause-fixture-page',title:'Fixture',blocks:[b]};try{S.pages=[p];App.act.touch=function(page){assert(page===p,'Unexpected page changed');};App.taskPauses.pause(p,b);assert(!b.startedAt&&b.pausedAt,'Task did not enter paused state');assert(b.sessions.length===1&&b.pauses.length===1&&!b.pauses[0].end,'Work or pause log missing');const work=b.spent;assert(work>=180000&&work<182000,'Pause did not finish work interval');assert(App.timer.totalMs(b,now+3600000)===work,'Pause accumulated work time');assert(App.taskPauses.current().block===b,'Paused task disappeared from current task');const status=App.islandTaskStatus({page:p,block:b});assert(status.trailing==='Paused'&&status.actions.some(x=>x.id==='resume'),'Island cannot resume paused task');assert(status.title==='Pause fixture','Island lost paused task identity');App.timer.toggle(p,b);assert(b.startedAt&&!b.pausedAt&&b.pauses[0].end,'Resume did not close pause');assert(b.spent===work,'Resume added pause time to work');App.taskPauses.pause(p,b);assert(b.pauses.length===2,'Second pause was not recorded');App.taskPauses.stop(p,b);assert(!b.startedAt&&!b.pausedAt&&b.pauses.every(x=>x.end),'Stopping left pause open');assert(App.taskPauses.current()===null,'Stopped task remains in Island');const restored=JSON.parse(JSON.stringify(b));assert(restored.pauses.length===2&&restored.sessions.length===2,'Pause and work data do not survive serialization');const dayTotal=App.intervalDays.group(b.sessions).reduce((sum,d)=>sum+d.total,0);assert(dayTotal===b.spent-120000,'Daily totals contain pause time');}finally{S.pages=oldPages;App.act.touch=touch;}",
+      "title" : "Pause freezes work time, logs pauses separately and keeps the task available in Island"
+    },
+    {
+      "id" : "pause-history-controls",
+      "kind" : "dom",
+      "script" : "const U=OrcUI,mount=document.createElement('div');mount.className='marks';document.body.appendChild(mount);const now=Date.now(),b={id:'pause-ui-fixture',type:'todo',text:'Paused fixture',spent:60000,pausedAt:now-10000,pauses:[{start:now-90000,end:now-80000},{start:now-10000,end:0}],sessions:[]},p={id:'pause-ui-page',blocks:[b]};try{U.render(U.h(App.TodoTimer,{page:p,b:b}),mount);await wait(50);const bar=mount.querySelector('.todo-bar'),resume=mount.querySelector('[aria-label=\"Resume task\"]');assert(bar.classList.contains('paused')&&resume,'Paused task has no Resume control');assert(mount.querySelector('[aria-label=\"Stop paused task\"]'),'Paused task has no Stop control');assert(style(mount.querySelector('.todo-time')).visibility==='visible','Paused timer is hidden');mount.querySelector('.todo-time').click();await wait(50);const history=mount.querySelector('.pause-history');assert(history&&history.open,'Current pause history is missing or collapsed');assert(history.querySelectorAll('.pause-entry').length===2,'Pause intervals missing');assert(!history.querySelector('.timer-session'),'Pauses were mixed with work intervals');const value=history.querySelector('[data-pause-start]');assert(value&&value.textContent,'Current pause duration missing');const previous=value.textContent;await wait(1100);assert(value.textContent!==previous,'Current pause duration did not update');history.open=false;history.dispatchEvent(new Event('toggle'));assert(!history.open,'Pause history cannot collapse');}finally{U.render(null,mount);mount.remove();}",
+      "title" : "Paused task exposes Resume and a separate collapsible pause history"
+    },
+    {
+      "id" : "island-pause-control",
+      "kind" : "dom",
+      "script" : "assert(window.orc.environment.surface==='island','Requires real Island');const b=$('#pause-task'),label=$('#pause-task-label'),icon=$('#pause-task-icon');assert(b&&label&&icon,'Island pause controls missing');assert(['Pause','Resume'].includes(label.textContent),'Incorrect pause label');assert(parseFloat(style(b).height)>=32,'Pause hit area too small');if($('.actions').hidden)assert(b.disabled,'Idle pause control is enabled');await wait(1100);assert($('#pause-task')===b&&$('#pause-task-icon')===icon,'State refresh replaced pause controls');assert(document.documentElement.scrollWidth<=innerWidth,'Island pause actions overflow horizontally');",
+      "title" : "Island has a stable native Pause or Resume control",
+      "zone" : "island"
+    },
+    {
+      "id" : "island-task-switch-lifecycle",
+      "kind" : "dom",
+      "script" : "assert(App.islandTasks,'Task switching API missing');const S=App.store,oldPages=S.pages,oldLoaded=S.loaded,touch=App.act.touch,flush=App.flush;const now=Date.now(),a={id:'switch-a',type:'todo',text:'First',startedAt:now-60000,spent:120000},b={id:'switch-b',type:'todo',text:'Second',spent:30000},done={id:'switch-done',type:'todo',checked:true},p={id:'switch-page-a',title:'Page A',blocks:[a,done]},q={id:'switch-page-b',title:'Page B',blocks:[b]};let flushes=0;try{S.loaded=true;S.pages=[p,q];App.act.touch=function(){};App.flush=function(){flushes++;};const list=App.islandTasks.list();assert(list.length===2&&list[1].pageId===q.id,'Tasks across pages missing or completed task included');App.islandTasks.switchTask(q.id,b.id);assert(!a.startedAt&&b.startedAt,'Switch did not stop previous timer and start selected timer');assert(a.sessions.length===1&&a.spent>=180000&&b.spent===30000,'Switch lost tracked time');const started=b.startedAt;App.islandTasks.switchTask(q.id,b.id);assert(b.startedAt===started&&!b.sessions,'Selecting current task restarted timer');App.taskPauses.pause(q,b);const spent=b.spent;App.islandTasks.switchTask(q.id,b.id);assert(b.startedAt&&!b.pausedAt&&b.pauses[0].end&&b.spent===spent,'Switch did not resume paused task correctly');let rejected=false;try{App.islandTasks.switchTask(p.id,done.id);}catch(e){rejected=true;}assert(rejected&&b.startedAt&&!done.startedAt,'Completed task changed running timer');App.taskPauses.pause(q,b);App.islandTasks.switchTask(p.id,a.id);assert(!b.pausedAt&&b.pauses.every(x=>x.end)&&a.startedAt,'Switch left previous pause open');assert(flushes>=4,'Switch changes were not flushed');}finally{S.pages=oldPages;S.loaded=oldLoaded;App.act.touch=touch;App.flush=flush;}",
+      "title" : "Island task switching preserves work, resumes pauses and excludes completed tasks"
+    },
+    {
+      "id" : "island-task-picker-live",
+      "kind" : "dom",
+      "script" : "assert(window.orc.environment.surface==='island','Requires real Island');const picker=$('#task-picker'),previous=$('#previous-task'),next=$('#next-task');assert(picker&&previous&&next,'Task switching controls missing');await App.islandTransport.post({source:'notes-task-picker',type:'request-tasks'},'main');for(let i=0;i<20&&picker.options[0].textContent==='Loading tasks…';i++)await wait(100);assert(picker.options[0].textContent!=='Loading tasks…','Task list did not connect');const ids=Array.from(picker.options).slice(1).map(o=>o.value);assert(new Set(ids).size===ids.length,'Duplicate task choices');for(const id of ids){const parts=JSON.parse(id);assert(parts.length===2&&parts.every(x=>typeof x==='string'),'Task identity missing');}assert(parseFloat(style(picker).height)>=32,'Picker hit area too small');assert(contrast(style(picker).color,style(picker).backgroundColor)>=4.5,'Picker text lacks contrast');assert(parseFloat(style(previous).height)>=32&&parseFloat(style(next).height)>=32,'Navigation hit areas too small');const first=picker.options[1];await App.islandTransport.post({source:'notes-task-picker',type:'request-tasks'},'main');await wait(300);assert($('#task-picker')===picker,'Refresh replaced picker');if(first&&Array.from(picker.options).some(o=>o.value===first.value))assert(Array.from(picker.options).find(o=>o.value===first.value)===first,'Refresh replaced existing task option');if(!ids.length)assert(picker.disabled&&previous.disabled&&next.disabled,'Empty list controls are enabled');assert(document.documentElement.scrollWidth<=innerWidth,'Task switching overflows horizontally');",
+      "title" : "Real Island receives unfinished tasks and keeps its picker stable",
+      "zone" : "island"
+    },
+    {
+      "id" : "island-task-confirm-cancel",
+      "kind" : "dom",
+      "script" : "const trigger=$('#change-task'),form=$('#task-switch-form'),picker=$('#task-picker'),ok=$('#confirm-task'),cancel=$('#cancel-task'),limit=$('#limit-form');assert(trigger&&form&&picker&&ok&&cancel,'Confirmation flow missing');if(form.getAttribute('aria-busy')==='true'||!form.hidden||!limit.hidden)return;const focused=document.activeElement,post=App.islandTransport.post;let switches=[];App.islandTransport.post=function(data,destination){if(data&&data.type==='switch-task'){switches.push(data);return Promise.resolve();}return post(data,destination);};try{assert(trigger.getAttribute('aria-expanded')==='false','Closed picker is expanded');trigger.click();assert(!form.hidden&&trigger.getAttribute('aria-expanded')==='true','Change task did not open form');const initial=picker.value,option=Array.from(picker.options).find(o=>o.value&&o.value!==initial&&!\/^Running · \/.test(o.textContent));if(option){picker.value=option.value;picker.dispatchEvent(new Event('change',{bubbles:true}));assert(switches.length===0,'Selecting immediately changed task');await wait(350);assert(picker.value===option.value,'Refresh discarded selection');}cancel.click();assert(form.hidden&&switches.length===0,'Cancel applied selection');assert(document.activeElement===trigger,'Cancel did not restore focus');trigger.click();assert(picker.value===initial,'Cancel retained draft');form.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert(form.hidden&&switches.length===0,'Escape applied selection');if(option){trigger.click();picker.value=option.value;picker.dispatchEvent(new Event('change',{bubbles:true}));assert(!ok.disabled,'OK is disabled for valid task');form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));assert(switches.length===1,'OK did not send exactly one switch');const request=switches[0],parts=JSON.parse(option.value);assert(request.pageId===parts[0]&&request.blockId===parts[1],'OK applied wrong task');await post({source:'notes-task-picker-main',type:'switch-result',requestId:request.requestId,error:'Test cancelled before changing task.'},'island');for(let i=0;i<10&&cancel.disabled;i++)await wait(50);assert(!cancel.disabled,'Result did not release confirmation');cancel.click();assert(form.hidden,'Cancel did not close form');}}finally{App.islandTransport.post=post;if(!form.hidden&&!cancel.disabled)cancel.click();if(focused&&focused.isConnected)focused.focus({preventScroll:true});}",
+      "title" : "Task selection stays a draft until OK and Cancel sends no task switch",
+      "zone" : "island"
+    },
+    {
+      "id" : "island-form-motion",
+      "kind" : "dom",
+      "script" : "const trigger=$('#change-task'),form=$('#task-switch-form'),limit=$('#limit-form'),edit=$('#edit-limit'),cancel=$('#cancel-task'),limitCancel=$('#cancel-limit'),heading=$('.heading');assert(trigger&&form&&heading,'Form controls missing');if(!form.hidden||!limit.hidden||trigger.disabled)return;const focused=document.activeElement,rect=heading.getBoundingClientRect(),task=$('#task'),actions=$('.actions');try{trigger.click();assert(!form.hidden,'Task form stayed hidden');for(const el of [document.documentElement,document.body,$('main'),heading,actions,$('.task-switcher')]){assert(style(el).animationName==='none','Persistent content has entrance animation');assert(style(el).transform==='none','Persistent content is translated');}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)assert(style(form).animationName==='notes-form-enter','Task form has no local entrance animation');await wait(260);const after=heading.getBoundingClientRect();assert(Math.abs(after.top-rect.top)<1&&Math.abs(after.left-rect.left)<1,'Heading moved when task form opened');assert($('#task')===task,'Opening form replaced heading');assert(form.getBoundingClientRect().top>=heading.getBoundingClientRect().bottom,'Form covers heading');if(!edit.disabled){edit.click();assert(form.hidden&&!limit.hidden,'Limit and task forms overlap');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)assert(style(limit).animationName==='notes-form-enter','Limit form has no local entrance animation');assert(style(heading).animationName==='none','Limit form animates whole heading');limitCancel.click();}else cancel.click();assert(document.documentElement.scrollWidth<=innerWidth,'Forms overflow horizontally');}finally{if(!form.hidden&&!cancel.disabled)cancel.click();if(!limit.hidden&&!limitCancel.disabled)limitCancel.click();if(focused&&focused.isConnected)focused.focus({preventScroll:true});}",
+      "title" : "Only the newly opened form animates and the task heading stays fixed",
+      "zone" : "island"
+    },
+    {
+      "id" : "calendar-roundtrip",
+      "kind" : "dom",
+      "script" : "assert(App.calendar&&typeof App.calendar.build==='function'&&typeof App.calendar.parse==='function','Calendar helpers are missing');const at=Date.UTC(2030,0,2,10,0,0);const item={b:{id:'cal-fixture',text:'Call, me; now',timeLimitMs:1800000},page:{title:'Fixture'},s:{at:at,lead:10}};const ics=App.calendar.build([item]);assert(ics.indexOf('BEGIN:VEVENT')>=0&&ics.indexOf('DTSTART:20300102T100000Z')>=0,'Event start missing from export');assert(ics.indexOf('TRIGGER:-PT10M')>=0,'Reminder missing from export');const events=App.calendar.parse(ics);assert(events.length===1&&events[0].title==='Call, me; now'&&events[0].at===at,'Exported event did not survive import');",
+      "title" : "Calendar export contains the time and reminder and imports back unchanged"
+    },
+    {
+      "id" : "caret-visible",
+      "kind" : "dom",
+      "script" : "const host=$('#blocks'),title=$('#title');if(!host||!title)return;const bg=style(document.body).backgroundColor;const rows=Array.from(host.querySelectorAll(':scope > .block')).slice(0,6);function check(el,name){const s=style(el);let raw=s.caretColor;if(!raw||raw==='auto')raw=s.color;const c=color(raw);assert(c.a>=0.5,name+' caret is transparent: '+raw);assert(contrast(raw,bg)>=3,name+' caret does not stand out ('+raw+' on '+bg+')');assert(s.visibility==='visible'&&Number(s.opacity)>0,name+' is hidden');}check(title,'Title');check(host,'Page content');rows.forEach(function(r,i){check(r,'Block '+(i+1));});const first=rows.find(function(r){return !r.classList.contains('code');});if(first){const sel=getSelection(),saved=[];for(let i=0;i<sel.rangeCount;i++)saved.push(sel.getRangeAt(i).cloneRange());const focused=document.activeElement;try{App.dom.focus(first,'end');await wait(30);assert(document.activeElement===host,'Page content did not take focus');assert(sel.rangeCount>0&&sel.isCollapsed&&host.contains(sel.anchorNode),'No text caret inside the page content');}finally{sel.removeAllRanges();saved.forEach(function(r){if(r.startContainer.isConnected&&r.endContainer.isConnected)sel.addRange(r);});if(focused&&focused.isConnected&&focused!==document.body)focused.focus({preventScroll:true});}}",
+      "title" : "Text caret is visible and contrasts with the background in the title and blocks"
+    },
+    {
+      "id" : "island-caret-visible",
+      "kind" : "dom",
+      "script" : "assert(window.orc.environment.surface==='island','Requires real Island');const bg=style('#hours').backgroundColor;for(const selector of ['#hours','#minutes','#capture-title']){const el=$(selector);assert(el,selector+' is missing');const s=style(el);let raw=s.caretColor;if(!raw||raw==='auto')raw=s.color;const c=color(raw);assert(c.a>=0.5,selector+' caret is transparent: '+raw);assert(contrast(raw,s.backgroundColor)>=3,selector+' caret does not stand out ('+raw+' on '+s.backgroundColor+')');}",
+      "title" : "Text caret is visible in the Island input fields",
+      "zone" : "island"
+    }
+  ],
+  "tools" : [
+    {
+      "description" : "Import open Productive tasks assigned to the user into the Productive page (one heading per project). Returns counts and the page id.",
+      "name" : "syncProductive",
+      "parameters" : "{}"
+    },
+    {
+      "description" : "List all note pages (id, title, block count, updated time).",
+      "name" : "listPages",
+      "parameters" : "{}"
+    },
+    {
+      "description" : "Search page titles, text and table cells. Returns matching pages with matching blocks.",
+      "name" : "searchNotes",
+      "parameters" : "{query: string}"
+    },
+    {
+      "description" : "Read one page with all its blocks. Defaults to the open page.",
+      "name" : "getPage",
+      "parameters" : "{pageId?: string}"
+    },
+    {
+      "description" : "Show a page in the app.",
+      "name" : "openPage",
+      "parameters" : "{pageId: string}"
+    },
+    {
+      "description" : "Create a page and open it. Block types: p, h1, h2, h3, todo, bul, num, quote, callout, code, hr, table.",
+      "name" : "createPage",
+      "parameters" : "{title: string, blocks?: [{type, text?, checked?, rows?: string[][]}]}"
+    },
+    {
+      "description" : "Change a page title.",
+      "name" : "renamePage",
+      "parameters" : "{pageId?: string, title: string}"
+    },
+    {
+      "description" : "Insert blocks at the end or after a given block.",
+      "name" : "addBlocks",
+      "parameters" : "{pageId?: string, afterBlockId?: string, blocks: [{type, text?, checked?, rows?: string[][]}]}"
+    },
+    {
+      "description" : "Change a text block's text, type or checked state, or replace a table's rows.",
+      "name" : "updateBlock",
+      "parameters" : "{pageId?: string, blockId: string, text?: string, type?: string, checked?: boolean, rows?: string[][]}"
+    },
+    {
+      "description" : "Move a block to a new position in its page (0 is the top).",
+      "name" : "moveBlock",
+      "parameters" : "{pageId?: string, blockId: string, index: number}"
+    },
+    {
+      "description" : "Delete one block from a page.",
+      "name" : "deleteBlock",
+      "parameters" : "{pageId?: string, blockId: string}"
+    },
+    {
+      "description" : "Add an image block from a public image URL or base64 data.",
+      "name" : "addImage",
+      "parameters" : "{pageId?: string, afterBlockId?: string, url?: string, base64?: string}"
+    },
+    {
+      "description" : "Delete a page and its images. Only when the user asked; requires confirm true.",
+      "name" : "deletePage",
+      "parameters" : "{pageId: string, confirm: true}"
+    },
+    {
+      "description" : "Set a code block's syntax highlighting language.",
+      "name" : "setCodeLanguage",
+      "parameters" : "{pageId?: string, blockId: string, lang: string}"
+    },
+    {
+      "description" : "Set the icon of a callout block.",
+      "name" : "setCalloutIcon",
+      "parameters" : "{pageId?: string, blockId: string, icon: string}"
+    },
+    {
+      "description" : "Read a task's running, paused or stopped state, work time, pause time and latest 20 pause intervals.",
+      "name" : "getTaskTimer",
+      "parameters" : "{pageId?: string, blockId: string}"
+    },
+    {
+      "description" : "Pause a running task, freeze work time and log a separate pause. Keep the task in Island.",
+      "name" : "pauseTask",
+      "parameters" : "{pageId?: string, blockId: string}"
+    },
+    {
+      "description" : "Resume a paused task and close its pause interval.",
+      "name" : "resumeTask",
+      "parameters" : "{pageId?: string, blockId: string}"
+    },
+    {
+      "description" : "Stop a running or paused task and close any current pause.",
+      "name" : "stopTaskTimer",
+      "parameters" : "{pageId?: string, blockId: string}"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+/* Leave more room between row actions and content. */
+.gutter,.timer-left-stop{margin-left:-8px}
+.page{padding-left:96px}
+@media (max-width:640px){.page{padding-left:92px}}
+
+/* Keep the drop indicator light blue independently of the app accent. */
+:root{--drop-indicator:hsl(215,100%,76%)}
+.drop-line{background:var(--drop-indicator)}

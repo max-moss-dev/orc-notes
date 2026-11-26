@@ -1,0 +1,12 @@
+/* Keep timer controls aligned with ordinary to-do rows. */
+.block.todo.active{margin-right:0;padding-right:108px}
+/* Neutral focus and selection colours remain readable in both appearances. */
+:root{--accent:hsla(0,0%,20%,.8);--accent-fg:hsl(0,0%,100%);--checkbox-border:hsl(0,0%,45%);--checkbox-fill:hsl(0,0%,35%);--checkbox-check:hsl(0,0%,100%);--checkbox-hover:hsla(0,0%,20%,.08);--todo-stop-fg:var(--accent)}
+@media (prefers-color-scheme:dark){:root{--accent:hsla(0,0%,100%,.8);--accent-fg:hsl(0,0%,12%);--checkbox-border:hsla(0,0%,100%,.65);--checkbox-fill:hsla(0,0%,100%,.8);--checkbox-check:hsl(0,0%,12%);--checkbox-hover:hsla(0,0%,100%,.12);--todo-stop-fg:hsla(0,0%,100%,.8)}}
+/* The native input remains keyboard accessible; its appearance is drawn here. */
+.marks input[type='checkbox']{-webkit-appearance:none;appearance:none;display:block;width:15px;height:15px;padding:0;border:1.5px solid var(--checkbox-border);border-radius:4px;background:transparent;cursor:pointer}
+.marks input[type='checkbox']:hover{background:var(--checkbox-hover)}
+.marks input[type='checkbox']:checked{background:var(--checkbox-fill);border-color:var(--checkbox-fill)}
+.marks input[type='checkbox']:checked::after{content:'';position:absolute;left:3px;top:1px;width:5px;height:7px;border:solid var(--checkbox-check);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.marks input[type='checkbox']:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.g-btn.g-timer.running,.g-btn.g-timer.running:hover,.g-btn.g-timer.running:active,.todo-btn.stop,.todo-btn.stop:hover,.todo-btn.stop:active{color:var(--todo-stop-fg)}

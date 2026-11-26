@@ -1,0 +1,16 @@
+/* Persistent Island content stays stationary when either form opens. */
+html,body,main,.heading,.actions,.task-switcher{animation:none;transition:none}
+/* The host resizes the card. The document must never scroll its header away while a newly revealed field receives focus. */
+html,body{overflow:hidden;scroll-behavior:auto;overflow-anchor:none}
+main{overflow-anchor:none}
+:root{--form-enter-duration:180ms;--form-enter-ease:cubic-bezier(.2,.8,.2,1)}
+@keyframes notes-form-enter{from{opacity:0}to{opacity:1}}
+#limit-form,#task-switch-form{margin-top:12px;padding:0;border:0;min-width:0}
+#limit-form .fields{width:100%;max-width:none;gap:12px}
+#limit-form input{height:32px}
+#limit-form>.form-actions,#task-switch-form>.form-actions{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+#limit-form>.form-actions>button,#task-switch-form>.form-actions>button{flex:0 0 32px;width:32px;min-width:32px;height:32px;padding:0;border-radius:10px}
+#limit-form>.form-actions>button svg,#task-switch-form>.form-actions>button svg{width:16px;height:16px;flex:none}
+@media(pointer:coarse){#limit-form input{height:44px}#limit-form>.form-actions>button,#task-switch-form>.form-actions>button{flex-basis:44px;width:44px;min-width:44px;height:44px}}
+@media(prefers-reduced-motion:no-preference){#limit-form:not([hidden]),#task-switch-form:not([hidden]){animation:notes-form-enter var(--form-enter-duration) var(--form-enter-ease) both}}
+@media(prefers-reduced-motion:reduce){#limit-form,#task-switch-form{animation:none!important;transition:none!important}}

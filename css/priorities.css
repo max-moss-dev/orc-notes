@@ -1,0 +1,16 @@
+:root{--priority-bg:hsl(165,22%,95%);--priority-border:hsl(165,20%,62%);--priority-fg:hsl(165,45%,25%);--priority-wait-bg:hsl(38,35%,95%);--priority-wait-border:hsl(38,28%,58%);--priority-wait-fg:hsl(35,55%,28%)}
+@media(prefers-color-scheme:dark){:root{--priority-bg:hsl(165,14%,16%);--priority-border:hsl(165,20%,35%);--priority-fg:hsl(165,40%,78%);--priority-wait-bg:hsl(38,16%,15%);--priority-wait-border:hsl(38,24%,35%);--priority-wait-fg:hsl(38,42%,77%)}}
+#blocks>.block.todo.has-priority{padding-right:var(--priority-reserve,150px)}
+/* Pending highlights enclose the checkbox while preserving the normal text origin. */
+#blocks>.block.todo:is(.priority-next,.priority-waiting):not(.active){isolation:isolate;background:transparent;box-shadow:none}
+#blocks>.block.todo.priority-next:not(.active){--pending-fill:var(--priority-bg);--pending-border:var(--priority-border)}
+#blocks>.block.todo.priority-waiting:not(.active){--pending-fill:var(--priority-wait-bg);--pending-border:var(--priority-wait-border)}
+#blocks>.block.todo:is(.priority-next,.priority-waiting):not(.active)::after{content:'';position:absolute;inset:0 0 0 -32px;z-index:-1;border-radius:var(--r-s);background:var(--pending-fill);box-shadow:inset 0 0 0 1px var(--pending-border);pointer-events:none}
+/* The running row retains its stronger blue or limit warning treatment. */
+.priority-badge{position:absolute;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 6px;border-radius:var(--r-s);background:var(--surface);color:var(--fg);font-size:12px;font-weight:600;line-height:20px;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.priority-badge.next{background:var(--priority-bg);color:var(--priority-fg);box-shadow:inset 0 0 0 1px var(--priority-border)}
+.priority-badge.waiting{background:var(--priority-wait-bg);color:var(--priority-wait-fg);box-shadow:inset 0 0 0 1px var(--priority-wait-border)}
+.priority-badge.running{background:var(--todo-act-bg);color:var(--todo-act-fg);box-shadow:inset 0 0 0 1px var(--todo-act-bd)}
+.priority-badge[hidden]{display:none}
+.menu button:disabled{opacity:.55}
+.menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}

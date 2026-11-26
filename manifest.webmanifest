@@ -1,0 +1,10 @@
+{
+  "background_color" : "#111113",
+  "description" : "Page configuration with a persistent default block type, automatic default rows on Enter, and custom context menus throughout Notes.",
+  "display" : "standalone",
+  "name" : "Notes",
+  "scope" : "./",
+  "short_name" : "Notes",
+  "start_url" : "./index.html",
+  "theme_color" : "#111113"
+}

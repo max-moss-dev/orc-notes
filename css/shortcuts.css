@@ -1,0 +1,16 @@
+.shortcuts-launch{position:fixed;right:16px;bottom:16px;z-index:12;color:var(--fg-muted);cursor:pointer;box-shadow:var(--shadow)}
+.shortcuts-shade{position:fixed;inset:0;z-index:60;background:var(--shortcut-shade);display:flex;align-items:center;justify-content:center;padding:16px}
+:root{--shortcut-shade:hsla(0,0%,0%,.25)}
+@media(prefers-color-scheme:dark){:root{--shortcut-shade:hsla(0,0%,0%,.55)}}
+.shortcuts-panel{width:560px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-m);box-shadow:var(--shadow);padding:16px;scrollbar-width:thin}
+.shortcuts-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.shortcuts-heading h2{margin:0;font-size:20px;font-weight:600}
+.shortcuts-panel .search{width:100%;flex:none;border-color:var(--border);margin-bottom:12px}
+.shortcuts-note{font-size:12px;color:var(--fg-muted);margin:0 0 12px}
+.shortcuts-list{margin:0}
+.shortcut-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--border);font-size:13px}
+.shortcut-row dt,.shortcut-row dd{margin:0;overflow-wrap:anywhere}
+.shortcut-row dd{text-align:right;color:var(--fg-muted)}
+.shortcut-row kbd{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;color:var(--fg)}
+.shortcuts-panel button{cursor:pointer}
+@media(max-width:420px){.shortcut-row{grid-template-columns:1fr;gap:4px}.shortcut-row dd{text-align:left}}

@@ -1,0 +1,38 @@
+/* The editable surface holds only text blocks and image islands. Bullet dots and checkboxes sit in .marks outside it, so WebKit has one place to draw the caret. */
+/* No cursor rules here: the Orc host and WebKit pick the mouse pointer, so nothing fights over it. */
+#blocks{outline:none;caret-color:var(--accent)}
+#blocks:focus-visible{outline:none}
+.title{caret-color:var(--accent)}
+.block{position:relative;min-height:1.55em;caret-color:var(--accent)}
+.block.empty::before{content:attr(data-ph);position:absolute;top:0;left:0;color:var(--fg-muted);opacity:.7;pointer-events:none;white-space:nowrap}
+/* The hint on empty text lines shows only on the line holding the caret (data-cur, set by js/curline.js), or always when .show is set. */
+.block.p.empty:not([data-cur]):not(.show)::before{display:none}
+/* Bullets and to-dos are indented with margin, not padding: WebKit draws the caret of an empty line at the line's outer edge, so the line itself must start where its text starts. */
+.block.todo,.block.bul{margin-left:26px;padding-left:0}
+.marks{position:absolute;top:0;left:0;width:0;height:0}
+.marks input{position:absolute;top:0;left:0;margin:0;width:15px;height:15px}
+.marks .dot{position:absolute;top:0;left:0;width:5px;height:5px;border-radius:50%;background:var(--fg-muted);pointer-events:none}
+/* Images: a click focuses the whole image (accent ring); a text selection that covers an image tints it. */
+.img-wrap{position:relative}
+.img-wrap:focus{outline:2px solid var(--accent);outline-offset:2px}
+.img-wrap[data-sel]::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:var(--r-m);background:var(--accent);opacity:.28;pointer-events:none}
+/* Row toolbar in the left gutter, outside the editable surface: delete, add, drag handle.
+   While the pointer is on the toolbar it stays on its row (js/components/Gutter.js). */
+.gutter{position:absolute;top:0;left:0;display:flex;gap:0;padding-right:6px;opacity:0;pointer-events:none}
+.gutter.on{opacity:1;pointer-events:auto}
+.g-btn{width:22px;height:22px;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--fg-muted);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.gutter.on .g-btn{pointer-events:auto}
+.g-btn:hover{background:var(--surface-2);color:var(--fg)}
+.g-btn:active{background:var(--border)}
+.g-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.g-btn svg.fill{fill:currentColor;stroke:none}
+.g-del:hover{color:var(--bad)}
+.g-del.armed,.g-del.armed:hover{background:var(--bad);color:var(--bg)}
+/* Drag and drop: the dragged row fades, an accent line marks where it lands. */
+.drop-line{position:absolute;top:0;left:0;height:2px;border-radius:1px;background:var(--accent);opacity:0;pointer-events:none}
+.drop-line.on{opacity:1}
+#blocks [data-drag]{opacity:.35}
+body.dragging,body.dragging *{-webkit-user-select:none;user-select:none}
+.menu .check{float:right;color:var(--accent)}
+@media (max-width:640px){.page{padding-left:84px}}
+@media (prefers-reduced-motion:no-preference){.gutter{transition:opacity .14s ease-out}.g-btn{transition:background-color .14s ease-out,color .14s ease-out}}

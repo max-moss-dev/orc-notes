@@ -1,0 +1,10 @@
+/* The page icon sits to the left of the title. Absolutely positioned page children (marks, gutter, badges) are unaffected by the grid. */
+.page{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start;align-content:start}
+.page>.title{grid-column:1/-1;grid-row:2;min-width:0}
+.page>#blocks{grid-column:1/-1;min-width:0}
+.page>.page-icon-row:not(.has){grid-column:1/-1;grid-row:1}
+/* With an icon: icon and title share the first row. */
+.page>.page-icon-row.has{grid-column:1;grid-row:1;height:auto;margin:0 0 12px;align-self:center;align-items:center}
+.page:has(>.page-icon-row.has)>.title{grid-column:2;grid-row:1;align-self:center}
+.page-icon-row.has .page-icon{padding:4px}
+.page-icon-row.has .page-icon img,.page-icon-row.has .page-icon span svg{width:32px;height:32px}

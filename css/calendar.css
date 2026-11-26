@@ -1,0 +1,19 @@
+.planning-capture{flex-wrap:wrap}
+.planning-capture input[type='datetime-local']{height:34px;border:1px solid var(--border);border-radius:var(--r-s);background:var(--bg);color:var(--fg);font:inherit;font-size:13px;padding:0 8px;font-variant-numeric:tabular-nums}
+.planning-capture input[type='datetime-local']:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.planning-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-8px 0 18px}
+.planning-tools .btn{height:28px;font-size:12px}
+.planning-tools .hint{color:var(--fg-muted);font-size:12px;min-width:0;overflow-wrap:anywhere}
+.planning-tools input[type='file']{display:none}
+
+/* Repeat picker (js/repeat.js), shared by the Tasks form and the Schedule dialog. */
+.repeat-picker{display:grid;gap:6px;flex-basis:100%;min-width:0}
+.repeat-presets,.repeat-days{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.repeat-title{color:var(--fg-muted);font-size:12px;margin-right:4px}
+.repeat-preset{height:28px;font-size:12px;padding:0 8px}
+.repeat-preset.on{background:var(--surface-2);border-color:var(--fg-muted)}
+.repeat-day{height:28px;min-width:40px;padding:0 8px;border:1px solid var(--border);border-radius:var(--r-s);background:var(--bg);color:var(--fg-muted);font-size:12px;cursor:pointer}
+.repeat-day:hover{background:var(--surface-2)}
+.repeat-day:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.repeat-day.on{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.repeat-day:disabled,.repeat-preset:disabled{opacity:.5;cursor:default}
