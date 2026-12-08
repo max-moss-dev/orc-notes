@@ -14,7 +14,7 @@
       "reason" : "Notes imports your open Productive tasks, runs a Productive timer while you track a task and shows timers started in Productive in the island."
     }
   ],
-  "details" : "Page configuration with a persistent default block type, automatic default rows on Enter, and custom context menus throughout Notes.",
+  "details" : "Keep subrows with their parent when Enter moves the parent row to the next line.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",

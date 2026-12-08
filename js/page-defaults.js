@@ -16,6 +16,13 @@ window.App=window.App||{};
   function create(page,text){return A.blk(get(page),text||'');}
   function enter(page,block,start,end){
     var before=block.text||'',suffix=before.slice(end),type=get(page);
+    var children=A.tree.descendants(page,block.id);
+    if(start===0&&end===0&&before&&children.length){
+      var blankRow=create(page,'');
+      if(block.parentId)blankRow.parentId=block.parentId;
+      page.blocks.splice(page.blocks.indexOf(block),0,blankRow);
+      A.store.menu=null;A.store.focus={id:block.id,pos:'start'};A.act.touch(page);return block;
+    }
     block.text=before.slice(0,start);block.rev=(block.rev||0)+1;
     var at=A.tree.end(page,block.id),tail=page.blocks[at],next;
     if(!suffix&&!block.parentId&&at===page.blocks.length-1&&tail&&blank(page,type))next=tail;
