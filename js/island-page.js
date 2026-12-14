@@ -65,7 +65,8 @@ window.App = window.App || {};
   }
   function fill(limit){var total=limit/60000;hours.value=limit?String(Math.floor(total/60)):'';minutes.value=limit?String(Math.round((total%60)*1000000)/1000000):'';}
   function showEditor(focus){
-    if(!current||pending)return;expanded=true;editing=false;fill(current.limit);
+    if(!current||pending||!App.prepareIslandLimit())return;
+    expanded=true;editing=false;fill(current.limit);
     form.hidden=false;edit.setAttribute('aria-expanded','true');message('');enable();resize();
     var version=++focusVersion;
     if(focus)requestAnimationFrame(function(){

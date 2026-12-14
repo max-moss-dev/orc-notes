@@ -10,59 +10,72 @@ window.App = window.App || {};
     var menus = U.useState(null), menu = menus[0], setMenu = menus[1];
     var arms = U.useState(false), armed = arms[0], setArmed = arms[1];
     var ref = U.useRef(null), pop = U.useRef(null), plus = U.useRef(null), timer = U.useRef(null), live = U.useRef({});
-    live.current = { id:id, menu:menu };
+    var hover = U.useRef(null);
+    live.current = {id:id, menu:menu};
     var block = page.blocks.find(function (item) { return item.id === id; });
     function place() {
       var box = ref.current, row = A.dom.byId(live.current.id || '');
       if (!box || !row) return;
-      var cs = getComputedStyle(row), todo = row.classList.contains('todo');
-      var list = row.classList.contains('bul') || row.classList.contains('num');
-      var origin = row.offsetLeft - (todo ? (row.classList.contains('active') ? 20 : 26) : list ? 26 : 0);
+      var position = A.rowControlPosition(row);
       var gap = A.tree.descendants(page, row.getAttribute('data-id')).length ? 28 : 6;
-      box.style.left = Math.max(8, origin - box.offsetWidth - gap) + 'px';
-      box.style.top = Math.round(row.offsetTop + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.lineHeight) || 23) / 2 - 11) + 'px';
+      box.style.left = Math.max(8, position.origin - box.offsetWidth - gap) + 'px';
+      box.style.top = position.top + 'px';
     }
     U.useLayoutEffect(place);
     U.useEffect(function () {
       var box = ref.current;
-      /* A page can also mount the toolbar outside a main element. */
       var main = box && (box.closest('main') || box.closest('.page'));
-      if (!main) return;
+      var host = main && main.querySelector('#blocks');
+      if (!host) return;
       function select(event) {
         var target = event.target;
+        if (target && target.nodeType === 3) target = target.parentElement;
         if (A.drag.active || live.current.menu || !target || !target.closest) return;
+        var pointer = event.type !== 'focusin';
         if (target.closest('.gutter,.child-menu,.timer-pop,.menu')) return;
         var marked = target.closest('[data-for]');
-        var row = target.closest('#blocks > [data-id]');
-        if (marked) row = A.dom.byId(marked.getAttribute('data-for'));
-        if (row) { setId(row.getAttribute('data-id')); return; }
-        if (event.type === 'focusin') return;
-        var host = main.querySelector('#blocks');
-        if (!host) return;
-        var bounds = host.getBoundingClientRect();
-        if (event.clientY < bounds.top || event.clientY > bounds.bottom + 8) return;
-        var rows = host.querySelectorAll(':scope > [data-id]');
-        for (var i = 0; i < rows.length; i++) {
-          if (rows[i].getBoundingClientRect().bottom >= event.clientY) { setId(rows[i].getAttribute('data-id')); return; }
+        var row = marked ? A.dom.byId(marked.getAttribute('data-for')) : target.closest('#blocks > [data-id]');
+        if (!row && event.type === 'mousemove') {
+          var bounds = host.getBoundingClientRect();
+          if (event.clientY >= bounds.top && event.clientY <= bounds.bottom + 8) {
+            var rows = host.querySelectorAll(':scope > [data-id]');
+            for (var i = 0; i < rows.length; i++) {
+              if (rows[i].getBoundingClientRect().bottom >= event.clientY) { row = rows[i]; break; }
+            }
+          }
         }
+        if (!row || row.parentElement !== host) return;
+        var rowId = row.getAttribute('data-id');
+        if (pointer) hover.current = rowId;
+        setId(rowId);
       }
       function selection() {
-        if (live.current.menu || (box && box.contains(document.activeElement))) return;
+        if (hover.current || live.current.menu || (box && box.contains(document.activeElement))) return;
         var span = A.sel.span();
         if (span && page.blocks.some(function (item) { return item.id === span.z.id; })) setId(span.z.id);
       }
-      main.addEventListener('mousemove', select);
+      function leave() { hover.current = null; selection(); }
+      main.addEventListener('mouseenter', select, true);
+      main.addEventListener('mouseover', select, true);
+      main.addEventListener('mousemove', select, true);
+      main.addEventListener('mouseleave', leave);
       main.addEventListener('focusin', select);
       document.addEventListener('selectionchange', selection);
-      var host = main.querySelector('#blocks');
-      var observer = host && window.ResizeObserver ? new ResizeObserver(place) : null;
+      var observer = window.ResizeObserver ? new ResizeObserver(place) : null;
       if (observer) observer.observe(host);
       window.addEventListener('resize', place);
       selection();
       return function () {
-        main.removeEventListener('mousemove', select); main.removeEventListener('focusin', select);
-        document.removeEventListener('selectionchange', selection); window.removeEventListener('resize', place);
-        if (observer) observer.disconnect(); clearTimeout(timer.current);
+        main.removeEventListener('mouseenter', select, true);
+        main.removeEventListener('mouseover', select, true);
+        main.removeEventListener('mousemove', select, true);
+        main.removeEventListener('mouseleave', leave);
+        main.removeEventListener('focusin', select);
+        document.removeEventListener('selectionchange', selection);
+        window.removeEventListener('resize', place);
+        if (observer) observer.disconnect();
+        hover.current = null;
+        clearTimeout(timer.current);
       };
     }, [page.id]);
     U.useEffect(function () { setArmed(false); clearTimeout(timer.current); }, [id]);
@@ -93,7 +106,7 @@ window.App = window.App || {};
     function remove() {
       if (!block) return;
       if (!armed) { setArmed(true); timer.current = setTimeout(function () { setArmed(false); }, 3000); return; }
-      A.act.remove(page, page.blocks.indexOf(block)); setId(null); setArmed(false);
+      A.act.remove(page, page.blocks.indexOf(block)); hover.current = null; setId(null); setArmed(false);
       A.setStatus('Block deleted. Cmd+Z brings it back.');
     }
     function change() {

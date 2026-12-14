@@ -14,7 +14,7 @@
       "reason" : "Notes imports your open Productive tasks, runs a Productive timer while you track a task and shows timers started in Productive in the island."
     }
   ],
-  "details" : "Keep subrows with their parent when Enter moves the parent row to the next line.",
+  "details" : "Turn pasted columns into editable tables and Markdown into native Notes blocks.",
   "entry" : "index.html",
   "icon" : "note.text",
   "id" : "notes",
@@ -23,6 +23,7 @@
   "permissions" : [
     "clipboard",
     "imageGeneration",
+    "media",
     "notifications",
     "openURL"
   ],

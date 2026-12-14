@@ -1,5 +1,80 @@
-aside#side{border-right:0;border-image:none}
-.add-page{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:var(--r-s);font-size:13px;color:var(--fg-muted)}
-.add-page:hover{background:var(--surface-2);color:var(--fg)}
-.add-page:active{background:var(--border)}
-.add-page svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+:root {
+  --sidebar-base: hsl(33, 25%, 93%);
+  --sidebar-glass: hsla(33, 24%, 94%, .76);
+  --sidebar-light: hsl(40, 37%, 96%);
+  --sidebar-warmth: hsl(22, 26%, 83%);
+  --sidebar-divider: hsla(28, 16%, 30%, .22);
+  --sidebar-well: hsla(35, 18%, 31%, .09);
+  --sidebar-hover: hsla(35, 18%, 31%, .11);
+  --sidebar-selected: hsla(29, 19%, 32%, .18);
+  --sidebar-blur: blur(22px) saturate(115%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sidebar-base: hsl(21, 8%, 16%);
+    --sidebar-glass: hsla(22, 9%, 17%, .75);
+    --sidebar-light: hsl(250, 7%, 28%);
+    --sidebar-warmth: hsl(22, 20%, 23%);
+    --sidebar-divider: hsla(35, 15%, 85%, .16);
+    --sidebar-well: hsla(35, 15%, 90%, .08);
+    --sidebar-hover: hsla(35, 15%, 90%, .095);
+    --sidebar-selected: hsla(35, 15%, 90%, .17);
+  }
+}
+/* The desktop sidebar sits beside the editor. Give its glass a softly lit backdrop of its own. */
+@media (min-width: 641px) {
+  .app {
+    background: radial-gradient(ellipse at 12% 0%, var(--sidebar-light), transparent 58%) left top / 270px 100% no-repeat,
+      linear-gradient(155deg, var(--sidebar-warmth), var(--sidebar-base) 85%) left top / 270px 100% no-repeat;
+  }
+  .app > main { background: var(--bg); }
+}
+aside#side {
+  background: var(--sidebar-base);
+  border-right: 1px solid var(--sidebar-divider);
+  border-image: none;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  aside#side {
+    background: var(--sidebar-glass);
+    -webkit-backdrop-filter: var(--sidebar-blur);
+    backdrop-filter: var(--sidebar-blur);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  aside#side {
+    background: var(--sidebar-base);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+#side .search:not(:focus) { background: var(--sidebar-well); }
+#side .search::placeholder { opacity: 1; }
+#side .row:hover:not(.cur), #side .add-page:hover { background: var(--sidebar-hover); }
+#side .row.cur { background: var(--sidebar-selected); }
+#side .side-foot { border-color: var(--sidebar-divider); }
+.add-page {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 8px 10px;
+  border-radius: var(--r-s);
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.add-page:hover { color: var(--fg); }
+#side .add-page:active { background: var(--sidebar-selected); }
+.add-page svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
